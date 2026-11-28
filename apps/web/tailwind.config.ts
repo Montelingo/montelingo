@@ -10,8 +10,6 @@ import { KID_COLORS } from "./src/lib/kid-colors";
 // Text pairs are WCAG AA (4.5:1) or better:
 // - ink on surface or surface-muted, ink-muted on surface
 // - action-ink on action (and on action-hover)
-// - each tile state's ink on its badge
-// - next-ink on next
 // - each art palette's ink on its bg (the art is decorative, but the initial
 //   should still read)
 
@@ -45,52 +43,6 @@ const config: Config = {
           DEFAULT: colors.indigo[700],
           hover: colors.indigo[800],
           ink: colors.white,
-        },
-        // TileCard, one entry per state: the card's edge, and the badge's
-        // background and text. Every state also has an icon and a label, so
-        // colour is never the only signal.
-        tile: {
-          locked: {
-            edge: colors.slate[500],
-            badge: colors.slate[200],
-            ink: colors.slate[800],
-          },
-          available: {
-            edge: colors.indigo[600],
-            badge: colors.indigo[100],
-            ink: colors.indigo[800],
-          },
-          active: {
-            edge: colors.teal[600],
-            badge: colors.teal[100],
-            ink: colors.teal[800],
-          },
-          "in-progress": {
-            edge: colors.sky[600],
-            badge: colors.sky[100],
-            ink: colors.sky[800],
-          },
-          completed: {
-            edge: colors.green[600],
-            badge: colors.green[100],
-            ink: colors.green[800],
-          },
-          loading: {
-            edge: colors.slate[300],
-            badge: colors.slate[100],
-            ink: colors.slate[700],
-          },
-          error: {
-            edge: colors.red[600],
-            badge: colors.red[100],
-            ink: colors.red[800],
-          },
-        },
-        // The "next place to go" mark: a thick edge and a labelled ribbon.
-        next: {
-          DEFAULT: colors.amber[300],
-          edge: colors.amber[500],
-          ink: colors.amber[950],
         },
         // The map's chrome (top bar, side panel, bottom nav) and the other
         // kid screens: the designers' Figma palette, kept in kid-colors.ts so
@@ -271,7 +223,7 @@ const config: Config = {
       },
       animation: {
         "navigation-progress": "navigation-progress 1s ease-in-out infinite",
-        // TileCard's WIGGLE_DURATION_MS matches these durations.
+        // A tap that does nothing: a locked or wrong answer, a shaken gate.
         wiggle: "wiggle 400ms ease-in-out",
         "locked-flash": "locked-flash 400ms ease-in-out",
       },
