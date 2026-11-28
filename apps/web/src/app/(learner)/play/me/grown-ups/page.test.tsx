@@ -101,6 +101,21 @@ describe("GrownUpsPage", () => {
     }
   });
 
+  it("lets the grown-up download the account's data, above Odjavi se", async () => {
+    await renderArea();
+
+    const account = screen.getByRole("region", { name: "Nalog" });
+    const download = within(account).getByRole("link", {
+      name: "Preuzmi podatke",
+    });
+    expect(download).toHaveAttribute("href", "/api/v1/account/export");
+    expect(
+      download.compareDocumentPosition(
+        within(account).getByRole("button", { name: "Odjavi se" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("shows the account's email, Odjavi se, Obriši nalog, and Back to Ja", async () => {
     await renderArea();
 

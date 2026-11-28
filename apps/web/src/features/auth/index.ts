@@ -15,6 +15,7 @@ export {
 export { AccountOverview } from "./components/AccountOverview";
 export { AccountOverviewSkeleton } from "./components/AccountOverviewSkeleton";
 export { DeleteAccountConfirm } from "./components/DeleteAccountConfirm";
+export { DownloadAccountData } from "./components/DownloadAccountData";
 export { ForgotPasswordForm } from "./components/ForgotPasswordForm";
 export { InvalidResetLink } from "./components/InvalidResetLink";
 export { ResetPasswordForm } from "./components/ResetPasswordForm";
