@@ -215,7 +215,13 @@ const config: Config = {
           "60%": { transform: "rotate(-2deg)" },
           "80%": { transform: "rotate(2deg)" },
         },
-        // The same answer without movement, for prefers-reduced-motion.
+        // The card to go to instead, after a tap on a locked one: a bounce.
+        nudge: {
+          "0%, 100%": { transform: "scale(1)" },
+          "30%": { transform: "scale(1.06)" },
+          "60%": { transform: "scale(0.98)" },
+        },
+        // The same answers without movement, for prefers-reduced-motion.
         "locked-flash": {
           "0%, 100%": { boxShadow: `0 0 0 0 ${colors.slate[500]}` },
           "50%": { boxShadow: `0 0 0 6px ${colors.slate[500]}` },
@@ -226,6 +232,7 @@ const config: Config = {
         // A tap that does nothing: a locked or wrong answer, a shaken gate.
         wiggle: "wiggle 400ms ease-in-out",
         "locked-flash": "locked-flash 400ms ease-in-out",
+        nudge: "nudge 600ms ease-in-out",
       },
     },
   },

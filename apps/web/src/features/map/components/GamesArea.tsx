@@ -19,6 +19,7 @@ import {
   type WithChapterState,
 } from "../model/progress";
 import { ActivityCard } from "./ActivityCard";
+import { LockedNudgeArea, NudgeTarget } from "./LockedNudge";
 
 /**
  * What a chapter's games area is given. Plain data, so the area may become a
@@ -75,7 +76,8 @@ const LESSON_STATE_UNKNOWN: StateLook = { state: "available", label: "Watch" };
 // A chapter's lesson and games, a labelled region above its words: a card
 // each, in the state the server sent. The lesson's card always links to the
 // lesson, which is never locked, and a game's to the game once the server has
-// opened it (`available` or `completed`); a locked game's card is plain text.
+// opened it (`available` or `completed`). A tap on a locked game's card
+// wiggles it, says why it is shut, and bounces the lesson's card (#343).
 // The frontend never decides a lock (ADR 0006): for a chapter the server sent
 // no state for, the lesson still opens, and the area says its games did not
 // load, with nothing that looks locked or open.
@@ -91,31 +93,35 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
       >
         Games
       </h2>
-      {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from a <ul> whose list-style is none (Tailwind's preflight), so the role is restated */}
-      <ul
-        role="list"
-        aria-label={`${chapter.title} lesson and games`}
-        className="grid gap-4 sm:grid-cols-3"
-      >
-        <li className="flex min-w-0">
-          <ActivityCard
-            {...LESSON}
-            {...(chapterState === null
-              ? LESSON_STATE_UNKNOWN
-              : LESSON_STATES[chapterState.lesson])}
-            href={lessonPath(...ids)}
-          />
-        </li>
-        {chapterState?.games.map(({ id, state }) => (
-          <li key={id} className="flex min-w-0">
-            <ActivityCard
-              {...GAMES[id]}
-              {...GAME_STATES[state]}
-              href={state === "locked" ? null : gamePath(...ids, id)}
-            />
+      <LockedNudgeArea message={LOCKED_GAME_MESSAGE}>
+        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from a <ul> whose list-style is none (Tailwind's preflight), so the role is restated */}
+        <ul
+          role="list"
+          aria-label={`${chapter.title} lesson and games`}
+          className="grid gap-4 sm:grid-cols-3"
+        >
+          <li className="flex min-w-0">
+            <NudgeTarget>
+              <ActivityCard
+                {...LESSON}
+                {...(chapterState === null
+                  ? LESSON_STATE_UNKNOWN
+                  : LESSON_STATES[chapterState.lesson])}
+                href={lessonPath(...ids)}
+              />
+            </NudgeTarget>
           </li>
-        ))}
-      </ul>
+          {chapterState?.games.map(({ id, state }) => (
+            <li key={id} className="flex min-w-0">
+              <ActivityCard
+                {...GAMES[id]}
+                {...GAME_STATES[state]}
+                href={state === "locked" ? null : gamePath(...ids, id)}
+              />
+            </li>
+          ))}
+        </ul>
+      </LockedNudgeArea>
       {chapterState === null ? (
         <p className="text-lg text-kid-ink">Its games did not load.</p>
       ) : null}

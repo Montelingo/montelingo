@@ -22,7 +22,7 @@ const twMerge = extendTailwindMerge({
       borderWidth: ["3"],
     },
     classGroups: {
-      animate: [{ animate: ["wiggle", "locked-flash"] }],
+      animate: [{ animate: ["wiggle", "locked-flash", "nudge"] }],
       aspect: [{ aspect: ["tile"] }],
       "max-w": [{ "max-w": ["learner", "tab"] }],
       shadow: [{ shadow: ["raised-4", "raised-6"] }],
