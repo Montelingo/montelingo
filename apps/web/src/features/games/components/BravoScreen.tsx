@@ -23,6 +23,12 @@ export type GameReward = {
 /** The way back from "Bravo!" to a chapter's place. */
 export const BACK_TO_PLACE = "Nazad na mjesto";
 
+/** The way to do it again from a game's "Bravo!". */
+export const PLAY_AGAIN = "Igraj ponovo";
+
+/** A step forward from "Bravo!", such as the lesson's "Igraj!" to Memory. */
+export type BravoNext = { label: string; href: string };
+
 export type BravoScreenProps = {
   /** What the child did: the words learned, or on a replay, plain praise. */
   message: string;
@@ -34,15 +40,24 @@ export type BravoScreenProps = {
   reward: GameReward | null;
   /** Shown under the praise when the result did not save, with its retry. */
   saveNotice?: ReactNode;
+  /**
+   * The step forward, when there is one beyond the way back: it takes the
+   * yellow button, and the way back moves to the bottom, in white.
+   */
+  next?: BravoNext;
+  /** The label of the button that does it again: "Igraj ponovo" unless given. */
+  againLabel?: string;
   onPlayAgain: () => void;
 };
 
 // Figma "TM5 · Result – stars": the sea, a little confetti, three stars, the
 // praise and how many words the child now knows, the place's sticker when the
-// game completed the place, and at the bottom the way back and "Igraj
-// ponovo". Both games end on it. The heading takes the focus, so a screen
-// reader hears "Bravo!" at once. The buttons wait a moment, so a tap still
-// meant for the game does not press one.
+// game completed the place, and at the bottom the buttons. The games and the
+// lesson end on it. The yellow button is always the step forward: the way
+// back to the place after a game, or `next` (the lesson's "Igraj!") when
+// given; then the white "again", then the way back if `next` took the yellow.
+// The heading takes the focus, so a screen reader hears "Bravo!" at once. The
+// buttons wait a moment, so a tap still meant for the game does not press one.
 export function BravoScreen({
   message,
   placeHref,
@@ -50,6 +65,8 @@ export function BravoScreen({
   learnerName,
   reward,
   saveNotice,
+  next,
+  againLabel = PLAY_AGAIN,
   onPlayAgain,
 }: BravoScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -57,6 +74,20 @@ export function BravoScreen({
     headingRef.current?.focus();
   }, []);
   const settled = useSettled(SETTLE_DELAY_MS);
+  // A link that does nothing until the screen has settled.
+  const settledLink = (href: string, label: string, fill: string) => (
+    <Link
+      href={href}
+      onClick={(event) => {
+        if (!settled()) {
+          event.preventDefault();
+        }
+      }}
+      className={cn(BIG_BUTTON, fill)}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <div
@@ -86,17 +117,9 @@ export function BravoScreen({
         </div>
         {saveNotice}
         <div className="flex w-full flex-col gap-3">
-          <Link
-            href={placeHref}
-            onClick={(event) => {
-              if (!settled()) {
-                event.preventDefault();
-              }
-            }}
-            className={cn(BIG_BUTTON, "bg-kid-yellow")}
-          >
-            {backLabel}
-          </Link>
+          {next === undefined
+            ? settledLink(placeHref, backLabel, "bg-kid-yellow")
+            : settledLink(next.href, next.label, "bg-kid-yellow")}
           <button
             type="button"
             onClick={() => {
@@ -106,8 +129,11 @@ export function BravoScreen({
             }}
             className={cn(BIG_BUTTON, "bg-white")}
           >
-            Igraj ponovo
+            {againLabel}
           </button>
+          {next === undefined
+            ? null
+            : settledLink(placeHref, backLabel, "bg-white")}
         </div>
       </div>
     </div>

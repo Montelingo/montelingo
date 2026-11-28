@@ -30,6 +30,11 @@ function heading() {
   return screen.getByRole("heading", { level: 2 });
 }
 
+// The screen's links and buttons, in order.
+function buttons(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("a[href], button"));
+}
+
 function playAgain() {
   return screen.getByRole("button", { name: "Igraj ponovo" });
 }
@@ -56,6 +61,40 @@ describe("BravoScreen", () => {
     expect(
       screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", PLACE_HREF);
+  });
+
+  it("gives the way back the yellow button, then Igraj ponovo, without a next step", () => {
+    renderBravo();
+
+    const actions = buttons();
+    expect(actions.map((action) => action.textContent)).toEqual([
+      "Nazad na mjesto",
+      "Igraj ponovo",
+    ]);
+    expect(actions[0]).toHaveClass("bg-kid-yellow");
+    expect(actions[1]).toHaveClass("bg-white");
+  });
+
+  it("gives a next step the yellow button, then again, then the way back in white (#342)", () => {
+    renderBravo({
+      next: { label: "Igraj!", href: "/play/coast/budva/beach/memory" },
+      againLabel: "Pogledaj ponovo",
+    });
+
+    const actions = buttons();
+    expect(actions.map((action) => action.textContent)).toEqual([
+      "Igraj!",
+      "Pogledaj ponovo",
+      "Nazad na mjesto",
+    ]);
+    expect(actions[0]).toHaveAttribute(
+      "href",
+      "/play/coast/budva/beach/memory",
+    );
+    expect(actions[0]).toHaveClass("bg-kid-yellow");
+    expect(actions[1]).toHaveClass("bg-white");
+    expect(actions[2]).toHaveAttribute("href", PLACE_HREF);
+    expect(actions[2]).toHaveClass("bg-white");
   });
 
   it("shows the place's sticker only when given one", () => {

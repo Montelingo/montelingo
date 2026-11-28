@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  ArrowRightIcon,
-  StarIcon,
-} from "@heroicons/react/24/solid";
-import Link from "next/link";
+import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/solid";
 import {
   type Dispatch,
   type ReactNode,
@@ -18,12 +12,13 @@ import {
 } from "react";
 import { preload } from "react-dom";
 
-import { BIG_BUTTON, FOCUS_RING } from "@/components/ui/kid-styles";
+import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
+import { BACK_TO_PLACE, BravoScreen } from "@/features/games";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
-import { SETTLE_DELAY_MS, useSettled } from "@/lib/use-settled";
+import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
 import { useCardSwipe } from "../hooks/use-card-swipe";
 import { useLessonKeys } from "../hooks/use-lesson-keys";
@@ -50,6 +45,13 @@ export type LessonCardsProps = {
   /** The place's screen, where "Nazad na mjesto" leads after the last card. */
   placeHref: string;
   /**
+   * The chapter's first game, where the "Bravo!" screen's yellow "Igraj!"
+   * leads (#342). Without it, the way back to the place takes the yellow.
+   */
+  nextHref?: string;
+  /** The learner's name, for "Bravo, Mia!". Without it, "Bravo!". */
+  learnerName?: string;
+  /**
    * Called once, when the child reaches the last card in either mode: the
    * lesson then counts as seen (ADR 0006), whether or not they go on to the
    * "Bravo!" screen. Going back and forth or watching again does not call it
@@ -62,6 +64,15 @@ export type LessonCardsProps = {
    */
   saveNotice?: ReactNode;
 };
+
+/** What the lesson's "Bravo!" says: every word seen, the games are next. */
+export const LESSON_DONE = "Sad je vrijeme za igru!";
+
+/** The lesson's step forward, to the chapter's first game. */
+const PLAY = "Igraj!";
+
+/** Watches the lesson again, from its first card. */
+const WATCH_AGAIN = "Pogledaj ponovo";
 
 const MODE_LABELS: Record<LessonMode, string> = {
   pictures: "Slike",
@@ -83,11 +94,14 @@ export { SETTLE_DELAY_MS };
 const PICTURE_SIZES = "(orientation: landscape) 70vh, 90vw";
 
 // A chapter's lesson (ADR 0006): one large card, the picture alone or the word
-// alone, then a "Bravo!" screen after the last card. The copy is Montenegrin,
-// so the lesson carries the content's language.
+// alone, then the games' "Bravo!" screen after the last card, whose "Igraj!"
+// leads on to the first game. The copy is Montenegrin, so the lesson carries
+// the content's language.
 export function LessonCards({
   words,
   placeHref,
+  nextHref,
+  learnerName,
   onFinished,
   saveNotice,
 }: LessonCardsProps) {
@@ -123,10 +137,18 @@ export function LessonCards({
       className={cn(fredoka.className, "flex flex-1 flex-col text-kid-ink")}
     >
       {finished ? (
-        <FinishScreen
+        <BravoScreen
+          message={LESSON_DONE}
           placeHref={placeHref}
+          backLabel={BACK_TO_PLACE}
+          learnerName={learnerName}
+          reward={null}
           saveNotice={saveNotice}
-          onRestart={() => {
+          next={
+            nextHref === undefined ? undefined : { label: PLAY, href: nextHref }
+          }
+          againLabel={WATCH_AGAIN}
+          onPlayAgain={() => {
             setRestarted(true);
             dispatch({ type: "restart" });
           }}
@@ -334,64 +356,6 @@ function CardDots({ count, current }: CardDotsProps) {
           )}
         />
       ))}
-    </div>
-  );
-}
-
-type FinishScreenProps = {
-  placeHref: string;
-  saveNotice: ReactNode;
-  onRestart: () => void;
-};
-
-// After the last card: praise, then the lesson again or back to the place.
-// The heading takes the focus, so a screen reader hears "Bravo!" at once. The
-// buttons wait a moment, so the tap after the last card does not press one.
-function FinishScreen({ placeHref, saveNotice, onRestart }: FinishScreenProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
-  const settled = useSettled(SETTLE_DELAY_MS);
-
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8">
-      <StarIcon aria-hidden="true" className="size-32 text-kid-yellow" />
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-7xl font-semibold focus:outline-none"
-      >
-        Bravo!
-      </h2>
-      {saveNotice != null ? (
-        <div className="flex w-full max-w-md">{saveNotice}</div>
-      ) : null}
-      <div className="flex w-full max-w-md flex-col gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (settled()) {
-              onRestart();
-            }
-          }}
-          className={cn(BIG_BUTTON, "gap-3 bg-kid-yellow")}
-        >
-          <ArrowPathIcon aria-hidden="true" className="size-8" />
-          Pogledaj ponovo
-        </button>
-        <Link
-          href={placeHref}
-          onClick={(event) => {
-            if (!settled()) {
-              event.preventDefault();
-            }
-          }}
-          className={cn(BIG_BUTTON, "bg-white")}
-        >
-          Nazad na mjesto
-        </Link>
-      </div>
     </div>
   );
 }

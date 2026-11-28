@@ -56,6 +56,16 @@ export type ChapterScreenData = {
 };
 
 /**
+ * A chapter's lesson screen: the chapter, the child's name for "Bravo, Mia!"
+ * (`null` until the profile is set up, or when it cannot be read), and the
+ * chapter's first game, where the lesson's "Igraj!" leads (#342).
+ */
+export type LessonScreenData = ChapterScreenData & {
+  learnerName: string | null;
+  firstGameHref: string;
+};
+
+/**
  * A chapter's game screen: the chapter, the game's state as the server sent
  * it (`null` when it sent none), and the child's name, for "Bravo, Mia!".
  */

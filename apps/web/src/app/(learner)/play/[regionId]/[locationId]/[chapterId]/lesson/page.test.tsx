@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -124,6 +124,23 @@ describe("LessonPage", () => {
       "/sign-in?next=%2Fplay%2Fcentral%2Fpodgorica%2Fpodgorica-home%2Flesson",
     );
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("ends on Bravo with the child's name, its Igraj! leading to the chapter's Memory (#342)", async () => {
+    await renderPage("podgorica-kitchen");
+
+    // Through the chapter's ten cards: Next on the last one ends the lesson.
+    for (let card = 1; card <= 10; card += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Dalje" }));
+    }
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Bravo, Mia!" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Igraj!" })).toHaveAttribute(
+      "href",
+      "/play/central/podgorica/podgorica-kitchen/memory",
+    );
   });
 
   it("has no accessibility violations", async () => {

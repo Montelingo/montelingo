@@ -29,6 +29,7 @@ import {
   closedLocationRedirect,
   type GameScreenData,
   gameStateOf,
+  type LessonScreenData,
   type LocationScreenData,
   lockedRegionRedirect,
   type RegionScreenData,
@@ -264,7 +265,8 @@ export async function assertLocationOpen(
 /**
  * A chapter's lesson screen: the place's gate, then `notFound()` for a
  * chapter the place does not have. The lesson is never locked (ADR 0006):
- * once its place is open, it is.
+ * once its place is open, it is. With the child's name and the chapter's
+ * first game, Memory, for the lesson's "Bravo!" (#342).
  *
  * Call it outside any try/catch: `notFound()` and `redirect()` throw.
  */
@@ -272,9 +274,19 @@ export async function loadLessonScreen(
   regionId: string,
   locationId: string,
   chapterId: string,
-): Promise<ChapterScreenData> {
+): Promise<LessonScreenData> {
   const returnTo = lessonPath(regionId, locationId, chapterId);
-  return loadOpenChapter(regionId, locationId, chapterId, returnTo);
+  const [region, location, progress, profile] = await signedIn(returnTo, [
+    getRegion(regionId),
+    getLocation(locationId),
+    getProgress(),
+    getProfile(),
+  ]);
+  return {
+    ...chapterOf(openLocationScreen(region, location, progress), chapterId),
+    learnerName: profile?.name ?? null,
+    firstGameHref: gamePath(regionId, locationId, chapterId, "memory"),
+  };
 }
 
 /**
