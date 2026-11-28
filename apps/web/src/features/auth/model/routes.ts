@@ -52,6 +52,27 @@ export function signInNoticeHref(notice: SignInNotice): string {
   return `${SIGN_IN_PATH}?${new URLSearchParams({ notice }).toString()}`;
 }
 
+// Messages the welcome screen shows a visitor from its `?notice=`, as the
+// sign-in page's: only these keys, never text from the link.
+export const HOME_NOTICES = {
+  "account-deleted": "Tvoj nalog je obrisan.",
+} as const;
+
+export type HomeNotice = keyof typeof HOME_NOTICES;
+
+/** Reads the welcome screen's `?notice=` as the message to show, or `null`. */
+export function homeNoticeMessage(value: unknown): string | null {
+  if (typeof value !== "string" || !Object.hasOwn(HOME_NOTICES, value)) {
+    return null;
+  }
+  return HOME_NOTICES[value as HomeNotice];
+}
+
+/** Links to the welcome screen showing `notice`. */
+export function homeNoticeHref(notice: HomeNotice): string {
+  return `${HOME_PATH}?${new URLSearchParams({ notice }).toString()}`;
+}
+
 /**
  * Links to an auth page, carrying where to go after signing in as `?next=`.
  * `next` is checked with `postAuthRedirectPath()` first, and the parameter is

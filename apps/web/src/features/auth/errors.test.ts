@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ApiFieldMap,
   authErrorMessages,
+  deleteAccountFields,
   passwordResetConfirmFields,
   passwordResetRequestFields,
   SignInAfterSignUpError,
@@ -71,6 +72,29 @@ describe("toAuthFormError", () => {
         fieldErrors: {},
         retryAfterSeconds: null,
         requestId: "req-1",
+      });
+    });
+  });
+
+  describe("invalid_password", () => {
+    it("shows the message on the password field when the form has one", () => {
+      expect(
+        toAuthFormError(makeApiError(403, "invalid_password"), {
+          fields: deleteAccountFields,
+        }),
+      ).toMatchObject({
+        code: "invalid_password",
+        formError: null,
+        fieldErrors: { password: authErrorMessages.invalidPassword },
+      });
+    });
+
+    it("shows it on the form otherwise", () => {
+      expect(
+        toAuthFormError(makeApiError(403, "invalid_password")),
+      ).toMatchObject({
+        formError: authErrorMessages.invalidPassword,
+        fieldErrors: {},
       });
     });
   });

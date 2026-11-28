@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { FormNotice } from "@/components/ui/FormNotice";
 import { BIG_BUTTON, SMALL_LINK } from "@/components/ui/kid-styles";
 import {
   ACCOUNT_PATH,
@@ -26,6 +27,12 @@ type HomeScreenProps = {
    * appearance="welcome" />`), shown where the view allows it.
    */
   signOut: ReactNode;
+  /**
+   * What just happened, from the page's `?notice=`, such as "Tvoj nalog je
+   * obrisan.". Shown to a visitor only: a signed-in family never sees a link's
+   * claim that their account is gone.
+   */
+  notice?: string | null;
 };
 
 // The home page's panel, / (#152, Figma "1 · Welcome & Auth"): the welcome for
@@ -34,11 +41,17 @@ type HomeScreenProps = {
 // on the map leads here, so a signed-in family is never sent on to /play. The
 // welcome frame around it is the (welcome) layout's. Its footer links to the
 // privacy policy (#255), for families to read before they sign up.
-export function HomeScreen({ view, signOut }: HomeScreenProps) {
+export function HomeScreen({ view, signOut, notice = null }: HomeScreenProps) {
   return (
     // The heading sits about a quarter down, as in Figma, and the buttons at
     // the bottom of the panel.
     <div className="flex flex-1 flex-col gap-6 pt-12 lg:pt-24">
+      {view.status === "visitor" ? (
+        <FormNotice
+          message={notice}
+          className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
+        />
+      ) : null}
       {view.status === "visitor" ? (
         <SignedOut signOut={view.canSignOut ? signOut : null} />
       ) : (

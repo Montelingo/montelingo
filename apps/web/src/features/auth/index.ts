@@ -3,6 +3,7 @@
 // exported from ./server, and what the proxy needs from ./edge.
 export {
   confirmPasswordReset,
+  deleteAccount,
   requestPasswordReset,
   signIn,
   signOut,
@@ -13,6 +14,7 @@ export {
 } from "./api/auth-api";
 export { AccountOverview } from "./components/AccountOverview";
 export { AccountOverviewSkeleton } from "./components/AccountOverviewSkeleton";
+export { DeleteAccountConfirm } from "./components/DeleteAccountConfirm";
 export { ForgotPasswordForm } from "./components/ForgotPasswordForm";
 export { InvalidResetLink } from "./components/InvalidResetLink";
 export { ResetPasswordForm } from "./components/ResetPasswordForm";
@@ -24,6 +26,7 @@ export { SignUpForm } from "./components/SignUpForm";
 export { SignUpFormSkeleton } from "./components/SignUpFormSkeleton";
 export {
   authErrorMessages,
+  deleteAccountFields,
   passwordResetConfirmFields,
   passwordResetRequestFields,
   SignInAfterSignUpError,
@@ -41,6 +44,7 @@ export {
 export { parseResetToken } from "./model/reset-token";
 export {
   ACCOUNT_PATH,
+  homeNoticeMessage,
   parseSignInNotice,
   PLAY_PATH,
   postAuthRedirectPath,
