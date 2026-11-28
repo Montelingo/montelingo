@@ -205,7 +205,7 @@ describe("ChapterScreen", () => {
     });
   });
 
-  it("has the place link, then the lesson, to focus: the words and locked games are not controls", async () => {
+  it("has the place link, the lesson, then the locked games to focus: the words are not controls", async () => {
     const user = userEvent.setup();
     renderScreen(podgorica);
 
@@ -216,6 +216,14 @@ describe("ChapterScreen", () => {
       "href",
       "/play/central/podgorica/podgorica-home/lesson",
     );
+    // A locked game answers a press (#343), so it stays in the tab order.
+    for (const game of ["Memory", "Match"]) {
+      await user.tab();
+      expect(document.activeElement).toHaveAccessibleName(
+        new RegExp(`^${game}\\s*,\\s*First watch the lesson$`),
+      );
+      expect(document.activeElement).toHaveAttribute("aria-disabled", "true");
+    }
     await user.tab();
     expect(document.body).toHaveFocus();
   });

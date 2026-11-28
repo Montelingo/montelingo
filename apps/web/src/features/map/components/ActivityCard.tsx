@@ -9,6 +9,8 @@ import {
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
+import { LockedCard } from "./LockedNudge";
+
 type ActivityCardProps = {
   /** The lesson's or the game's name. */
   title: string;
@@ -22,13 +24,14 @@ type ActivityCardProps = {
   label: string;
   /** Replaces the badge's icon, such as a star for a completed game. */
   Icon?: TileStateStyle["Icon"];
-  /** Its screen, or `null` when it cannot be opened: the card is then text. */
+  /** Its screen, or `null` when it is locked: the card then never navigates. */
   href: string | null;
 };
 
 // One of a chapter's lesson and games, as a big card: its picture, its name
 // and its state as a badge, so the state never rests on colour alone. A card
-// that opens is a raised link; one that cannot is flat, dashed, plain text.
+// that opens is a raised link; one that cannot is flat and dashed, and a tap
+// on it wiggles it and nudges the lesson (LockedNudge, #343).
 // A row on a phone, a column from the `sm` width, where three fit side by side.
 export function ActivityCard({
   title,
@@ -68,7 +71,7 @@ export function ActivityCard({
     </>
   );
   if (href === null) {
-    return <div className={className}>{content}</div>;
+    return <LockedCard className={className}>{content}</LockedCard>;
   }
   return (
     <Link

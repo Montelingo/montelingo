@@ -5,6 +5,7 @@ import {
   StarIcon,
 } from "@heroicons/react/24/solid";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
@@ -243,7 +244,7 @@ describe("GamesArea", () => {
     );
   });
 
-  it.each<GameState>(["locked", "available", "completed"])(
+  it.each<GameState>(["available", "completed"])(
     "has links only, nothing else to press, and no accessibility violations, when the games are %s",
     async (state) => {
       const { container } = renderHomeWithGames(state);
@@ -254,4 +255,70 @@ describe("GamesArea", () => {
       expect(await axe(container)).toHaveNoViolations();
     },
   );
+
+  it("has no accessibility violations when the games are locked", async () => {
+    const { container } = renderHomeWithGames("locked");
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  describe("a tap on a locked game (#343)", () => {
+    function lockedGame(title: string): HTMLElement {
+      return within(card("Kod kuće", title)).getByRole("button");
+    }
+
+    function lessonNudge(): HTMLElement | null {
+      return card("Kod kuće", "Lesson").querySelector("[data-nudge]");
+    }
+
+    it("is a pressable card that never navigates, and nothing moves before a tap", () => {
+      renderHomeWithGames("locked");
+
+      for (const game of ["Memory", "Match"]) {
+        expect(lockedGame(game)).toHaveAttribute("aria-disabled", "true");
+        expect(lockedGame(game)).toHaveAccessibleName(
+          new RegExp(`^${game}\\s*,\\s*First watch the lesson$`),
+        );
+        expect(lockedGame(game)).not.toHaveClass("motion-safe:animate-wiggle");
+      }
+      expect(lessonNudge()).toBeNull();
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("wiggles the card, nudges the lesson, and says why the game is shut", async () => {
+      const user = userEvent.setup();
+      renderHomeWithGames("locked");
+
+      await user.click(lockedGame("Memory"));
+
+      expect(lockedGame("Memory")).toHaveClass(
+        "motion-safe:animate-wiggle",
+        "motion-reduce:animate-locked-flash",
+      );
+      expect(lockedGame("Match")).not.toHaveClass("motion-safe:animate-wiggle");
+      expect(lessonNudge()).toHaveClass(
+        "motion-safe:animate-nudge",
+        "motion-reduce:animate-locked-flash",
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "First watch the lesson",
+      );
+      expect(window.location.pathname).toBe("/");
+    });
+
+    it("says it anew at every tap, from the keyboard too", async () => {
+      const user = userEvent.setup();
+      renderHomeWithGames("locked");
+
+      await user.click(lockedGame("Memory"));
+      const first = screen.getByRole("status").firstElementChild;
+      lockedGame("Match").focus();
+      await user.keyboard("{Enter}");
+
+      const second = screen.getByRole("status").firstElementChild;
+      expect(second).toHaveTextContent("First watch the lesson");
+      expect(second).not.toBe(first);
+      expect(lockedGame("Match")).toHaveClass("motion-safe:animate-wiggle");
+    });
+  });
 });
