@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
-import RootLayout from "./layout";
+import RootLayout, { metadata, viewport } from "./layout";
 
 // RootLayout renders <html> and <body>, which Testing Library cannot mount, so
 // it is rendered to markup and its body is shown in the test document.
@@ -39,5 +39,16 @@ describe("RootLayout", () => {
     expect(document.getElementById("main-content")).toBe(
       screen.getByRole("main"),
     );
+  });
+
+  // Installed on a tablet, the bar is the kid screens' cream and an iPad
+  // opens it without Safari's bar (#186).
+  it("colours the bar cream and lets iPadOS open it full screen", () => {
+    expect(viewport.themeColor).toBe("#FFF7E6");
+    expect(metadata.appleWebApp).toEqual({
+      capable: true,
+      title: "Montelingo",
+      statusBarStyle: "default",
+    });
   });
 });
