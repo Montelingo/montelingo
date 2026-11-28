@@ -9,7 +9,7 @@ from app.db.transaction import SessionTransactionManager
 from app.modules.auth import require_trusted_origin
 from app.modules.content.schemas import Slug
 
-from .dependencies import get_learning_profile
+from .dependencies import get_learning_profile, require_named_player
 from .models import LearningProfile
 from .repository import SqlAlchemyChildProfileRepository, SqlAlchemyProgressRepository
 from .schemas import (
@@ -109,6 +109,10 @@ async def list_learned_words(
 # every write, a trusted Origin. The session is checked first, so a request
 # without one is a 401.
 _RECORD_DEPENDENCIES = [Depends(get_learning_profile), Depends(require_trusted_origin)]
+# A chapter result may name its player, as the offline queue does (ADR 0010).
+# The check runs before the route looks at the chapter, so a refused result
+# never says whether a chapter exists or is locked.
+_CHAPTER_RECORD_DEPENDENCIES = [*_RECORD_DEPENDENCIES, Depends(require_named_player)]
 # Path parameters are slugs, so a malformed one is a 422 (ADR 0006).
 _RECORD_ERRORS = error_responses(401, 403, 404, 409, 422, 500)
 
@@ -119,7 +123,7 @@ _RECORD_ERRORS = error_responses(401, 403, 404, 409, 422, 500)
     tags=["progress"],
     response_model=ChapterResult,
     responses=_RECORD_ERRORS,
-    dependencies=_RECORD_DEPENDENCIES,
+    dependencies=_CHAPTER_RECORD_DEPENDENCIES,
 )
 async def complete_lesson(
     chapter_id: Slug,
@@ -135,7 +139,7 @@ async def complete_lesson(
     tags=["progress"],
     response_model=ChapterResult,
     responses=_RECORD_ERRORS,
-    dependencies=_RECORD_DEPENDENCIES,
+    dependencies=_CHAPTER_RECORD_DEPENDENCIES,
 )
 async def complete_game(
     chapter_id: Slug,

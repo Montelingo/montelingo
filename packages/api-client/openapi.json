@@ -1784,6 +1784,18 @@
               "title": "Game Id",
               "type": "string"
             }
+          },
+          {
+            "description": "The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010).",
+            "in": "query",
+            "name": "player_id",
+            "required": false,
+            "schema": {
+              "description": "The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010).",
+              "format": "uuid",
+              "title": "Player Id",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1875,6 +1887,18 @@
             "schema": {
               "pattern": "^[a-z][a-z0-9-]*$",
               "title": "Chapter Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010).",
+            "in": "query",
+            "name": "player_id",
+            "required": false,
+            "schema": {
+              "description": "The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010).",
+              "format": "uuid",
+              "title": "Player Id",
               "type": "string"
             }
           }

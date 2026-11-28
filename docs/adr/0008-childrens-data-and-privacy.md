@@ -3,6 +3,7 @@
 - Status: Proposed (Accepted once Product confirms the retention periods below)
 - Date: 2026-11-26
 - Retention periods confirmed by: _pending (Product)_
+- Amended: 2026-11-28 (#214, ADR 0010: what offline play stores on the device)
 
 ## Context
 
@@ -82,7 +83,7 @@ One nightly job runs all of these and logs counts only:
 
 - **A player's name can be a nickname.** The profile form says so (wording in #259, along the lines of "Može i nadimak"). The name only appears on screen to greet the child, so it does not need to be their real name.
 - **Nothing else about the child is collected:** no birth date (the age band is enough to pick content), no photo, no surname, no school, no location, no free text and no voice. Avatars are chosen from our set, not uploaded. Adding any of these needs a new decision, as does audio that records the child (playing audio to the child is fine).
-- **No analytics, trackers or third-party scripts.** The only cookie is the session cookie, which is strictly necessary, so there is no cookie banner. The web stores nothing else on the device.
+- **No analytics, trackers or third-party scripts.** The only cookie is the session cookie, which is strictly necessary, so there is no cookie banner. The web stores nothing else on the device, except what offline play needs (amended by ADR 0010): each opened place's content, its word images, each player's last known chapter states for it, and results not sent yet. None of it leaves the device except the results, to our own API. It is deleted at sign-out, when the account is deleted from that device, and when another account signs in there. After a session expires, or an account is deleted from another device, it stays on the tablet until someone next signs in on it.
 
 ### Processors
 
