@@ -43,6 +43,15 @@ describe("ProfileSetup", () => {
     expect(screen.getByRole("radio", { name: "Lisica" })).toBeChecked();
   });
 
+  it("says a nickname is enough, announced with the name field", () => {
+    renderSetup();
+
+    expect(screen.getByText("Može i nadimak.")).toBeVisible();
+    expect(screen.getByLabelText("Ime djeteta")).toHaveAccessibleDescription(
+      "Može i nadimak. Ovo vidiš samo ti",
+    );
+  });
+
   it("asks for a name when Next finds none", async () => {
     const { user } = renderSetup();
 
@@ -50,7 +59,9 @@ describe("ProfileSetup", () => {
 
     const name = screen.getByLabelText("Ime djeteta");
     expect(name).toHaveAttribute("aria-invalid", "true");
-    expect(name).toHaveAccessibleDescription("Dodaj ime Ovo vidiš samo ti");
+    expect(name).toHaveAccessibleDescription(
+      "Dodaj ime Može i nadimak. Ovo vidiš samo ti",
+    );
     expect(
       screen.getByRole("heading", { name: "Ko istražuje?" }),
     ).toBeVisible();

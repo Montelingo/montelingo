@@ -194,6 +194,16 @@ describe("PlayersCard", () => {
     },
   );
 
+  it("says a nickname is enough when adding a player", async () => {
+    const { user } = renderCard();
+
+    await user.click(screen.getByRole("button", { name: "Dodaj igrača" }));
+
+    expect(screen.getByLabelText("Ime djeteta")).toHaveAccessibleDescription(
+      "Može i nadimak. Ovo vidiš samo ti",
+    );
+  });
+
   it("goes back from the age to the name, keeping it", async () => {
     const { user } = renderCard();
     await user.click(screen.getByRole("button", { name: "Dodaj igrača" }));
