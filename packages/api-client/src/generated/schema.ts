@@ -1293,7 +1293,10 @@ export interface operations {
     };
     progress_complete_game: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010). */
+                player_id?: string;
+            };
             header?: never;
             path: {
                 chapter_id: string;
@@ -1370,7 +1373,10 @@ export interface operations {
     };
     progress_complete_lesson: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The player who made this result. When it is not the session's active player, nothing is recorded (`409 player_not_active`), so a result queued offline never reaches another player or account (ADR 0010). */
+                player_id?: string;
+            };
             header?: never;
             path: {
                 chapter_id: string;

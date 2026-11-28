@@ -5,6 +5,7 @@
 - Amended: 2026-11-21 (#139: completing a place and what opens next)
 - Amended: 2026-11-27 (#270, ADR 0009: a replay may add a heart; stars are no longer deferred)
 - Amended: 2026-11-28 (#294: Sastavi riječi, a practice-only game)
+- Amended: 2026-11-28 (#214, ADR 0010: the result routes take an optional `player_id`)
 
 ## Context
 
@@ -48,6 +49,7 @@ ProgressState = { regions: RegionState[], locations: LocationState[], chapters: 
   - `404 content_not_found` for an unknown chapter or game.
   - `409 chapter_locked` when the chapter's place is `locked`.
   - `409 game_locked` when the game is still `locked` because the lesson is not `done`.
+- Amended by ADR 0010: both `POST` routes take an optional `player_id` query parameter. When it is not the session's active player, they answer `409 player_not_active` and record nothing, so a result queued offline never reaches another player or account.
 
 ## Deferred
 

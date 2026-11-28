@@ -209,12 +209,17 @@ def test_profile_bands_and_avatars_are_the_figma_values(app: FastAPI) -> None:
 
 # The phase 2 chapter contract, frozen in ADR 0006 (epic #120). Writes also document
 # 403 for an untrusted Origin, and 422 because their path parameters are slugs.
+# ADR 0010 adds the optional `player_id` query parameter to both.
 CHAPTER_CONTRACT = [
-    ("/api/v1/chapters/{chapter_id}/lesson", "progress_complete_lesson", {"chapter_id"}),
+    (
+        "/api/v1/chapters/{chapter_id}/lesson",
+        "progress_complete_lesson",
+        {"chapter_id", "player_id"},
+    ),
     (
         "/api/v1/chapters/{chapter_id}/games/{game_id}/result",
         "progress_complete_game",
-        {"chapter_id", "game_id"},
+        {"chapter_id", "game_id", "player_id"},
     ),
 ]
 
@@ -231,6 +236,10 @@ def test_chapter_contract_is_frozen(
     assert operation["tags"] == ["progress"]
     assert "requestBody" not in operation
     assert {parameter["name"] for parameter in operation["parameters"]} == parameters
+    player_id = next(p for p in operation["parameters"] if p["name"] == "player_id")
+    assert player_id["in"] == "query"
+    assert player_id["required"] is False
+    assert (player_id["schema"]["type"], player_id["schema"]["format"]) == ("string", "uuid")
     assert set(operation["responses"]) == {"200", "401", "403", "404", "409", "422", "500"}
     schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
     assert schema == {"$ref": "#/components/schemas/ChapterResult"}
