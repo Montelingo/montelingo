@@ -47,11 +47,13 @@ async function openNaPlazi(page: Page) {
 }
 
 /**
- * A lesson or game card's name, "<title>, <state>": name computations differ
- * on the space around the comma, so any is matched.
+ * A lesson or game card's name, "<title>, <state>", then ", Next" on the
+ * chapter's next step (#344): name computations differ on the space around
+ * the comma, so any is matched.
  */
-function card(title: string, state: string): RegExp {
-  return new RegExp(`^${title}\\s*,\\s*${state}$`);
+function card(title: string, state: string, isNext = false): RegExp {
+  const next = isNext ? "\\s*,\\s*Next" : "";
+  return new RegExp(`^${title}\\s*,\\s*${state}${next}$`);
 }
 
 /**
@@ -308,7 +310,9 @@ async function newLearnerOnNaPlazi(page: Page) {
   await page.goto(BUDVA);
   await openNaPlazi(page);
   await expect(
-    naPlazi(page).getByRole("link", { name: card("Lesson", "Start here") }),
+    naPlazi(page).getByRole("link", {
+      name: card("Lesson", "Start here", true),
+    }),
   ).toBeVisible();
   await expect(naPlazi(page).getByRole("link", { name: /^Match/ })).toHaveCount(
     0,
@@ -436,7 +440,7 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
   await test.step("the lesson opened the memory game", async () => {
     await expect(
       naPlazi(page).getByRole("link", {
-        name: card("Memory", "Ready to play"),
+        name: card("Memory", "Ready to play", true),
       }),
     ).toBeVisible();
   });
