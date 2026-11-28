@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  homeNoticeHref,
+  homeNoticeMessage,
   authPageHref,
   parseSignInNotice,
   postAuthRedirectPath,
@@ -118,5 +120,27 @@ describe("signInNoticeHref", () => {
     expect(signInNoticeHref("password-updated")).toBe(
       "/sign-in?notice=password-updated",
     );
+  });
+});
+
+describe("homeNoticeMessage", () => {
+  it("gives a known notice's message", () => {
+    expect(homeNoticeMessage("account-deleted")).toBe("Tvoj nalog je obrisan.");
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["unknown", "password-updated"],
+    ["inherited", "toString"],
+    ["free text", "Your account is locked. Call +1 555 0100."],
+    ["repeated", ["account-deleted", "account-deleted"]],
+  ])("ignores a %s notice", (_case, value) => {
+    expect(homeNoticeMessage(value)).toBeNull();
+  });
+});
+
+describe("homeNoticeHref", () => {
+  it("links to the welcome screen with the notice", () => {
+    expect(homeNoticeHref("account-deleted")).toBe("/?notice=account-deleted");
   });
 });

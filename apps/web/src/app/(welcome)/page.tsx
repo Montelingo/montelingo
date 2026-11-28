@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SignOutButton } from "@/features/auth";
+import { homeNoticeMessage, SignOutButton } from "@/features/auth";
 import { HomeScreen } from "@/features/home";
 import { loadHomeView } from "@/features/home/server";
 
@@ -10,11 +10,18 @@ export const metadata: Metadata = {
 
 // The home page (#152): the welcome for a visitor, or the family's way back
 // to the map. In the (welcome) layout, so it has no site header: the screen is
-// the Figma welcome, full screen.
-export default async function HomePage() {
+// the Figma welcome, full screen. `?notice=` says what just happened, such as
+// the account being deleted (#257).
+type HomePageProps = {
+  searchParams: Promise<{ notice?: string | string[] }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { notice } = await searchParams;
   return (
     <HomeScreen
       view={await loadHomeView()}
+      notice={homeNoticeMessage(notice)}
       signOut={<SignOutButton appearance="welcome" />}
     />
   );

@@ -97,6 +97,23 @@ export async function signOut(): Promise<void> {
   }
 }
 
+/**
+ * Deletes the account and, by cascade, every player and all progress, at once
+ * and for good (ADR 0008). The API clears the session cookie. A wrong password
+ * is a `403 invalid_password`; a session that has ended, a `401`.
+ */
+export async function deleteAccount({
+  password,
+}: {
+  password: string;
+}): Promise<void> {
+  await unwrap(
+    getBrowserApiClient().POST("/api/v1/account/delete", {
+      body: { password },
+    }),
+  );
+}
+
 /** Asks for a reset email. The API answers the same whether or not the account exists. */
 export async function requestPasswordReset({
   email,

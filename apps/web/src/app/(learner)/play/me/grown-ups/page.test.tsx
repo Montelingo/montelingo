@@ -101,15 +101,19 @@ describe("GrownUpsPage", () => {
     }
   });
 
-  it("shows the account's email, Odjavi se, and Back to Ja", async () => {
+  it("shows the account's email, Odjavi se, Obriši nalog, and Back to Ja", async () => {
     await renderArea();
 
-    expect(screen.getByRole("region", { name: "Nalog" })).toHaveTextContent(
-      "sam@family.com",
-    );
+    const account = screen.getByRole("region", { name: "Nalog" });
+    expect(account).toHaveTextContent("sam@family.com");
+    const signOut = within(account).getByRole("button", { name: "Odjavi se" });
+    const deleteAccount = within(account).getByRole("button", {
+      name: "Obriši nalog",
+    });
     expect(
-      screen.getByRole("button", { name: "Odjavi se" }),
-    ).toBeInTheDocument();
+      signOut.compareDocumentPosition(deleteAccount) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       "/play/me",
