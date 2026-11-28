@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
+import { KID_COLORS } from "@/lib/kid-colors";
 
 import "./globals.css";
 
@@ -10,6 +11,18 @@ export const metadata: Metadata = {
     template: "%s · Montelingo",
   },
   description: "Monorepo skeleton for web and api",
+  // Added to an iPad's home screen, it opens full screen, without Safari's
+  // bar (#186). The manifest (manifest.ts) does the same on Android.
+  appleWebApp: {
+    capable: true,
+    title: "Montelingo",
+    statusBarStyle: "default",
+  },
+};
+
+// The browser's and the installed app's bar match the kid screens' cream.
+export const viewport: Viewport = {
+  themeColor: KID_COLORS.cream,
 };
 
 export default function RootLayout({

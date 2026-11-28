@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
 
+import { KID_COLORS } from "./src/lib/kid-colors";
+
 // Design tokens (docs/frontend-architecture.md §8). Components use these names,
 // never one-off values, and pick state classes from static lookup maps so the
 // content scan sees every full class name.
@@ -90,30 +92,10 @@ const config: Config = {
           edge: colors.amber[500],
           ink: colors.amber[950],
         },
-        // The map's chrome (top bar, side panel, bottom nav), from the
-        // designers' Figma palette. ink on cream, white, yellow, yellow-soft,
-        // land, fog, sea, sea-soft, pink and pink-soft, and muted on cream,
-        // white, fog, yellow-soft, sea-soft and pink-soft, are AA.
-        kid: {
-          ink: "#2B2D42",
-          muted: "#4A5068",
-          cream: "#FFF7E6",
-          yellow: "#FFC93C",
-          "yellow-soft": "#FFF1C7",
-          coral: "#FF6B4A",
-          land: "#C6EA82",
-          fog: "#F3F6FB",
-          line: "#D9DEE8",
-          green: "#5DBB63",
-          sea: "#5CC8E8",
-          // The Ja tab's count tiles: words (sea) and stickers (pink).
-          "sea-soft": "#DDF4FB",
-          pink: "#FF8FB8",
-          "pink-soft": "#FFE3EE",
-          // The grown-ups area's "Odjavi se": only at 24px semibold, large
-          // text, where it is AA on white.
-          red: "#E5484D",
-        },
+        // The map's chrome (top bar, side panel, bottom nav) and the other
+        // kid screens: the designers' Figma palette, kept in kid-colors.ts so
+        // the manifest and the root layout share it.
+        kid: KID_COLORS,
         // PlaceholderArt palettes: background, pattern, and initial.
         art: {
           1: {

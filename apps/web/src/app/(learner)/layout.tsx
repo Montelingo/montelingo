@@ -6,8 +6,8 @@ import { LearnerShell } from "@/features/learner";
 // Lets the learner area draw edge to edge on devices with a notch or rounded
 // corners: env(safe-area-inset-*) is only non-zero with viewport-fit=cover,
 // and LearnerShell pads its content back inside the safe area. Next.js merges
-// it with its default viewport (width=device-width, initial-scale=1). Zoom is
-// never limited.
+// it with its default viewport (width=device-width, initial-scale=1) and the
+// root layout's themeColor. Zoom is never limited.
 export const viewport: Viewport = {
   viewportFit: "cover",
 };
