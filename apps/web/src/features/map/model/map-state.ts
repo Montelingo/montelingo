@@ -13,7 +13,7 @@ export const MAP_ELEMENT_STATES = [
 
 export type MapElementState = (typeof MAP_ELEMENT_STATES)[number];
 
-// The states a place can be opened in, as TileCard draws them. Every other
+// The states a place can be opened in. Every other
 // state keeps it shut: `locked`, and `loading` and `error`, where the server
 // has not said the place is open (ADR 0005).
 const OPEN_STATES: ReadonlySet<MapElementState> = new Set<MapElementState>([

@@ -1,74 +1,50 @@
 import {
-  ArrowPathIcon,
   CheckCircleIcon,
   ClockIcon,
-  ExclamationCircleIcon,
   LockClosedIcon,
-  MapPinIcon,
   PlayIcon,
 } from "@heroicons/react/24/solid";
 
 import { cn } from "@/lib/cn";
 
-import type { TileCardState } from "./tile-card-state";
+// A card's state, drawn as a badge: an icon and a label in the kid palette, so
+// a state never rests on colour alone. The chapter cards and the lesson and
+// game cards use it. Not a client module, so Server Components can use it.
 
-// A tile's state, drawn: its colours and its badge, an icon and a label, so a
-// state never rests on colour alone. Shared by TileCard and any card drawn in
-// the same states. Not a client module, so Server Components can use it.
+/** The states a card's badge can show. */
+export type TileState = "locked" | "available" | "in-progress" | "completed";
 
 export type TileStateStyle = {
   Icon: typeof LockClosedIcon;
-  /** The card's edge colour and surface. */
-  card: string;
-  /** The badge's background and text colour. */
+  /** The badge's edge, background and text colour. */
   badge: string;
-  icon?: string;
 };
 
-// Full class names, so Tailwind's content scan finds every one. Each state
-// has an icon and a label as well as its colours.
-export const TILE_STATE_STYLES: Record<TileCardState, TileStateStyle> = {
+// Full class names, so Tailwind's content scan finds every one. Each pair is
+// AA in kid-colors.ts: muted on fog, ink on yellow-soft, sea-soft and land.
+// A locked badge's edge is muted, like the flat card it sits on.
+export const TILE_STATE_STYLES: Record<TileState, TileStateStyle> = {
   locked: {
     Icon: LockClosedIcon,
-    card: "border-tile-locked-edge bg-surface-muted",
-    badge: "bg-tile-locked-badge text-tile-locked-ink",
+    badge: "border-kid-muted bg-kid-fog text-kid-muted",
   },
   available: {
     Icon: PlayIcon,
-    card: "border-tile-available-edge bg-surface",
-    badge: "bg-tile-available-badge text-tile-available-ink",
-  },
-  active: {
-    Icon: MapPinIcon,
-    card: "border-tile-active-edge bg-surface",
-    badge: "bg-tile-active-badge text-tile-active-ink",
+    badge: "border-kid-ink bg-kid-yellow-soft text-kid-ink",
   },
   "in-progress": {
     Icon: ClockIcon,
-    card: "border-tile-in-progress-edge bg-surface",
-    badge: "bg-tile-in-progress-badge text-tile-in-progress-ink",
+    badge: "border-kid-ink bg-kid-sea-soft text-kid-ink",
   },
   completed: {
     Icon: CheckCircleIcon,
-    card: "border-tile-completed-edge bg-surface",
-    badge: "bg-tile-completed-badge text-tile-completed-ink",
-  },
-  loading: {
-    Icon: ArrowPathIcon,
-    card: "border-dashed border-tile-loading-edge bg-surface",
-    badge: "bg-tile-loading-badge text-tile-loading-ink",
-    icon: "motion-safe:animate-spin",
-  },
-  error: {
-    Icon: ExclamationCircleIcon,
-    card: "border-tile-error-edge bg-surface",
-    badge: "bg-tile-error-badge text-tile-error-ink",
+    badge: "border-kid-ink bg-kid-land text-kid-ink",
   },
 };
 
 type TileBadgeProps = {
-  state: TileCardState;
-  /** The state's words, such as "Open". */
+  state: TileState;
+  /** The state's words, such as "Start here". */
   label: string;
   /** Replaces the state's icon, for copy that fits the feature. */
   Icon?: TileStateStyle["Icon"];
@@ -81,14 +57,11 @@ export function TileBadge({ state, label, Icon }: TileBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-badge px-2.5 py-1 text-sm font-semibold",
+        "inline-flex items-center gap-1.5 rounded-badge border-2 px-2.5 py-1 text-sm font-semibold",
         style.badge,
       )}
     >
-      <BadgeIcon
-        aria-hidden="true"
-        className={cn("size-5 shrink-0", style.icon)}
-      />
+      <BadgeIcon aria-hidden="true" className="size-5 shrink-0" />
       {label}
     </span>
   );

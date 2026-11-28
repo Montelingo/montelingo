@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 // skeleton's blocks fall where the cards will.
 const GRID_CLASS = "grid gap-4";
 const COLUMNS_CLASSES = {
-  /** Picture cards with a title and a badge, such as `TileCard`. */
+  /** Picture cards with a title and a badge. */
   tiles: "grid-cols-tiles",
   /** Smaller cards that carry one word, so more fit in a row. */
   words: "grid-cols-words",

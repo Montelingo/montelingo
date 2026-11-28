@@ -1,8 +1,11 @@
 import Link from "next/link";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
-import { TileBadge, type TileStateStyle } from "@/components/ui/TileBadge";
-import type { TileCardState } from "@/components/ui/tile-card-state";
+import {
+  TileBadge,
+  type TileState,
+  type TileStateStyle,
+} from "@/components/ui/TileBadge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
@@ -14,7 +17,7 @@ type ActivityCardProps = {
   /** The fill behind its picture while it can be opened. */
   fill: string;
   /** The tile state its badge is drawn in, so states read like the map's. */
-  state: TileCardState;
+  state: TileState;
   /** The state's words, such as "First watch the lesson". */
   label: string;
   /** Replaces the badge's icon, such as a star for a completed game. */
