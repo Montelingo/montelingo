@@ -15,7 +15,8 @@ type WhoStepProps = {
 };
 
 // Figma A5 "Who's exploring?", and A5e when Next finds no name: the child's
-// first name and an animal buddy. The fields only; ProfileSetup's form owns
+// first name (a nickname will do: we keep as little about the child as we
+// can, #259) and an animal buddy. The fields only; ProfileSetup's form owns
 // Next.
 export function WhoStep({
   state,
@@ -24,6 +25,7 @@ export function WhoStep({
   headingRef,
 }: WhoStepProps) {
   const nameId = useId();
+  const nicknameId = useId();
   const hintId = useId();
   const errorId = useId();
   const hasError = state.error !== null;
@@ -49,7 +51,11 @@ export function WhoStep({
           placeholder="Upiši ime"
           autoComplete="off"
           aria-invalid={hasError}
-          aria-describedby={hasError ? `${errorId} ${hintId}` : hintId}
+          aria-describedby={
+            hasError
+              ? `${errorId} ${nicknameId} ${hintId}`
+              : `${nicknameId} ${hintId}`
+          }
           className={cn(
             "h-touch-xl rounded-kid-lg border-3 px-5 text-2xl font-medium text-kid-ink outline-none focus-visible:border-kid-sea",
             hasError ? "border-red-500 bg-red-50" : "border-kid-ink bg-white",
@@ -60,6 +66,9 @@ export function WhoStep({
             {state.error}
           </p>
         ) : null}
+        <p id={nicknameId} className="text-base font-medium text-kid-muted">
+          Može i nadimak.
+        </p>
         <p id={hintId} className="text-sm font-medium text-kid-muted">
           Ovo vidiš samo ti
         </p>
