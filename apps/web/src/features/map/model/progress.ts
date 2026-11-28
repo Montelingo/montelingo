@@ -131,6 +131,25 @@ export function chapterSteps({ lesson, games }: ChapterState): {
   };
 }
 
+/** What a chapter's screen marks as the thing to do next. */
+export type NextActivity = "lesson" | GameId;
+
+/**
+ * The chapter's next step (#344): the lesson while it is not done, then the
+ * first game the server has opened and the child has not completed, then
+ * nothing. Read from the server's state only: a locked game is never next,
+ * and a chapter with no state (`null`) has no next step.
+ */
+export function nextActivity(state: ChapterState | null): NextActivity | null {
+  if (state === null) {
+    return null;
+  }
+  if (state.lesson !== "done") {
+    return "lesson";
+  }
+  return state.games.find((game) => game.state === "available")?.id ?? null;
+}
+
 /** A chapter with its lesson and games' state, `null` when progress has none. */
 export type WithChapterState<Chapter> = Chapter & {
   chapterState: ChapterState | null;

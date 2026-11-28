@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { NO_COUNTS } from "../test-fixtures";
+import { makeChapterState, NO_COUNTS } from "../test-fixtures";
 import type { MapElementState, ServerMapState } from "./map-state";
 import {
+  type GameState,
   joinProgress,
   pickNextPlace,
   starsByPlace,
   type Progress,
   type ProgressResult,
   toProgress,
+  nextActivity,
 } from "./progress";
 
 const coast = { id: "coast", name: "Coast" };
@@ -272,4 +274,36 @@ describe("toProgress", () => {
       }).chapters,
     ).toEqual([chapter]);
   });
+});
+
+describe("nextActivity", () => {
+  it("is nothing for a chapter progress has no state for", () => {
+    expect(nextActivity(null)).toBeNull();
+  });
+
+  it("is the lesson while it is not done, whatever the games", () => {
+    expect(nextActivity(makeChapterState("c"))).toBe("lesson");
+    expect(
+      nextActivity(
+        makeChapterState("c", { memory: "available", match: "completed" }),
+      ),
+    ).toBe("lesson");
+  });
+
+  it.each<[GameState, GameState, ReturnType<typeof nextActivity>]>([
+    ["available", "available", "memory"],
+    ["completed", "available", "match"],
+    ["available", "completed", "memory"],
+    ["completed", "completed", null],
+    // Never a locked game: the server has not opened it.
+    ["locked", "locked", null],
+    ["completed", "locked", null],
+  ])(
+    "after the lesson, with Memory %s and Match %s, is %s",
+    (memory, match, expected) => {
+      expect(
+        nextActivity(makeChapterState("c", { lesson: "done", memory, match })),
+      ).toBe(expected);
+    },
+  );
 });
