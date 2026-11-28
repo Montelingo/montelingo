@@ -308,6 +308,15 @@ describe("MapHome", () => {
     expect(screen.getByRole("group", { name: "Srca: 0" })).toBeInTheDocument();
   });
 
+  // It comes back with audio (#337): a button that does nothing is not shown.
+  it("offers no sound button", () => {
+    renderHome();
+
+    expect(
+      screen.queryByRole("button", { name: "Zvuk" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows the server's total of stars in the top bar", () => {
     renderHome({ ...newAccount, stars: 7 });
 
