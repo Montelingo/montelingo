@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { SMALL_LINK } from "@/components/ui/kid-styles";
 import {
   DeleteAccountConfirm,
+  DownloadAccountData,
   signInHref,
   SignOutConfirm,
 } from "@/features/auth";
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 // progress and the account (#178), and the players, with Add player (#183).
 // "Odjavi se" asks first, then signs out to the welcome screen (#179). It
 // links to the privacy policy (#255). "Obriši nalog" asks for the password,
-// then deletes the account (#257).
+// then deletes the account (#257); "Preuzmi podatke" downloads its data (#258).
 export default async function GrownUpsPage() {
   // The same call as play/layout.tsx's on a full load. The layout does not
   // run again on a client-side visit, when the session may have ended.
@@ -44,6 +45,7 @@ export default async function GrownUpsPage() {
             <PlayersCard players={players} art={<MapArt />} />
           )
         }
+        downloadData={<DownloadAccountData />}
         signOut={<SignOutConfirm email={user.email} />}
         deleteAccount={<DeleteAccountConfirm />}
       >

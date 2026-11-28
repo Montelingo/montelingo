@@ -9,6 +9,8 @@ export const SIGN_IN_PATH = "/sign-in";
 export const SIGN_UP_PATH = "/sign-up";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
 export const RESET_PASSWORD_PATH = "/reset-password";
+// The account's data as a JSON download, through the same-origin proxy (#258).
+export const ACCOUNT_EXPORT_PATH = "/api/v1/account/export";
 
 // Where a learner lands after signing in when nothing else was asked for.
 const DEFAULT_REDIRECT_PATH = PLAY_PATH;
