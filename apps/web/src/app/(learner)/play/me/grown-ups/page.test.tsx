@@ -101,15 +101,34 @@ describe("GrownUpsPage", () => {
     }
   });
 
-  it("shows the account's email, Odjavi se, and Back to Ja", async () => {
+  it("lets the grown-up download the account's data, above Odjavi se", async () => {
     await renderArea();
 
-    expect(screen.getByRole("region", { name: "Nalog" })).toHaveTextContent(
-      "sam@family.com",
-    );
+    const account = screen.getByRole("region", { name: "Nalog" });
+    const download = within(account).getByRole("link", {
+      name: "Preuzmi podatke",
+    });
+    expect(download).toHaveAttribute("href", "/api/v1/account/export");
     expect(
-      screen.getByRole("button", { name: "Odjavi se" }),
-    ).toBeInTheDocument();
+      download.compareDocumentPosition(
+        within(account).getByRole("button", { name: "Odjavi se" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows the account's email, Odjavi se, Obriši nalog, and Back to Ja", async () => {
+    await renderArea();
+
+    const account = screen.getByRole("region", { name: "Nalog" });
+    expect(account).toHaveTextContent("sam@family.com");
+    const signOut = within(account).getByRole("button", { name: "Odjavi se" });
+    const deleteAccount = within(account).getByRole("button", {
+      name: "Obriši nalog",
+    });
+    expect(
+      signOut.compareDocumentPosition(deleteAccount) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       "/play/me",

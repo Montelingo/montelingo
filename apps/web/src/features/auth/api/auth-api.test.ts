@@ -14,6 +14,7 @@ import {
 } from "../errors";
 import {
   confirmPasswordReset,
+  deleteAccount,
   requestPasswordReset,
   signIn,
   signOut,
@@ -435,6 +436,33 @@ describe("auth API adapters", () => {
       fetchMock.mockRejectedValue(new TypeError("fetch failed"));
 
       await expect(signOut()).rejects.toBeInstanceOf(ApiNetworkError);
+    });
+  });
+
+  describe("deleteAccount", () => {
+    it("posts the password to the account-delete endpoint", async () => {
+      fetchMock.mockResolvedValue(noContent());
+
+      await expect(
+        deleteAccount({ password: "correct horse" }),
+      ).resolves.toBeUndefined();
+
+      const request = sentRequest();
+      expect(request.method).toBe("POST");
+      expect(request.url).toBe("http://web.test/api/v1/account/delete");
+      expect(await request.json()).toEqual({ password: "correct horse" });
+    });
+
+    it.each([
+      [403, "invalid_password"],
+      [401, "authentication_error"],
+    ])("throws an ApiClientError on %i %s", async (status, code) => {
+      fetchMock.mockResolvedValue(errorResponse(status, code));
+
+      const error = await apiErrorFrom(deleteAccount({ password: "x" }));
+
+      expect(error.status).toBe(status);
+      expect(error.error.error.code).toBe(code);
     });
   });
 

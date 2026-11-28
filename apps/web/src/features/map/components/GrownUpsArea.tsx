@@ -25,8 +25,12 @@ type GrownUpsAreaProps = Omit<GrownUpsData, "players"> & {
    * from the page (features may not import another's components), or none.
    */
   playersCard?: ReactNode;
+  /** Auth's "Preuzmi podatke" link (#258), above sign-out, from the page. */
+  downloadData?: ReactNode;
   /** Auth's sign-out control, from the page: features may not import it. */
   signOut: ReactNode;
+  /** Auth's "Obriši nalog" control (#257), under sign-out, from the page. */
+  deleteAccount?: ReactNode;
   /** Under the cards: the link to the privacy policy. */
   children?: ReactNode;
 };
@@ -34,9 +38,9 @@ type GrownUpsAreaProps = Omit<GrownUpsData, "players"> & {
 // The grown-ups area, /play/me/grown-ups (Figma "Me3 · Grown-ups area",
 // screen 3 of #174), behind the gate (#177): Back to Ja and the title, the
 // child's progress by region, the Players card (#183), and the account with
-// "Odjavi se". There is no Settings card and no "This week" line yet. A centred column as wide
-// as Figma's tablet one (760px), the full width less a 16px gutter on a phone,
-// with no bottom nav. `data-map-screen` drops LearnerShell's Back and Home bar.
+// "Preuzmi podatke", "Odjavi se" and "Obriši nalog". There is no Settings card
+// and no "This week" line yet. A centred column as wide as Figma's tablet one
+// (760px), the full width less a 16px gutter on a phone, with no bottom nav. `data-map-screen` drops LearnerShell's Back and Home bar.
 export function GrownUpsArea({
   explorer,
   regions,
@@ -44,7 +48,9 @@ export function GrownUpsArea({
   needsRetry,
   email,
   playersCard,
+  downloadData,
   signOut,
+  deleteAccount,
   children,
 }: GrownUpsAreaProps) {
   const progressId = useId();
@@ -111,7 +117,9 @@ export function GrownUpsArea({
             />
             <span className="min-w-0 break-all">{email}</span>
           </p>
+          {downloadData}
           {signOut}
+          {deleteAccount}
         </section>
         {children}
       </div>

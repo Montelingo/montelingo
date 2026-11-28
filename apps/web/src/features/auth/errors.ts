@@ -57,6 +57,11 @@ export const signUpFields = {
   },
 } as const satisfies ApiFieldMap<SignUpField>;
 
+// Deleting the account asks for the password again; the API checks it.
+export const deleteAccountFields = {
+  password: { field: "password", message: validationMessages.signInPassword },
+} as const satisfies ApiFieldMap<"password">;
+
 export const passwordResetRequestFields = {
   email: emailField,
 } as const satisfies ApiFieldMap<PasswordResetRequestField>;
@@ -82,6 +87,8 @@ export class SignInAfterSignUpError extends Error {
 
 export const authErrorMessages = {
   invalidCredentials: "Pogrešna e-pošta ili lozinka.",
+  /** A signed-in grown-up's password, typed again to delete the account. */
+  invalidPassword: "Lozinka nije tačna.",
   emailTaken: "Nalog s ovom e-poštom već postoji.",
   invalidResetToken:
     "Ovaj link za novu lozinku nije ispravan ili je istekao. Zatraži novi.",
@@ -134,6 +141,13 @@ export function toAuthFormError<Field extends string = never>(
   switch (code) {
     case "invalid_credentials":
       return formLevel(code, authErrorMessages.invalidCredentials, requestId);
+    case "invalid_password":
+      return onField(
+        code,
+        fields.password?.field,
+        authErrorMessages.invalidPassword,
+        requestId,
+      );
     case "email_taken":
       return onField(
         code,

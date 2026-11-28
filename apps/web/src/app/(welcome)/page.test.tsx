@@ -29,6 +29,12 @@ const SIGNED_IN: AuthState = {
   },
 };
 
+function props(notice?: string) {
+  return {
+    searchParams: Promise.resolve(notice === undefined ? {} : { notice }),
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -41,7 +47,7 @@ describe("HomePage", () => {
   it("welcomes a visitor who is signed out", async () => {
     getAuthState.mockResolvedValue({ status: "signed-out" });
 
-    render(await HomePage());
+    render(await HomePage(props()));
 
     expect(screen.getByRole("link", { name: "Nov sam" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Odjavi se" })).toBeNull();
@@ -51,7 +57,7 @@ describe("HomePage", () => {
   it("welcomes, with signing out, when the account cannot be looked up", async () => {
     getAuthState.mockResolvedValue({ status: "unavailable" });
 
-    render(await HomePage());
+    render(await HomePage(props()));
 
     expect(screen.getByRole("link", { name: "Nov sam" })).toBeInTheDocument();
     expect(
@@ -67,7 +73,7 @@ describe("HomePage", () => {
       profile: { name: "Mia", ageBand: "7", avatar: "owl", isComplete: true },
     });
 
-    render(await HomePage());
+    render(await HomePage(props()));
 
     expect(screen.getByText("Mia")).toBeInTheDocument();
     expect(
@@ -85,7 +91,7 @@ describe("HomePage", () => {
     getAuthState.mockResolvedValue(SIGNED_IN);
     getProfileResult.mockResolvedValue({ status: "unavailable" });
 
-    render(await HomePage());
+    render(await HomePage(props()));
 
     expect(screen.getByText("Istraživač")).toBeInTheDocument();
   });
@@ -94,8 +100,35 @@ describe("HomePage", () => {
     getAuthState.mockResolvedValue(SIGNED_IN);
     getProfileResult.mockResolvedValue({ status: "signed-out" });
 
-    render(await HomePage());
+    render(await HomePage(props()));
 
     expect(screen.getByRole("link", { name: "Nov sam" })).toBeInTheDocument();
+  });
+
+  it("tells a visitor their account was deleted", async () => {
+    getAuthState.mockResolvedValue({ status: "signed-out" });
+
+    render(await HomePage(props("account-deleted")));
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Tvoj nalog je obrisan.",
+    );
+  });
+
+  it("never tells a signed-in family their account was deleted", async () => {
+    getAuthState.mockResolvedValue(SIGNED_IN);
+    getProfileResult.mockResolvedValue({ status: "unavailable" });
+
+    render(await HomePage(props("account-deleted")));
+
+    expect(screen.queryByText("Tvoj nalog je obrisan.")).toBeNull();
+  });
+
+  it("ignores an unknown notice", async () => {
+    getAuthState.mockResolvedValue({ status: "signed-out" });
+
+    render(await HomePage(props("Your account is locked.")));
+
+    expect(screen.queryByRole("status")).toBeNull();
   });
 });

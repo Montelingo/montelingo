@@ -9,6 +9,8 @@ export const SIGN_IN_PATH = "/sign-in";
 export const SIGN_UP_PATH = "/sign-up";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
 export const RESET_PASSWORD_PATH = "/reset-password";
+// The account's data as a JSON download, through the same-origin proxy (#258).
+export const ACCOUNT_EXPORT_PATH = "/api/v1/account/export";
 
 // Where a learner lands after signing in when nothing else was asked for.
 const DEFAULT_REDIRECT_PATH = PLAY_PATH;
@@ -50,6 +52,27 @@ export function parseSignInNotice(value: unknown): SignInNotice | null {
 /** Links to the sign-in page showing `notice` above the form. */
 export function signInNoticeHref(notice: SignInNotice): string {
   return `${SIGN_IN_PATH}?${new URLSearchParams({ notice }).toString()}`;
+}
+
+// Messages the welcome screen shows a visitor from its `?notice=`, as the
+// sign-in page's: only these keys, never text from the link.
+export const HOME_NOTICES = {
+  "account-deleted": "Tvoj nalog je obrisan.",
+} as const;
+
+export type HomeNotice = keyof typeof HOME_NOTICES;
+
+/** Reads the welcome screen's `?notice=` as the message to show, or `null`. */
+export function homeNoticeMessage(value: unknown): string | null {
+  if (typeof value !== "string" || !Object.hasOwn(HOME_NOTICES, value)) {
+    return null;
+  }
+  return HOME_NOTICES[value as HomeNotice];
+}
+
+/** Links to the welcome screen showing `notice`. */
+export function homeNoticeHref(notice: HomeNotice): string {
+  return `${HOME_PATH}?${new URLSearchParams({ notice }).toString()}`;
 }
 
 /**

@@ -3,7 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SMALL_LINK } from "@/components/ui/kid-styles";
-import { signInHref, SignOutConfirm } from "@/features/auth";
+import {
+  DeleteAccountConfirm,
+  DownloadAccountData,
+  signInHref,
+  SignOutConfirm,
+} from "@/features/auth";
 import { getCurrentUser } from "@/features/auth/server";
 import { GrownUpsGate } from "@/features/grown-ups";
 import { GROWN_UPS_PATH, GrownUpsArea, MapArt, ME_PATH } from "@/features/map";
@@ -19,7 +24,8 @@ export const metadata: Metadata = {
 // The grown-ups area: the gate first on every load (#177), then the child's
 // progress and the account (#178), and the players, with Add player (#183).
 // "Odjavi se" asks first, then signs out to the welcome screen (#179). It
-// links to the privacy policy (#255).
+// links to the privacy policy (#255). "Obriši nalog" asks for the password,
+// then deletes the account (#257); "Preuzmi podatke" downloads its data (#258).
 export default async function GrownUpsPage() {
   // The same call as play/layout.tsx's on a full load. The layout does not
   // run again on a client-side visit, when the session may have ended.
@@ -39,7 +45,9 @@ export default async function GrownUpsPage() {
             <PlayersCard players={players} art={<MapArt />} />
           )
         }
+        downloadData={<DownloadAccountData />}
         signOut={<SignOutConfirm email={user.email} />}
+        deleteAccount={<DeleteAccountConfirm />}
       >
         <Link href={PRIVACY_PATH} className={cn(SMALL_LINK, "self-start")}>
           Politika privatnosti
