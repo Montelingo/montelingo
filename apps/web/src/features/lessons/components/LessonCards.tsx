@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/solid";
+import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 import {
   type Dispatch,
   type ReactNode,
@@ -12,7 +12,7 @@ import {
 } from "react";
 import { preload } from "react-dom";
 
-import { FOCUS_RING } from "@/components/ui/kid-styles";
+import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
 import { BACK_TO_PLACE, BravoScreen } from "@/features/games";
 import { CONTENT_LANG } from "@/features/map/edge";
@@ -20,17 +20,14 @@ import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
-import { useCardSwipe } from "../hooks/use-card-swipe";
-import { useLessonKeys } from "../hooks/use-lesson-keys";
 import {
-  cardIndex,
+  CARD_MS,
   cardPositionLabel,
+  currentCard,
   INITIAL_LESSON,
-  isFirstCard,
   isLastCard,
   type LessonAction,
-  LESSON_MODES,
-  type LessonMode,
+  type LessonPhase,
   lessonReducer,
   type LessonState,
   type LessonWord,
@@ -52,10 +49,10 @@ export type LessonCardsProps = {
   /** The learner's name, for "Bravo, Mia!". Without it, "Bravo!". */
   learnerName?: string;
   /**
-   * Called once, when the child reaches the last card in either mode: the
+   * Called once, when the child reaches the last card, the last word: the
    * lesson then counts as seen (ADR 0006), whether or not they go on to the
-   * "Bravo!" screen. Going back and forth or watching again does not call it
-   * a second time.
+   * "Bravo!" screen. Pausing or watching again does not call it a second
+   * time.
    */
   onFinished?: () => void;
   /**
@@ -74,15 +71,19 @@ const PLAY = "Igraj!";
 /** Watches the lesson again, from its first card. */
 const WATCH_AGAIN = "Pogledaj ponovo";
 
-const MODE_LABELS: Record<LessonMode, string> = {
-  pictures: "Slike",
-  words: "Riječi",
+/** The play button's words and icon in each phase: Start, Pause, Go on. */
+const PLAY_BUTTON: Record<
+  LessonPhase,
+  { label: string; Icon: typeof PlayIcon; fill: string }
+> = {
+  ready: { label: "Počni", Icon: PlayIcon, fill: "bg-kid-yellow" },
+  playing: { label: "Pauza", Icon: PauseIcon, fill: "bg-white" },
+  paused: { label: "Nastavi", Icon: PlayIcon, fill: "bg-kid-yellow" },
 };
 
 /**
- * How long the "Bravo!" buttons ignore presses after the screen appears. A
- * child tapping quickly through the cards would otherwise press one with the
- * tap after the last card.
+ * How long the "Bravo!" buttons ignore presses after the screen appears, so a
+ * tap meant for the lesson presses neither.
  */
 export { SETTLE_DELAY_MS };
 
@@ -93,10 +94,11 @@ export { SETTLE_DELAY_MS };
  */
 const PICTURE_SIZES = "(orientation: landscape) 70vh, 90vw";
 
-// A chapter's lesson (ADR 0006): one large card, the picture alone or the word
-// alone, then the games' "Bravo!" screen after the last card, whose "Igraj!"
-// leads on to the first game. The copy is Montenegrin, so the lesson carries
-// the content's language.
+// A chapter's lesson (ADR 0006, #350): one large card at a time, each word's
+// picture alone and then the word alone, a second each once a grown-up taps
+// Počni, then the games' "Bravo!" screen after the last word, whose "Igraj!"
+// leads on to the first game. The copy is
+// Montenegrin, so the lesson carries the content's language.
 export function LessonCards({
   words,
   placeHref,
@@ -114,7 +116,7 @@ export function LessonCards({
   );
   const { finished } = state;
   const reachedLastCard = finished || isLastCard(state, count);
-  // After "Pogledaj ponovo", the cards mount with the focus on Next.
+  // After "Pogledaj ponovo", the cards mount with the focus on Pauza.
   const [restarted, setRestarted] = useState(false);
 
   // The lesson is reported once per visit, however often it is watched again.
@@ -158,7 +160,7 @@ export function LessonCards({
           words={words}
           state={state}
           dispatch={dispatch}
-          focusNextOnMount={restarted}
+          focusPlayOnMount={restarted}
         />
       )}
     </div>
@@ -170,43 +172,65 @@ type LessonScreenProps = {
   state: LessonState;
   dispatch: Dispatch<LessonAction>;
   /**
-   * Gives Next the focus on mount: after "Pogledaj ponovo", the focus was on a
-   * button that is gone.
+   * Gives the play button the focus on mount: after "Pogledaj ponovo", the
+   * focus was on a button that is gone.
    */
-  focusNextOnMount: boolean;
+  focusPlayOnMount: boolean;
 };
 
-// The cards themselves. A switch starts again from the first card (the second
-// when the first is the word just shown), so a picture is never followed by
-// its word. A row of dots shows the card; Next on the last card ends the
-// lesson. Mounted only while a card is on screen, so its swipe, arrow keys and
-// preloading stop on the "Bravo!" screen.
+// The cards themselves: picture 1, word 1, picture 2, word 2, and so on, a
+// card a second (Doman's flash, #350) from Počni to the "Bravo!" screen after
+// the last word. One button starts, pauses and goes on, so a grown-up can stop
+// on a word to read it aloud (and the moving lesson can be stopped, WCAG
+// 2.2.2); the lesson pauses itself when the page is hidden. A row of dots
+// shows the word, the same dot for its picture and its word. Mounted only
+// while a card is on screen, so its timer and preloading stop on "Bravo!".
 function LessonScreen({
   words,
   state,
   dispatch,
-  focusNextOnMount,
+  focusPlayOnMount,
 }: LessonScreenProps) {
   const count = words.length;
-  const index = cardIndex(state, count);
-  const word = words[index];
-  const next = () => dispatch({ type: "next" });
-  const back = () => dispatch({ type: "back" });
-  const swipe = useCardSwipe(next, back);
-  useLessonKeys(dispatch);
+  const card = currentCard(state, count);
+  const word = words[card.wordIndex];
+  const { phase } = state;
 
-  const nextButtonRef = useRef<HTMLButtonElement>(null);
-  // `focusNextOnMount` never changes while the cards are on screen.
+  // A tick a second while it plays. The interval starts again at every Počni
+  // and Nastavi, so each card gets its whole second, and Pauza clears it.
   useEffect(() => {
-    if (focusNextOnMount) {
-      nextButtonRef.current?.focus();
+    if (phase !== "playing") {
+      return;
     }
-  }, [focusNextOnMount]);
+    const timer = setInterval(() => dispatch({ type: "tick" }), CARD_MS);
+    return () => clearInterval(timer);
+  }, [phase, dispatch]);
 
-  // Fetch the next picture while this one is on screen, so it is there at
-  // once: the same file the card will choose.
-  const upcoming = words[index + 1];
-  if (state.mode === "pictures" && upcoming?.imageUrl) {
+  // A hidden page (another app, a locked tablet) pauses the lesson, so the
+  // child does not come back to "Bravo!" having seen nothing.
+  useEffect(() => {
+    const pauseWhenHidden = () => {
+      if (document.hidden) {
+        dispatch({ type: "pause" });
+      }
+    };
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () =>
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+  }, [dispatch]);
+
+  const playButtonRef = useRef<HTMLButtonElement>(null);
+  // `focusPlayOnMount` never changes while the cards are on screen.
+  useEffect(() => {
+    if (focusPlayOnMount) {
+      playButtonRef.current?.focus();
+    }
+  }, [focusPlayOnMount]);
+
+  // Fetch the next word's picture while this word's picture or the word is on
+  // screen, so it is there at once: the same file the card will choose.
+  const upcoming = words[card.wordIndex + 1];
+  if (upcoming?.imageUrl) {
     preload(upcoming.imageUrl, {
       as: "image",
       imageSrcSet: wordImageSrcSet({
@@ -223,37 +247,14 @@ function LessonScreen({
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div
-        role="group"
-        aria-label="Prikaz"
-        className="flex self-center rounded-full border-3 border-kid-ink bg-white p-1 shadow-raised-4"
-      >
-        {LESSON_MODES.map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={state.mode === mode}
-            onClick={() => dispatch({ type: "mode", mode })}
-            className={cn(
-              "min-h-touch-lg min-w-32 rounded-full px-6 text-xl font-semibold",
-              "aria-pressed:bg-kid-yellow aria-[pressed=false]:hover:bg-kid-fog",
-              FOCUS_RING,
-            )}
-          >
-            {MODE_LABELS[mode]}
-          </button>
-        ))}
-      </div>
-
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a tap on the card is a pointer-only Next; on the keyboard, Next is the button and the right arrow key */}
-      <div
-        {...swipe.handlers}
-        onClick={swipe.onClick}
-        className="relative min-h-0 flex-1 cursor-pointer touch-pan-y select-none overflow-hidden rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4"
-      >
+      <div className="relative min-h-0 flex-1 select-none overflow-hidden rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4">
         <div className="absolute inset-0 flex">
-          {state.mode === "pictures" ? (
-            <PictureCard key={word.id} word={word} isFirst={index === 0} />
+          {card.face === "picture" ? (
+            <PictureCard
+              key={word.id}
+              word={word}
+              isFirst={card.wordIndex === 0}
+            />
           ) : (
             <WordText key={word.id} word={word} />
           )}
@@ -266,24 +267,18 @@ function LessonScreen({
         {word.text}, {cardPositionLabel(state, count)}
       </p>
 
-      <div className="flex items-center justify-between gap-4">
-        <NavButton
-          label="Nazad"
-          disabled={isFirstCard(state, count)}
-          onPress={back}
-        >
-          <ArrowLeftIcon aria-hidden="true" className="size-9" />
-        </NavButton>
-        <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <CardDots count={count} current={index} />
-          <p className="text-base font-medium text-kid-muted">
-            Pročitajte djetetu svaku riječ naglas.
-          </p>
-        </div>
-        {/* On the last card, Next ends the lesson. */}
-        <NavButton ref={nextButtonRef} label="Dalje" onPress={next} primary>
-          <ArrowRightIcon aria-hidden="true" className="size-9" />
-        </NavButton>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <CardDots count={count} current={card.wordIndex} />
+        <p className="text-base font-medium text-kid-muted">
+          Pročitajte djetetu svaku riječ naglas.
+        </p>
+        <PlayButton
+          ref={playButtonRef}
+          phase={phase}
+          onPress={() =>
+            dispatch({ type: phase === "playing" ? "pause" : "play" })
+          }
+        />
       </div>
     </div>
   );
@@ -331,12 +326,12 @@ function WordText({ word }: CardProps) {
 
 type CardDotsProps = {
   count: number;
-  /** The card on screen, from 0. */
+  /** The word on screen, from 0, on its picture or its word card. */
   current: number;
 };
 
-// One dot per card, the current one large and dark. Hidden from screen
-// readers, which hear "3 od 10" in the status line.
+// One dot per word, the current word's large and dark on both its cards.
+// Hidden from screen readers, which hear "3 od 10" in the status line.
 function CardDots({ count, current }: CardDotsProps) {
   return (
     <div
@@ -360,46 +355,31 @@ function CardDots({ count, current }: CardDotsProps) {
   );
 }
 
-type NavButtonProps = {
-  ref?: Ref<HTMLButtonElement>;
-  label: string;
-  disabled?: boolean;
+type PlayButtonProps = {
+  ref: Ref<HTMLButtonElement>;
+  phase: LessonPhase;
   onPress: () => void;
-  primary?: boolean;
-  children: ReactNode;
 };
 
-// Next and Back: big round buttons. Back stays focusable on the first card
-// (aria-disabled), so the keyboard focus is not lost when it stops working.
-// A held Enter presses once: its repeats would otherwise run through the cards.
-function NavButton({
-  ref,
-  label,
-  disabled = false,
-  onPress,
-  primary = false,
-  children,
-}: NavButtonProps) {
+// Počni, then Pauza while it plays and Nastavi while it is paused: one wide
+// button, its words and icon following the phase. A held Enter presses once:
+// its repeats would otherwise pause and play again and again.
+function PlayButton({ ref, phase, onPress }: PlayButtonProps) {
+  const { label, Icon, fill } = PLAY_BUTTON[phase];
   return (
     <button
       ref={ref}
       type="button"
-      aria-label={label}
-      aria-disabled={disabled}
-      onClick={disabled ? undefined : onPress}
+      onClick={onPress}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.repeat) {
           event.preventDefault();
         }
       }}
-      className={cn(
-        "inline-flex size-touch-xl items-center justify-center rounded-full border-3 border-kid-ink shadow-raised-4",
-        primary ? "bg-kid-yellow" : "bg-white",
-        "aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:shadow-none",
-        FOCUS_RING,
-      )}
+      className={cn(BIG_BUTTON, "max-w-xs gap-3", fill)}
     >
-      {children}
+      <Icon aria-hidden="true" className="size-8" />
+      {label}
     </button>
   );
 }

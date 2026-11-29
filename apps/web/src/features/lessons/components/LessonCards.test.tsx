@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import type { LessonWord } from "../model/lesson";
+import { CARD_MS, type LessonWord } from "../model/lesson";
 import {
   LESSON_DONE,
   LessonCards,
@@ -64,30 +64,30 @@ function settle() {
   vi.setSystemTime(Date.now() + SETTLE_DELAY_MS);
 }
 
-/** Presses Next from card 1 until `card` is on screen. */
+// The lesson's cards, from 1: an odd card is word n's picture, the even card
+// after it the word itself. Ten words make twenty cards, a second each.
+const LAST_CARD = 20;
+
+/** Lets `cards` seconds of the lesson play. */
+function play(cards: number) {
+  act(() => {
+    vi.advanceTimersByTime(CARD_MS * cards);
+  });
+}
+
+/** Starts the lesson and lets it play until `card` is on screen. */
 async function goToCard(user: User, card: number) {
-  settle();
-  const next = nextButton();
-  for (let step = 1; step < card; step += 1) {
-    await user.click(next);
-  }
+  await user.click(playButton("Počni"));
+  play(card - 1);
 }
 
-/** Presses Next from card 1 through the last card, to "Bravo!". */
+/** Starts the lesson and lets it play past the last card, to "Bravo!". */
 async function finishLesson(user: User) {
-  await goToCard(user, 11);
+  await goToCard(user, LAST_CARD + 1);
   settle();
 }
 
-function nextButton() {
-  return screen.getByRole("button", { name: "Dalje" });
-}
-
-function backButton() {
-  return screen.getByRole("button", { name: "Nazad" });
-}
-
-function modeButton(name: "Slike" | "Riječi") {
+function playButton(name: "Počni" | "Pauza" | "Nastavi") {
   return screen.getByRole("button", { name });
 }
 
@@ -97,6 +97,34 @@ function watchAgainButton() {
 
 function picture(name: string) {
   return screen.getByRole("img", { name });
+}
+
+/** The word card's text: `text`, written on the card. */
+function wordCard(text: string) {
+  return screen.getByText(text);
+}
+
+/** Checks the word card shows `text` alone: no picture beside it. */
+function expectWordAlone(text: string) {
+  expect(wordCard(text)).toBeInTheDocument();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+}
+
+function status() {
+  return screen.getByRole("status");
+}
+
+/**
+ * The pictures the page has asked the browser to fetch ahead. A preload has
+ * nothing a user perceives, so this one helper reads the document's head:
+ * React puts a responsive picture's files in the link's `imagesrcset`.
+ */
+function preloaded(): string {
+  return Array.from(
+    document.head.querySelectorAll<HTMLLinkElement>('link[rel="preload"]'),
+  )
+    .map((link) => link.getAttribute("imagesrcset") ?? "")
+    .join(" ");
 }
 
 function dots(): Element[] {
@@ -114,103 +142,130 @@ function bravo() {
   return screen.queryByRole("heading", { name: "Bravo!" });
 }
 
-function swipe(element: Element, fromX: number, toX: number) {
-  fireEvent.touchStart(element, {
-    touches: [{ clientX: fromX, clientY: 200 }],
+/** The page goes to the background (another app, a locked tablet), or back. */
+function setPageHidden(hidden: boolean) {
+  Object.defineProperty(document, "hidden", {
+    configurable: true,
+    get: () => hidden,
   });
-  fireEvent.touchMove(element, { touches: [{ clientX: toX, clientY: 200 }] });
-  fireEvent.touchEnd(element, { touches: [] });
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
 }
 
 describe("LessonCards", () => {
-  // Only the clock: the screens wait SETTLE_DELAY_MS before taking presses.
+  // The clock and its timers: the lesson turns a card a second, and the
+  // screens wait SETTLE_DELAY_MS before taking presses.
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
   });
 
   afterEach(() => {
+    setPageHidden(false);
     vi.useRealTimers();
   });
 
-  it("starts on the first picture, named by its word, card 1 of 10", () => {
+  it("waits on the first picture, named by its word, until a grown-up taps Počni", () => {
     renderLesson();
 
     expect(picture("majica")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 1 od 10$/);
-    expect(modeButton("Slike")).toHaveAttribute("aria-pressed", "true");
+    expect(status()).toHaveTextContent("majica, 1 od 10");
+    expect(playButton("Počni")).toHaveClass("bg-kid-yellow");
+
+    play(5);
+
+    expect(picture("majica")).toBeInTheDocument();
   });
 
-  it("moves forward and back with the buttons", async () => {
+  it("has no arrows, switch, tap or swipe: the lesson plays itself (#350)", async () => {
     const { user } = renderLesson();
 
-    await user.click(nextButton());
-    await user.click(nextButton());
-    expect(picture("haljina")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 3 od 10$/);
-
-    await user.click(backButton());
-    expect(picture("šorc")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 2 od 10$/);
-  });
-
-  it("moves forward on a tap of the card", async () => {
-    const { user } = renderLesson();
-
+    for (const name of ["Dalje", "Nazad", "Slike", "Riječi"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByRole("button")).toHaveLength(1);
     await user.click(picture("majica"));
-
-    expect(picture("šorc")).toBeInTheDocument();
-  });
-
-  it("moves forward on a swipe left, and back on a swipe right", () => {
-    renderLesson();
-
-    swipe(picture("majica"), 400, 100);
-    expect(picture("šorc")).toBeInTheDocument();
-
-    swipe(picture("šorc"), 100, 400);
-    expect(picture("majica")).toBeInTheDocument();
-  });
-
-  it("moves with the arrow keys", async () => {
-    const { user } = renderLesson();
-
-    await user.keyboard("{ArrowRight}{ArrowRight}");
-    expect(picture("haljina")).toBeInTheDocument();
-
-    await user.keyboard("{ArrowLeft}");
-    expect(picture("šorc")).toBeInTheDocument();
-  });
-
-  it("stays on the first card on Back, which says it does nothing there", async () => {
-    const { user } = renderLesson();
-
-    expect(backButton()).toHaveAttribute("aria-disabled", "true");
-    expect(nextButton()).toHaveAttribute("aria-disabled", "false");
-
-    await user.click(backButton());
-    await user.keyboard("{ArrowLeft}");
+    await user.keyboard("{ArrowRight}");
 
     expect(picture("majica")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 1 od 10$/);
   });
 
-  it("keeps Next working on the last card, where it ends the lesson", async () => {
+  it("plays each picture, then its word, then the next picture, a card a second", async () => {
+    const { user } = renderLesson();
+
+    await user.click(playButton("Počni"));
+    expect(picture("majica")).toBeInTheDocument();
+
+    play(1);
+    expectWordAlone("majica");
+    play(1);
+    expect(picture("šorc")).toBeInTheDocument();
+    play(1);
+    expectWordAlone("šorc");
+  });
+
+  it("gives each card its whole second", async () => {
+    const { user } = renderLesson();
+    await user.click(playButton("Počni"));
+
+    act(() => {
+      vi.advanceTimersByTime(CARD_MS - 1);
+    });
+    expect(picture("majica")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expectWordAlone("majica");
+  });
+
+  it("stops on the card on Pauza, and goes on from it on Nastavi", async () => {
+    const { user } = renderLesson();
+    await goToCard(user, 3);
+
+    await user.click(playButton("Pauza"));
+    play(5);
+    expect(picture("šorc")).toBeInTheDocument();
+    expect(playButton("Nastavi")).toHaveClass("bg-kid-yellow");
+
+    await user.click(playButton("Nastavi"));
+    expect(playButton("Pauza")).toHaveClass("bg-white");
+    play(1);
+    expectWordAlone("šorc");
+  });
+
+  it("pauses itself when the page is hidden, so the child misses nothing", async () => {
+    const { user } = renderLesson();
+    await goToCard(user, 2);
+
+    setPageHidden(true);
+    play(5);
+    setPageHidden(false);
+
+    expectWordAlone("majica");
+    expect(playButton("Nastavi")).toBeInTheDocument();
+  });
+
+  it("ends on Bravo! a second after the last word", async () => {
     const { user, onFinished } = renderLesson();
 
-    await goToCard(user, 10);
-    expect(screen.getByRole("status")).toHaveTextContent(/ 10 od 10$/);
-    expect(nextButton()).toHaveAttribute("aria-disabled", "false");
-    expect(backButton()).toHaveAttribute("aria-disabled", "false");
+    await goToCard(user, LAST_CARD - 1);
+    expect(picture("marama")).toBeInTheDocument();
+    expect(onFinished).not.toHaveBeenCalled();
+
+    play(1);
+    expectWordAlone("marama");
+    expect(status()).toHaveTextContent("marama, 10 od 10");
     expect(bravo()).not.toBeInTheDocument();
     expect(onFinished).toHaveBeenCalledTimes(1);
 
-    await user.click(nextButton());
+    play(1);
 
     expect(bravo()).toBeInTheDocument();
   });
 
-  it("shows a row of ten dots, hidden from screen readers, that follows the card", async () => {
-    const { user } = renderLesson();
+  it("shows a row of ten dots, one per word, hidden from screen readers", () => {
+    renderLesson();
 
     // Screen readers hear "1 od 10" in the status line instead.
     expect(screen.getByTestId("lesson-dots")).toHaveAttribute(
@@ -222,29 +277,33 @@ describe("LessonCards", () => {
       dots().filter((dot) => dot.getAttribute("data-current") === "true"),
     ).toHaveLength(1);
     expect(currentDot()).toBe(1);
+  });
 
-    await user.click(nextButton());
-    await user.click(nextButton());
-    expect(currentDot()).toBe(3);
+  it("keeps a word's dot on for its picture and its word", async () => {
+    const { user } = renderLesson();
+    await user.click(playButton("Počni"));
 
-    await user.keyboard("{ArrowLeft}");
+    play(1);
+    expect(currentDot()).toBe(1);
+    play(1);
+    expect(currentDot()).toBe(2);
+    play(1);
     expect(currentDot()).toBe(2);
 
-    await user.click(modeButton("Riječi"));
-    expect(currentDot()).toBe(1);
-
-    await goToCard(user, 10);
+    play(LAST_CARD - 4);
     expect(currentDot()).toBe(10);
   });
 
-  it("marks only the current dot, not the cards before it", async () => {
+  it("says the word and its place on both of its cards", async () => {
     const { user } = renderLesson();
 
-    // The switch on card 1 starts from card 2: card 1's word was never shown.
-    await user.click(modeButton("Riječi"));
+    await goToCard(user, 5);
+    expect(picture("haljina")).toBeInTheDocument();
+    expect(status()).toHaveTextContent("haljina, 3 od 10");
 
-    expect(currentDot()).toBe(2);
-    expect(dots()[0]).toHaveAttribute("data-current", "false");
+    play(1);
+    expectWordAlone("haljina");
+    expect(status()).toHaveTextContent("haljina, 3 od 10");
   });
 
   it("tells the grown-up to read each word aloud", () => {
@@ -265,12 +324,11 @@ describe("LessonCards", () => {
     expect(
       screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", PLACE_HREF);
-    // The lesson itself is gone: no card, switch, dots or arrows.
+    // The lesson itself is gone: no card, dots or play button.
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(screen.queryByRole("group")).not.toBeInTheDocument();
     expect(screen.queryByTestId("lesson-dots")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Dalje" }),
+      screen.queryByRole("button", { name: "Pauza" }),
     ).not.toBeInTheDocument();
     expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
   });
@@ -285,9 +343,9 @@ describe("LessonCards", () => {
 
     expect(screen.getByRole("heading", { name: "Bravo, Mia!" })).toHaveFocus();
     expect(screen.getByText(LESSON_DONE)).toBeVisible();
-    const play = screen.getByRole("link", { name: "Igraj!" });
-    expect(play).toHaveAttribute("href", MEMORY_HREF);
-    expect(play).toHaveClass("bg-kid-yellow");
+    const link = screen.getByRole("link", { name: "Igraj!" });
+    expect(link).toHaveAttribute("href", MEMORY_HREF);
+    expect(link).toHaveClass("bg-kid-yellow");
     expect(watchAgainButton()).toHaveClass("bg-white");
     expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
       "bg-white",
@@ -299,27 +357,13 @@ describe("LessonCards", () => {
   it("calls onFinished once on reaching the last card, and not again on Bravo! or a second watch", async () => {
     const { user, onFinished } = renderLesson();
 
-    await goToCard(user, 9);
-    expect(onFinished).not.toHaveBeenCalled();
-
-    await user.click(nextButton());
-    expect(screen.getByRole("status")).toHaveTextContent(/ 10 od 10$/);
-    expect(onFinished).toHaveBeenCalledTimes(1);
-
-    // Back and on to the last card again, then Bravo!.
-    await user.click(backButton());
-    await user.click(nextButton());
-    await user.click(nextButton());
-    expect(bravo()).toBeInTheDocument();
-    expect(onFinished).toHaveBeenCalledTimes(1);
-
-    // The arrow keys do nothing on the Bravo! screen.
-    await user.keyboard("{ArrowRight}{ArrowLeft}");
-    expect(bravo()).toBeInTheDocument();
-
-    settle();
-    await user.click(watchAgainButton());
     await finishLesson(user);
+    expect(onFinished).toHaveBeenCalledTimes(1);
+
+    // Watching again plays at once, from word 1's picture, to Bravo! again.
+    await user.click(watchAgainButton());
+    play(LAST_CARD);
+    settle();
 
     expect(bravo()).toBeInTheDocument();
     expect(onFinished).toHaveBeenCalledTimes(1);
@@ -342,11 +386,10 @@ describe("LessonCards", () => {
     expect(later).not.toHaveBeenCalled();
   });
 
-  it("ignores the Bravo! buttons for a moment, so the tap after the last card presses neither", async () => {
+  it("ignores the Bravo! buttons for a moment, so a tap meant for the lesson presses neither", async () => {
     const { user } = renderLesson();
 
-    await goToCard(user, 10);
-    await user.click(nextButton());
+    await goToCard(user, LAST_CARD + 1);
     await user.click(watchAgainButton());
     const link = screen.getByRole("link", { name: "Nazad na mjesto" });
 
@@ -361,77 +404,50 @@ describe("LessonCards", () => {
     expect(picture("majica")).toBeInTheDocument();
   });
 
-  it("turns one card on a held Enter on Next, however long it is held", async () => {
+  it("starts once on a held Enter on Počni, however long it is held", async () => {
     const { user } = renderLesson();
-    nextButton().focus();
+    playButton("Počni").focus();
 
     // Held: one press, then the key's repeats.
     await user.keyboard("{Enter>5/}");
-    expect(screen.getByRole("status")).toHaveTextContent(/ 2 od 10$/);
 
-    settle();
-    settle();
-    await user.keyboard("{Enter>5/}");
-    expect(screen.getByRole("status")).toHaveTextContent(/ 3 od 10$/);
+    expect(playButton("Pauza")).toHaveFocus();
   });
 
-  it("does not let a held Enter on Watch again skip cards", async () => {
+  it("does not let a held Enter on Watch again pause the lesson", async () => {
     const { user } = renderLesson();
 
     await finishLesson(user);
     watchAgainButton().focus();
-    // The key's repeats land on Next, which now has the focus.
+    // The key's repeats land on Pauza, which now has the focus.
     await user.keyboard("{Enter>5/}");
 
-    expect(nextButton()).toHaveFocus();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 1 od 10$/);
-  });
-
-  it("does not call onFinished again on a switch after the last card was reached", async () => {
-    const { user, onFinished } = renderLesson();
-
-    await goToCard(user, 10);
-    await user.click(modeButton("Riječi"));
-    await goToCard(user, 10);
-
-    expect(screen.getByText("marama")).toBeInTheDocument();
-    expect(onFinished).toHaveBeenCalledTimes(1);
+    expect(playButton("Pauza")).toHaveFocus();
+    expect(picture("majica")).toBeInTheDocument();
   });
 
   it("calls onFinished again on a new visit, as recording a lesson twice is harmless", async () => {
     const { user, onFinished, unmount } = renderLesson();
-    await goToCard(user, 10);
+    await goToCard(user, LAST_CARD);
     unmount();
 
     // ADR 0006: recording is idempotent, so each visit reports.
     const again = renderLesson();
-    await goToCard(again.user, 10);
+    await goToCard(again.user, LAST_CARD);
 
     expect(onFinished).toHaveBeenCalledTimes(1);
     expect(again.onFinished).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onFinished on reaching the last card in Riječi too", async () => {
-    const { user, onFinished } = renderLesson();
+  it("calls onFinished on the word of a one-word lesson, not on its picture", async () => {
+    const { user, onFinished } = renderLesson({
+      words: makeWords().slice(0, 1),
+    });
+    expect(onFinished).not.toHaveBeenCalled();
 
-    // The switch on card 1 starts from card 2: eight more reach card 10.
-    await user.click(modeButton("Riječi"));
-    await goToCard(user, 9);
+    await goToCard(user, 2);
 
-    expect(screen.getByText("marama")).toBeInTheDocument();
-    expect(onFinished).toHaveBeenCalledTimes(1);
-  });
-
-  it("calls onFinished on mount for a one-word lesson, whose first card is its last", () => {
-    const onFinished = vi.fn();
-    render(
-      <LessonCards
-        words={makeWords().slice(0, 1)}
-        placeHref={PLACE_HREF}
-        onFinished={onFinished}
-      />,
-    );
-
+    expectWordAlone("majica");
     expect(onFinished).toHaveBeenCalledTimes(1);
   });
 
@@ -454,21 +470,18 @@ describe("LessonCards", () => {
     expect(onFinished).toHaveBeenCalledTimes(1);
   });
 
-  it("watches again from the first card, in the same mode, with the focus on Next", async () => {
+  it("watches again from word 1's picture, playing, with the focus on Pauza", async () => {
     const { user } = renderLesson();
 
-    // The switch on card 1 starts from card 2: nine more reach Bravo!.
-    await user.click(modeButton("Riječi"));
-    await goToCard(user, 10);
-    expect(bravo()).toBeInTheDocument();
-    settle();
+    await finishLesson(user);
     await user.click(watchAgainButton());
 
-    expect(screen.getByText("majica")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("majica, 1 od 10");
-    expect(modeButton("Riječi")).toHaveAttribute("aria-pressed", "true");
+    expect(picture("majica")).toBeInTheDocument();
+    expect(status()).toHaveTextContent("majica, 1 od 10");
     expect(currentDot()).toBe(1);
-    expect(nextButton()).toHaveFocus();
+    expect(playButton("Pauza")).toHaveFocus();
+    play(1);
+    expectWordAlone("majica");
   });
 
   it("works without onFinished", async () => {
@@ -492,7 +505,7 @@ describe("LessonCards", () => {
     );
   });
 
-  it("fetches the first card's picture first, and offers both files to every card", async () => {
+  it("fetches the first card's picture first, and offers both files to every picture", async () => {
     const { user } = renderLesson();
 
     const first = picture("majica").querySelector("img");
@@ -503,11 +516,9 @@ describe("LessonCards", () => {
       "/media/words/0061-512.webp 512w, /media/words/0061.webp 1024w",
     );
 
-    await goToCard(user, 2);
+    await goToCard(user, 3);
 
-    const second = screen
-      .getByRole("img", { name: TEXTS[1] })
-      .querySelector("img");
+    const second = picture("šorc").querySelector("img");
     expect(second).not.toHaveAttribute("fetchpriority");
     expect(second).toHaveAttribute(
       "srcset",
@@ -515,10 +526,31 @@ describe("LessonCards", () => {
     );
   });
 
+  it("fetches the next word's picture ahead, on the picture and the word before it", async () => {
+    // Files no other test uses: React keeps its preload links in the head.
+    const words = makeWords().map((word) => ({
+      ...word,
+      imageUrl: `/ahead/${word.number}.webp`,
+      imageUrl512: `/ahead/${word.number}-512.webp`,
+    }));
+    const { user } = renderLesson({ words });
+
+    // Word 1's picture: word 2's picture is fetched, word 3's not yet.
+    expect(preloaded()).toContain("/ahead/62.webp");
+    expect(preloaded()).not.toContain("/ahead/63.webp");
+
+    // Word 2's picture, then the word: word 3's picture is fetched.
+    await goToCard(user, 3);
+    expect(preloaded()).toContain("/ahead/63.webp");
+    play(1);
+    expectWordAlone("šorc");
+    expect(preloaded()).not.toContain("/ahead/64.webp");
+  });
+
   it("shows the placeholder art, without a letter, for a word with no picture", async () => {
     const { user } = renderLesson();
 
-    await goToCard(user, 9);
+    await goToCard(user, 17);
 
     const card = picture("suknja");
     expect(card.querySelector("img")).toBeNull();
@@ -526,70 +558,15 @@ describe("LessonCards", () => {
     expect(card).toHaveTextContent(/^$/);
   });
 
-  it("shows the word alone, in lowercase and the content's language, in Riječi", async () => {
+  it("shows the word alone, in lowercase and the content's language, after its picture", async () => {
     const { user } = renderLesson();
 
-    // The switch on card 1 starts from card 2; two more reach "Šešir".
-    await user.click(modeButton("Riječi"));
-    await goToCard(user, 3);
+    await goToCard(user, 8);
 
-    const word = screen.getByText("šešir");
+    expectWordAlone("šešir");
+    const word = wordCard("šešir");
     expect(word.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
     expect(screen.queryByText("Šešir")).not.toBeInTheDocument();
-    // Neither a picture nor the placeholder art: both are named images.
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-  });
-
-  it("switches modes from the first card, as a real toggle", async () => {
-    const { user } = renderLesson();
-    const pictures = modeButton("Slike");
-    const words = modeButton("Riječi");
-
-    await user.click(nextButton());
-    await user.click(nextButton());
-    await user.click(words);
-
-    expect(words).toHaveAttribute("aria-pressed", "true");
-    expect(pictures).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText("majica")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 1 od 10$/);
-
-    await user.click(nextButton());
-    await user.click(pictures);
-
-    expect(picture("majica")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 1 od 10$/);
-  });
-
-  it("starts from card 2 when the switch is pressed on card 1, so a word never follows its picture", async () => {
-    const { user } = renderLesson();
-
-    await user.click(modeButton("Riječi"));
-
-    expect(screen.queryByText("majica")).not.toBeInTheDocument();
-    expect(screen.getByText("šorc")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/ 2 od 10$/);
-  });
-
-  it("announces the word and its place when the card changes", async () => {
-    const { user } = renderLesson();
-
-    await user.click(nextButton());
-
-    expect(screen.getByRole("status")).toHaveTextContent("šorc, 2 od 10");
-  });
-
-  it("moves back on a mouse drag to the right, without the click counting as Next", async () => {
-    const { user } = renderLesson();
-    await user.click(nextButton());
-    const card = picture("šorc");
-
-    fireEvent.mouseDown(card, { clientX: 100, clientY: 200 });
-    fireEvent.mouseMove(document, { clientX: 400, clientY: 200 });
-    fireEvent.mouseUp(document, { clientX: 400, clientY: 200 });
-    fireEvent.click(card);
-
-    expect(picture("majica")).toBeInTheDocument();
   });
 
   it("renders nothing and leaves the arrow keys alone with no words", () => {
@@ -601,14 +578,8 @@ describe("LessonCards", () => {
     expect(fireEvent.keyDown(document, { key: "ArrowRight" })).toBe(true);
   });
 
-  it("names the switch's group", () => {
-    renderLesson();
-
-    const group = screen.getByRole("group", { name: "Prikaz" });
-    expect(within(group).getAllByRole("button")).toHaveLength(2);
-  });
-
-  it("has no accessibility violations with pictures", async () => {
+  it("has no accessibility violations before it starts", async () => {
+    vi.useRealTimers();
     const { container } = renderLesson();
 
     expect(await axe(container)).toHaveNoViolations();
@@ -616,17 +587,17 @@ describe("LessonCards", () => {
 
   it("has no accessibility violations on the Bravo! screen", async () => {
     const { user, container } = renderLesson();
-
     await finishLesson(user);
+    vi.useRealTimers();
 
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("has no accessibility violations with words, on the last card", async () => {
+  it("has no accessibility violations on a word, the last card, paused", async () => {
     const { user, container } = renderLesson();
-
-    await user.click(modeButton("Riječi"));
-    await goToCard(user, 10);
+    await goToCard(user, LAST_CARD);
+    await user.click(playButton("Pauza"));
+    vi.useRealTimers();
 
     expect(await axe(container)).toHaveNoViolations();
   });
