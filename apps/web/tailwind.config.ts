@@ -9,6 +9,7 @@ import { KID_COLORS } from "./src/lib/kid-colors";
 //
 // Text pairs are WCAG AA (4.5:1) or better:
 // - ink on surface or surface-muted, ink-muted on surface
+// - ink, ink-muted, focus and action on kid-cream, the page background (#341)
 // - action-ink on action (and on action-hover)
 // - each art palette's ink on its bg (the art is decorative, but the initial
 //   should still read)
