@@ -3,8 +3,9 @@ import { EARL_ART_HEIGHT, EARL_ART_WIDTH } from "../model/earl";
 
 // Earl, the guide eagle, from the designers' Figma component ("Guide eagle"
 // in the map handoff), facing the child. He is drawn here, not in the map's
-// cached art, because he moves. His wings are their own shapes, so they can
-// flap later (#361). His art is 120 × 124 units.
+// cached art, because he moves. His wings are their own shapes, so they
+// flap in flight (#361), each about where it joins the body. His art is
+// 120 × 124 units.
 
 const INK = "#2B2D42";
 const WING = "#6E4520";
@@ -14,25 +15,37 @@ const BEAK = "#FFC93C";
 const FEET = "#F0A13A";
 const CHEEK = "#FF8FA3";
 
-export function EarlArt() {
+// Where each wing joins the body, in his art's units: the middle of the
+// wing's edge under the body.
+const SHOULDERS = { left: [26, 77], right: [94, 77] } as const;
+
+/**
+ * Earl's art, his wings raised by `wing` degrees from rest: the left one
+ * turns clockwise about its shoulder, the right one the other way.
+ */
+export function EarlArt({ wing = 0 }: { wing?: number }) {
   return (
     <g>
-      <path
-        data-earl-wing="left"
-        d="M22 70C8 74 2 88 6 100C16 98 24 92 30 84L22 70Z"
-        fill={WING}
-        stroke={INK}
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
-      <path
-        data-earl-wing="right"
-        d="M98 70C112 74 118 88 114 100C104 98 96 92 90 84L98 70Z"
-        fill={WING}
-        stroke={INK}
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
+      <g transform={`rotate(${wing} ${SHOULDERS.left.join(" ")})`}>
+        <path
+          data-earl-wing="left"
+          d="M22 70C8 74 2 88 6 100C16 98 24 92 30 84L22 70Z"
+          fill={WING}
+          stroke={INK}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+      </g>
+      <g transform={`rotate(${-wing} ${SHOULDERS.right.join(" ")})`}>
+        <path
+          data-earl-wing="right"
+          d="M98 70C112 74 118 88 114 100C104 98 96 92 90 84L98 70Z"
+          fill={WING}
+          stroke={INK}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+      </g>
       <path
         d="M60 44C82 44 94 62 94 84C94 104 80 114 60 114C40 114 26 104 26 84C26 62 38 44 60 44Z"
         fill={BODY}
@@ -103,7 +116,8 @@ const PHASE_MOTION: Record<EarlState["phase"], string | undefined> = {
 
 /**
  * Earl on the map, at one frame: standing, flying (tilted, grown a little,
- * with his shadow on the ground under him), or just landed. Decoration
+ * his wings beating, with his shadow on the ground under him), or just
+ * landed. Decoration
  * only: hidden from screen readers, and a tap goes through him to the place
  * below, even mid-flight.
  */
@@ -126,7 +140,7 @@ export function EarlOnMap({ earl }: { earl: EarlState }) {
         transform={`translate(${cx} ${cy}) rotate(${tilt}) scale(${height / EARL_ART_HEIGHT}) translate(${-EARL_ART_WIDTH / 2} ${-EARL_ART_HEIGHT / 2})`}
       >
         <g className={PHASE_MOTION[phase]}>
-          <EarlArt />
+          <EarlArt wing={frame.wing} />
         </g>
       </g>
     </g>

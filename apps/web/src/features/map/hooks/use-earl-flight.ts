@@ -88,14 +88,16 @@ export function useEarlFlight(
     if (nextId === null || to === null) {
       return;
     }
-    // He is on his way there, so it is where he stands from now on, even if
-    // the child taps a place before he lands.
-    remember(nextId);
+    const landingId = nextId;
     // Every change of state is in an animation frame, never during the
-    // effect itself.
+    // effect itself. On his first frame he is on his way there, so it is
+    // where he stands from now on, even if the child taps a place before he
+    // lands. Not sooner: Strict Mode runs this effect twice, and the second
+    // run must still find where he flies from.
     let request = 0;
     if (from === null) {
       request = requestAnimationFrame(() => {
+        remember(landingId);
         setDecision({ key, phase: "resting" });
       });
       return () => cancelAnimationFrame(request);
@@ -104,7 +106,10 @@ export function useEarlFlight(
     let start: number | null = null;
     const step = () => {
       const now = performance.now();
-      start ??= now;
+      if (start === null) {
+        start = now;
+        remember(landingId);
+      }
       const t = (now - start) / duration;
       // Reduced motion switched on mid-flight lands him at once.
       if (t >= 1 || prefersReducedMotion()) {
