@@ -1,0 +1,183 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { earlSpot } from "../model/earl";
+import { flightStart, restingFrame } from "../model/earl-flight";
+import { MAP_GEOMETRY } from "../model/map-geometry";
+import type { MapElementState } from "../model/map-state";
+import { EARL_PLACE_KEY, useEarlFlight } from "./use-earl-flight";
+
+type LocationId = keyof typeof MAP_GEOMETRY.locations;
+type RegionId = keyof typeof MAP_GEOMETRY.regions;
+
+const REGIONS = (Object.keys(MAP_GEOMETRY.regions) as RegionId[]).map((id) => ({
+  id,
+  name: id as string,
+  state: "in-progress" as const,
+  completedCount: 1,
+  placeCount: 6,
+}));
+
+function places(completed: LocationId[], nextId: LocationId | null) {
+  return (Object.keys(MAP_GEOMETRY.locations) as LocationId[]).map((id) => ({
+    id,
+    regionId: MAP_GEOMETRY.locations[id].regionId,
+    state: (completed.includes(id)
+      ? "completed"
+      : "available") as MapElementState,
+    isNext: id === nextId,
+  }));
+}
+
+const NOW = places(["budva"], "kotor");
+function defined<T>(value: T | null): T {
+  if (value === null) {
+    throw new Error("Expected a spot");
+  }
+  return value;
+}
+
+const KOTOR = defined(earlSpot(REGIONS, NOW, null));
+
+function prefersReducedMotion(reduce: boolean) {
+  const matchMedia = (query: string): Pick<MediaQueryList, "matches"> => ({
+    matches: reduce && query === "(prefers-reduced-motion: reduce)",
+  });
+  vi.stubGlobal("matchMedia", matchMedia);
+}
+
+// Renders the hook and runs its first frame.
+function renderFlight(current = NOW) {
+  const rendered = renderHook(() => useEarlFlight(REGIONS, current, null));
+  expect(rendered.result.current).toBeNull();
+  act(() => {
+    vi.advanceTimersToNextFrame();
+  });
+  return rendered;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+  });
+  prefersReducedMotion(false);
+  localStorage.clear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("useEarlFlight", () => {
+  it("stands Earl at the next place on a first visit, and remembers it", () => {
+    const { result } = renderFlight();
+    expect(result.current).toEqual({
+      frame: restingFrame(KOTOR),
+      phase: "resting",
+    });
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
+  });
+
+  it("flies from the completed place he stood at, remembering the new one at take-off", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const from = defined(flightStart("budva", REGIONS, NOW, null));
+    const { result } = renderFlight();
+    expect(result.current?.phase).toBe("flying");
+    expect(result.current?.frame.cx).toBeCloseTo(from.cx);
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
+
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(result.current?.phase).toBe("flying");
+    expect(result.current?.frame.cy).toBeLessThan(Math.min(from.cy, KOTOR.cy));
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current).toEqual({
+      frame: restingFrame(KOTOR),
+      phase: "landed",
+    });
+  });
+
+  it("lands at once when reduced motion is switched on mid-flight", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const { result } = renderFlight();
+    expect(result.current?.phase).toBe("flying");
+    prefersReducedMotion(true);
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(result.current).toEqual({
+      frame: restingFrame(KOTOR),
+      phase: "landed",
+    });
+  });
+
+  it("follows the latest map while he stands, with the same next place", () => {
+    // Kolasin's dot is beside the north's name, which keeps Earl from his
+    // nearest spot; a shorter name frees it.
+    const kolasin = places([], "kolasin");
+    const named = REGIONS.map((region) => ({
+      ...region,
+      name: region.id === "north" ? "Sjever i planine" : region.name,
+    }));
+    const { result, rerender } = renderHook(
+      ({ regions }) => useEarlFlight(regions, kolasin, null),
+      { initialProps: { regions: named } },
+    );
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    const before = result.current?.frame;
+    const renamed = REGIONS.map((region) => ({ ...region, name: "N" }));
+    rerender({ regions: renamed });
+    expect(result.current?.frame).not.toEqual(before);
+    expect(result.current?.frame).toEqual(
+      restingFrame(defined(earlSpot(renamed, kolasin, null))),
+    );
+  });
+
+  it("does not fly with reduced motion: he is at the next place at once", () => {
+    prefersReducedMotion(true);
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const { result } = renderFlight();
+    expect(result.current).toEqual({
+      frame: restingFrame(KOTOR),
+      phase: "resting",
+    });
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
+  });
+
+  it("leaves Earl out with no next place, and forgets nothing", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const { result } = renderFlight(places(["budva"], null));
+    expect(result.current).toBeNull();
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("budva");
+  });
+
+  it("stops cleanly when the map goes away mid-flight", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const { unmount } = renderFlight();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    unmount();
+    expect(() => vi.advanceTimersByTime(2000)).not.toThrow();
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
+  });
+
+  it("still stands Earl at the next place when storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const { result } = renderFlight();
+    expect(result.current?.phase).toBe("resting");
+    vi.restoreAllMocks();
+  });
+});

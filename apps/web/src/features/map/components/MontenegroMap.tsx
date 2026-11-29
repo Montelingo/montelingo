@@ -13,8 +13,8 @@ import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { useNavigate } from "@/lib/use-navigate";
 
+import { useEarlFlight } from "../hooks/use-earl-flight";
 import { CONTENT_LANG } from "../model/content";
-import { earlSpot } from "../model/earl";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import {
   BASE_MARKER_RADIUS,
@@ -144,8 +144,9 @@ export function MontenegroMap({
   const overviewRegions = regions.filter(({ id }) => id !== focusRegionId);
   const nameScale =
     focusRegionId === null ? 1 : (regionGeometry(focusRegionId)?.scale ?? 1);
-  // Earl, the guide eagle, beside the next place, over everything else.
-  const earl = earlSpot(regions, places, focusRegionId);
+  // Earl, the guide eagle, beside the next place, over everything else: he
+  // flies there from a place the child has just completed.
+  const earl = useEarlFlight(regions, places, focusRegionId);
 
   return (
     <>
@@ -249,7 +250,7 @@ export function MontenegroMap({
               })}
           </g>
         ) : null}
-        {earl !== null ? <EarlOnMap spot={earl} /> : null}
+        {earl !== null ? <EarlOnMap earl={earl} /> : null}
       </svg>
       {/* Always mounted, so screen readers are already watching it. Each tap
           inserts a new node, which announces a repeated message again. It

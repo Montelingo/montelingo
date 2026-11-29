@@ -61,7 +61,7 @@ These follow the server's states (ADR 0005), plus the ones only the screen uses.
 The script keeps the art and redraws what changes with state or language. The app draws these itself, so the export's versions are left out:
 
 - Markers, name pills, region chips and completed flags.
-- **The guide eagle, Earl.** He moves, so he is drawn from the Figma component ("Guide eagle", 120 × 124, facing the child) in `Earl.tsx`, not from the export. His wings are separate shapes, so they can flap later (#361). He stands beside the next place, clear of every town and region name (`model/earl.ts`).
+- **The guide eagle, Earl.** He moves, so he is drawn from the Figma component ("Guide eagle", 120 × 124, facing the child) in `Earl.tsx`, not from the export. His wings are separate shapes, so they can flap later (#361). He stands beside the next place, clear of every town and region name (`model/earl.ts`). When the child has completed the place he last stood at (this device remembers it), he flies from there to the next place, within one view (`model/earl-flight.ts`); with reduced motion he is simply there.
 - Every outlined text, which is English in the export. The app draws Montenegrin.
 - Its own decisions on the export's art:
   - **The whole map and a zoomed region are two levels.** The whole map shows each region's name and a dot per place. A region's screen shows its buildings, markers and names, at a size for that zoom.

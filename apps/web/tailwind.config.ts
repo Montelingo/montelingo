@@ -234,6 +234,12 @@ const config: Config = {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-4px)" },
         },
+        // Earl landing at the next place (#360): a small dip and back.
+        "earl-settle": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "40%": { transform: "translateY(5px)" },
+          "70%": { transform: "translateY(-2px)" },
+        },
         // The same answers without movement, for prefers-reduced-motion.
         "locked-flash": {
           "0%, 100%": { boxShadow: `0 0 0 0 ${colors.slate[500]}` },
@@ -248,6 +254,9 @@ const config: Config = {
         nudge: "nudge 600ms ease-in-out",
         pop: "pop 300ms ease-out 300ms",
         "earl-bob": "earl-bob 2.4s ease-in-out infinite",
+        // Earl landing: he settles, then bobs while he waits.
+        "earl-land":
+          "earl-settle 400ms ease-out, earl-bob 2.4s ease-in-out 400ms infinite",
       },
     },
   },

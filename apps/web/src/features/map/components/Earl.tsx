@@ -1,4 +1,5 @@
-import { earlBox, EARL_ART_HEIGHT, type EarlSpot } from "../model/earl";
+import type { EarlState } from "../hooks/use-earl-flight";
+import { EARL_ART_HEIGHT, EARL_ART_WIDTH } from "../model/earl";
 
 // Earl, the guide eagle, from the designers' Figma component ("Guide eagle"
 // in the map handoff), facing the child. He is drawn here, not in the map's
@@ -92,22 +93,41 @@ export function EarlArt() {
   );
 }
 
+// What he does after each phase: bob while he waits, settle (a dip, then
+// the bob) once he lands, and nothing in the air. All only with motion.
+const PHASE_MOTION: Record<EarlState["phase"], string | undefined> = {
+  resting: "motion-safe:animate-earl-bob",
+  landed: "motion-safe:animate-earl-land",
+  flying: undefined,
+};
+
 /**
- * Earl standing at his spot on the map, bobbing slowly while he waits (with
- * reduced motion, still). Decoration only: hidden from screen readers, and a
- * tap goes through him to the place below.
+ * Earl on the map, at one frame: standing, flying (tilted, grown a little,
+ * with his shadow on the ground under him), or just landed. Decoration
+ * only: hidden from screen readers, and a tap goes through him to the place
+ * below, even mid-flight.
  */
-export function EarlOnMap({ spot }: { spot: EarlSpot }) {
-  const { x, y } = earlBox(spot);
+export function EarlOnMap({ earl }: { earl: EarlState }) {
+  const { frame, phase } = earl;
+  const { cx, cy, height, tilt, shadow } = frame;
   return (
-    <g
-      data-testid="earl"
-      aria-hidden="true"
-      className="pointer-events-none"
-      transform={`translate(${x} ${y}) scale(${spot.height / EARL_ART_HEIGHT})`}
-    >
-      <g className="motion-safe:animate-earl-bob">
-        <EarlArt />
+    <g data-testid="earl" aria-hidden="true" className="pointer-events-none">
+      {phase === "flying" ? (
+        <ellipse
+          cx={shadow.cx}
+          cy={shadow.cy}
+          rx={shadow.size / 2}
+          ry={shadow.size / 6}
+          fill={INK}
+          opacity={shadow.opacity}
+        />
+      ) : null}
+      <g
+        transform={`translate(${cx} ${cy}) rotate(${tilt}) scale(${height / EARL_ART_HEIGHT}) translate(${-EARL_ART_WIDTH / 2} ${-EARL_ART_HEIGHT / 2})`}
+      >
+        <g className={PHASE_MOTION[phase]}>
+          <EarlArt />
+        </g>
       </g>
     </g>
   );
