@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 -7 52 84" fill="none">
+  <!-- Budva's Dancer (Plesačica), the bronze statue on its rock on the
+       beach, in the map's style: absolute M, L, C and Z paths only, which
+       build_map.py moves into Budva's place (ART_REPLACEMENTS). Room is
+       left over her head, so she stands clear of Kotor's church above. -->
+  <path d="M16.5 70 C16.5 66.96 27.92 64.5 42 64.5 C56.08 64.5 67.5 66.96 67.5 70 C67.5 73.04 56.08 75.5 42 75.5 C27.92 75.5 16.5 73.04 16.5 70 Z" fill="#E0B886" stroke="#2B2D42" stroke-width="2.3"/>
+  <path d="M18 70 C19 64 23 59 30 57 C37 55 47 55 54 57 C61 59 65 64 66 70 Z" fill="#8FA3B5" stroke="#2B2D42" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M50 56.5 C57 57.5 62 61 64 65 L65 68.5 L53 68.5 C54 64 53 60 50 56.5 Z" fill="#717F95"/>
+  <path d="M39.6 24 C33.5 19 33 8.5 42.6 4.6" stroke="#2B2D42" stroke-width="7.4" stroke-linecap="round"/>
+  <path d="M47.4 24 C53.5 19 54 8.5 44.4 4.6" stroke="#2B2D42" stroke-width="7.4" stroke-linecap="round"/>
+  <path d="M39.6 24 C33.5 19 33 8.5 42.6 4.6" stroke="#B07D4F" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M47.4 24 C53.5 19 54 8.5 44.4 4.6" stroke="#B07D4F" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M38.2 56.5 L39.4 40 L43.2 40 L42 56.5 C40.8 57.3 39.4 57.3 38.2 56.5 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M43.6 40 L47.6 40 L48.6 47.5 L46.6 56.5 C45.6 57.2 44.4 57.2 43.4 56.5 L44.6 48 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M39.2 36 C38.4 31 38.8 27 40.2 22.5 L46.8 22.5 C48.2 27 48.6 31 47.8 36 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M38.9 35 L48.1 35 L47.8 41 L43.5 42.5 L39.2 41 Z" fill="#7A5232" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M38.5 15.6 C38.5 12.84 40.74 10.6 43.5 10.6 C46.2615 10.6 48.5 12.84 48.5 15.6 C48.5 18.36 46.26 20.6 43.5 20.6 C40.7385 20.6 38.5 18.36 38.5 15.6 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+</svg>
