@@ -15,6 +15,7 @@ import {
   MemoryGame,
   type MemoryGameProps,
   MISS_DELAY_MS,
+  pairsFoundText,
   SETTLE_DELAY_MS,
 } from "./MemoryGame";
 
@@ -123,6 +124,17 @@ function wait(ms: number) {
   });
 }
 
+/** The row of markers above the board, one per pair. */
+function markers(): Element[] {
+  return Array.from(screen.getByTestId("memory-pairs").children);
+}
+
+function foundMarkers(): number {
+  return markers().filter(
+    (marker) => marker.getAttribute("data-found") === "true",
+  ).length;
+}
+
 /** A card by its place on the board, counted from 1 as a child would. */
 function card(position: number) {
   const cards = screen.getAllByRole("button");
@@ -151,6 +163,69 @@ describe("MemoryGame", () => {
 
     expect(card(1)).toHaveAccessibleName("more, par pronađen");
     expect(card(2)).toHaveAccessibleName("more, par pronađen");
+  });
+
+  describe("the pairs found (#340)", () => {
+    it("shows a marker per pair above the board, none filled, hidden from screen readers", () => {
+      renderGame();
+
+      expect(screen.getByTestId("memory-pairs")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+      expect(markers()).toHaveLength(6);
+      expect(foundMarkers()).toBe(0);
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("fills a marker at each pair found, and says how many", () => {
+      renderGame();
+
+      tap(1);
+      tap(2);
+      expect(foundMarkers()).toBe(1);
+      expect(screen.getByRole("status")).toHaveTextContent("1 od 6 parova");
+
+      tap(3);
+      tap(4);
+      expect(foundMarkers()).toBe(2);
+      expect(screen.getByRole("status")).toHaveTextContent("2 od 6 parova");
+    });
+
+    it("fills nothing and says nothing new on a miss", () => {
+      renderGame();
+      tap(1);
+      tap(2);
+
+      tap(3);
+      tap(5);
+      wait(MISS_DELAY_MS);
+
+      expect(foundMarkers()).toBe(1);
+      expect(screen.getByRole("status")).toHaveTextContent("1 od 6 parova");
+    });
+
+    it("counts a smaller board's pairs in their own form", () => {
+      renderGame({ words: makeWords().slice(0, 3) });
+
+      expect(markers()).toHaveLength(3);
+      tap(1);
+      tap(2);
+
+      expect(screen.getByRole("status")).toHaveTextContent("1 od 3 para");
+    });
+
+    // jsdom applies no CSS, so this reads the class names that do the work.
+    it("pops both cards of a found pair, only where motion is allowed", () => {
+      renderGame();
+
+      tap(1);
+      tap(2);
+
+      expect(card(1)).toHaveClass("motion-safe:animate-pop");
+      expect(card(2)).toHaveClass("motion-safe:animate-pop");
+      expect(card(3)).not.toHaveClass("motion-safe:animate-pop");
+    });
   });
 
   it("shows a miss for about a second, then turns it back", () => {
@@ -528,5 +603,14 @@ describe("MemoryGame while its pictures load", () => {
     await act(() => decode.loadAll());
 
     expect(card(1)).toHaveFocus();
+  });
+});
+
+describe("pairsFoundText", () => {
+  it("counts the pairs in Montenegrin's forms, after od", () => {
+    expect(pairsFoundText(1, 3)).toBe("1 od 3 para");
+    expect(pairsFoundText(2, 4)).toBe("2 od 4 para");
+    expect(pairsFoundText(1, 5)).toBe("1 od 5 parova");
+    expect(pairsFoundText(6, 6)).toBe("6 od 6 parova");
   });
 });

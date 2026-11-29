@@ -15,6 +15,7 @@ import { WordImage } from "@/components/ui/WordImage";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
+import { MONTENEGRIN } from "@/lib/locale";
 import type { Random } from "@/lib/random";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
@@ -103,7 +104,16 @@ type Phase = "playing" | "complete" | "bravo";
  */
 const CARD_SIZES = "(orientation: landscape) min(25vw, 18rem), 33vw";
 
-/** The board's grid: 3 × 4 in portrait, 4 × 3 in landscape. */
+/** A pair marker's size, and the space the loading board keeps for the row. */
+const PAIR_MARKER = "size-8";
+
+/** The pairs row above the board, and the board below it. */
+const BOARD_FRAME = "flex min-h-0 flex-1 flex-col gap-3";
+
+/**
+ * The board's grid: 3 × 4 in portrait, 4 × 3 in landscape. It takes the
+ * height the row of found pairs leaves it.
+ */
 const BOARD_GRID = cn(
   "grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-3",
   "landscape:grid-cols-4 landscape:grid-rows-3",
@@ -262,25 +272,80 @@ function Board({
     return <BoardSkeleton count={state.cards.length} />;
   }
 
+  const found = state.matched.length;
   return (
     <div
-      ref={boardRef}
-      role="group"
-      aria-label="Memorija"
       lang={CONTENT_LANG}
-      className={cn(fredoka.className, BOARD_GRID, "text-kid-ink")}
+      className={cn(fredoka.className, BOARD_FRAME, "text-kid-ink")}
     >
-      {state.cards.map((card, index) => (
-        <Card
-          key={card.id}
-          card={card}
-          position={index + 1}
-          face={cardFace(state, card.id)}
-          locked={missShowing}
-          onFlip={() => dispatch({ type: "flip", cardId: card.id })}
-        />
-      ))}
+      <PairsFound total={pairs} found={found} />
+      <div
+        ref={boardRef}
+        role="group"
+        aria-label="Memorija"
+        className={BOARD_GRID}
+      >
+        {state.cards.map((card, index) => (
+          <Card
+            key={card.id}
+            card={card}
+            position={index + 1}
+            face={cardFace(state, card.id)}
+            locked={missShowing}
+            onFlip={() => dispatch({ type: "flip", cardId: card.id })}
+          />
+        ))}
+      </div>
     </div>
+  );
+}
+
+type PairsFoundProps = {
+  /** The board's pairs: one marker each. */
+  total: number;
+  /** The pairs found so far: their markers are filled. */
+  found: number;
+};
+
+// Above the board, a marker per pair, filled with a star as each pair is
+// found (#340), so the child sees how many are left. The row is decorative;
+// a status line says "2 od 6 parova" once per new pair, as the cards already
+// say "…, par pronađen" when they turn.
+function PairsFound({ total, found }: PairsFoundProps) {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        data-testid="memory-pairs"
+        className="flex shrink-0 items-center justify-center gap-2"
+      >
+        {Array.from({ length: total }, (_, pair) =>
+          pair < found ? (
+            // A plain img: the kit's star icon is a small same-origin SVG.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={pair}
+              data-found="true"
+              src="/learner/icon-star.svg"
+              alt=""
+              className={PAIR_MARKER}
+            />
+          ) : (
+            <span
+              key={pair}
+              data-found="false"
+              className={cn(
+                PAIR_MARKER,
+                "rounded-full border-3 border-kid-line bg-white",
+              )}
+            />
+          ),
+        )}
+      </div>
+      <p role="status" className="sr-only">
+        {found > 0 ? pairsFoundText(found, total) : null}
+      </p>
+    </>
   );
 }
 
@@ -311,6 +376,8 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
       onClick={disabled ? undefined : onFlip}
       className={cn(
         "min-h-0 rounded-kid-lg [perspective:60rem] aria-disabled:cursor-default",
+        // A found pair pops once, its two cards together (#340).
+        face === "matched" && "motion-safe:animate-pop",
         FOCUS_RING,
       )}
     >
@@ -363,18 +430,22 @@ type BoardSkeletonProps = {
 // will be. Marked busy, it says "Loading…" once to screen readers.
 function BoardSkeleton({ count }: BoardSkeletonProps) {
   return (
-    <div aria-busy="true" className={BOARD_GRID}>
+    <div aria-busy="true" className={BOARD_FRAME}>
+      {/* The pairs row's height, so the board does not move when it comes. */}
+      <span aria-hidden="true" className={cn(PAIR_MARKER, "shrink-0")} />
       <span role="status" className="sr-only">
         Loading…
       </span>
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          data-testid="memory-card-skeleton"
-          className="min-h-0 animate-pulse rounded-kid-lg border-3 border-kid-line bg-surface-sunken"
-        />
-      ))}
+      <div className={BOARD_GRID}>
+        {Array.from({ length: count }, (_, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            data-testid="memory-card-skeleton"
+            className="min-h-0 animate-pulse rounded-kid-lg border-3 border-kid-line bg-surface-sunken"
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -390,4 +461,16 @@ function cardLabel(card: MemoryCard, position: number, face: CardFace): string {
     case "matched":
       return `${card.text}, par pronađen`;
   }
+}
+
+const pairRules = new Intl.PluralRules(MONTENEGRIN);
+
+/**
+ * "2 od 6 parova": the pairs found, of the board's `total`. After "od", the
+ * noun is genitive: "para" for 1 to 4 (and 21, 22, …), "parova" otherwise.
+ */
+export function pairsFoundText(found: number, total: number): string {
+  const rule = pairRules.select(total);
+  const noun = rule === "one" || rule === "few" ? "para" : "parova";
+  return `${found} od ${total} ${noun}`;
 }

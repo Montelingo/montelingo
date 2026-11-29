@@ -215,6 +215,12 @@ const config: Config = {
           "60%": { transform: "rotate(-2deg)" },
           "80%": { transform: "rotate(2deg)" },
         },
+        // A found pair in Memory (#340): a short pop, up and back, after the
+        // second card's 300 ms turn, so both cards are seen to pop.
+        pop: {
+          "0%, 100%": { transform: "scale(1)" },
+          "50%": { transform: "scale(1.08)" },
+        },
         // The card to go to instead, after a tap on a locked one: a bounce.
         nudge: {
           "0%, 100%": { transform: "scale(1)" },
@@ -233,6 +239,7 @@ const config: Config = {
         wiggle: "wiggle 400ms ease-in-out",
         "locked-flash": "locked-flash 400ms ease-in-out",
         nudge: "nudge 600ms ease-in-out",
+        pop: "pop 300ms ease-out 300ms",
       },
     },
   },
