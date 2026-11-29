@@ -6,6 +6,7 @@ import { earlSpot } from "../model/earl";
 import { flightStart, restingFrame } from "../model/earl-flight";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import type { MapElementState } from "../model/map-state";
+import { mapViewBox } from "../model/map-view";
 import { EARL_PLACE_KEY, useEarlFlight } from "./use-earl-flight";
 
 type LocationId = keyof typeof MAP_GEOMETRY.locations;
@@ -196,5 +197,83 @@ describe("useEarlFlight", () => {
     const { result } = renderFlight();
     expect(result.current?.phase).toBe("resting");
     vi.restoreAllMocks();
+  });
+
+  describe("with the next place in another region (#362)", () => {
+    // The child completed Ulcinj, in the coast. Cetinje's dot is in the
+    // coast's view; Kolasin's is off it.
+    const TO_CETINJE = places(["ulcinj"], "cetinje");
+    const TO_KOLASIN = places(["ulcinj"], "kolasin");
+
+    function renderView(
+      current: ReturnType<typeof places>,
+      focusRegionId: string,
+    ) {
+      const rendered = renderHook(() =>
+        useEarlFlight(REGIONS, current, focusRegionId),
+      );
+      act(() => {
+        vi.advanceTimersToNextFrame();
+      });
+      return rendered;
+    }
+
+    it("flies to its dot while it is in the view, and stands there", () => {
+      localStorage.setItem(EARL_PLACE_KEY, "ulcinj");
+      const { result } = renderView(TO_CETINJE, "coast");
+      expect(result.current?.phase).toBe("flying");
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(result.current).toEqual({
+        frame: restingFrame(defined(earlSpot(REGIONS, TO_CETINJE, "coast"))),
+        phase: "landed",
+      });
+    });
+
+    it("flies off the view toward it when it is out of view, to its dot", () => {
+      const view = mapViewBox("coast");
+      const inView = ({ cx, cy }: { cx: number; cy: number }) =>
+        cx >= view.x &&
+        cx <= view.x + view.width &&
+        cy >= view.y &&
+        cy <= view.y + view.height;
+      expect(inView(defined(earlSpot(REGIONS, TO_CETINJE, "coast")))).toBe(
+        true,
+      );
+      expect(inView(defined(earlSpot(REGIONS, TO_KOLASIN, "coast")))).toBe(
+        false,
+      );
+      localStorage.setItem(EARL_PLACE_KEY, "ulcinj");
+      const { result } = renderView(TO_KOLASIN, "coast");
+      expect(result.current?.phase).toBe("flying");
+      expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kolasin");
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(result.current).toEqual({
+        frame: restingFrame(defined(earlSpot(REGIONS, TO_KOLASIN, "coast"))),
+        phase: "landed",
+      });
+    });
+
+    it("stands by its dot with reduced motion", () => {
+      prefersReducedMotion(true);
+      localStorage.setItem(EARL_PLACE_KEY, "ulcinj");
+      const { result } = renderView(TO_KOLASIN, "coast");
+      expect(result.current).toEqual({
+        frame: restingFrame(defined(earlSpot(REGIONS, TO_KOLASIN, "coast"))),
+        phase: "resting",
+      });
+    });
+
+    it("is already standing at it when its region opens", () => {
+      localStorage.setItem(EARL_PLACE_KEY, "cetinje");
+      const { result } = renderView(TO_CETINJE, "central");
+      expect(result.current).toEqual({
+        frame: restingFrame(defined(earlSpot(REGIONS, TO_CETINJE, "central"))),
+        phase: "resting",
+      });
+    });
   });
 });

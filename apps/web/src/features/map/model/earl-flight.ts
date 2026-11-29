@@ -133,7 +133,9 @@ export function flightDuration(from: EarlSpot, to: EarlSpot): number {
  * at the next place. He flies from the place he last stood at (remembered on
  * this device) only once the child has completed it: so not on a first
  * visit, nor for another child on the same device, who has not. In a zoomed
- * region, both places must be in it; flights to another region are #362.
+ * region he flies from one of its places, to the next place wherever it is:
+ * to its marker in this region, or to its dot in another (#362), off the
+ * view's edge when the dot is off the screen.
  */
 export function flightStart(
   rememberedId: string | null,
@@ -154,10 +156,7 @@ export function flightStart(
   ) {
     return null;
   }
-  if (
-    focusRegionId !== null &&
-    (remembered.regionId !== focusRegionId || next.regionId !== focusRegionId)
-  ) {
+  if (focusRegionId !== null && remembered.regionId !== focusRegionId) {
     return null;
   }
   return earlSpot(
