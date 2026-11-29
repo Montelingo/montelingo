@@ -111,6 +111,17 @@ INLAND_TOWNS = {
 
 MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
 
+# Buildings placed by hand, zoomed in, instead of behind their name: the
+# bottom-left corner of the building, and its size against the others. The
+# name sits on top of it, its right end over the building's, so it leans
+# towards the marker. Kotor's old town is on the east shore at the very end
+# of its inlet, so its church stands there, beside the marker on the inlet's
+# tip, and a little smaller, so it and its name clear Cetinje's dot to the
+# east.
+PLACED_BUILDINGS = {
+    "kotor": ((639, 675), 0.85),
+}
+
 # The regions' fill and their white border, redrawn from each region's merged
 # outline: the export draws a region in pieces, each with its own border, so
 # an old boundary between two pieces showed as a second border.
@@ -298,9 +309,10 @@ def main(export_path: Path) -> None:
                 illustration = find(places, f"illustration-{location}")
                 drawn = bbox_of(illustration)
                 art = placed["art"]
+                size = PLACED_BUILDINGS[location][1] if location in PLACED_BUILDINGS else 1
                 shrink(
                     illustration,
-                    room.scale,
+                    room.scale * size,
                     (
                         art["x"] + art["width"] / 2 - (drawn["x"] + drawn["width"] / 2),
                         art["y"] + art["height"] / 2 - (drawn["y"] + drawn["height"] / 2),
@@ -935,6 +947,9 @@ OTHER_DOT_RADIUS = 10.5
 # region or country, then sliding the name off straight above, and a
 # building just touching another least.
 COVERED_COST = 100
+# How many times a region's places may be placed, each around the others'
+# last places, before the layout stops.
+LAYOUT_PASSES = 5
 OFF_REGION_COST = 300
 SHIFT_COST = 30
 TOUCHING_COST = 2
@@ -964,8 +979,10 @@ def layout_places(
     The markers never move. The name and building (the card) go straight
     above the marker, or slide a little to one side, to clear every other
     place's name and marker and the other regions' town dots (`other_dots`),
-    and to keep the building off the room's blockers. Each place is placed
-    twice: the second time around all the others' first places.
+    and to keep the building off the room's blockers. The places are placed
+    again, each around the others' last places, until none moves (at least
+    twice, at most LAYOUT_PASSES times). A place in
+    PLACED_BUILDINGS is where it is put, and placed before all the others.
     """
     markers = {
         location: {"cx": r2(x), "cy": r2(y), "r": r2(room.radius)}
@@ -974,9 +991,24 @@ def layout_places(
     other_dot_boxes = [
         circle_box({"cx": x, "cy": y, "r": OTHER_DOT_RADIUS}) for x, y in other_dots
     ]
-    placed: dict[str, dict] = {}
-    for _ in range(2):
+    # Places put by hand first, so every other place clears them from the
+    # start.
+    placed: dict[str, dict] = {
+        location: place_by_hand(
+            art=arts[location],
+            marker=markers[location],
+            name=names.get(location, location),
+            at=PLACED_BUILDINGS[location],
+            room=room,
+        )
+        for location in sorted(arts)
+        if location in PLACED_BUILDINGS
+    }
+    for _ in range(LAYOUT_PASSES):
+        before = copy.deepcopy(placed)
         for location in sorted(arts):
+            if location in PLACED_BUILDINGS:
+                continue
             others = [entry for other, entry in placed.items() if other != location]
             placed[location] = best_place(
                 art=arts[location],
@@ -991,6 +1023,8 @@ def layout_places(
                 buildings=[entry["art"] for entry in others if entry["drawn"]],
                 room=room,
             )
+        if placed == before:
+            break
     for entry in placed.values():
         entry.pop("drawn")
     return placed
@@ -1062,6 +1096,42 @@ def best_place(
                     },
                 )
     return best[1]
+
+
+def place_by_hand(
+    *,
+    art: dict[str, float],
+    marker: dict[str, float],
+    name: str,
+    at: tuple[tuple[float, float], float],
+    room: RegionRoom,
+) -> dict:
+    """The place's building where PLACED_BUILDINGS puts it, and its name pill
+    on top of it, the two right ends together."""
+    (left, bottom), size = at
+    width, height = art["width"] * size, art["height"] * size
+    building = {
+        "x": r2(left),
+        "y": r2(bottom - height),
+        "width": r2(width),
+        "height": r2(height),
+    }
+    label_height = LABEL_HEIGHT * room.scale
+    pill_width = label_width(name, room.scale)
+    label = {
+        "cx": r2(left + width - pill_width / 2),
+        "cy": r2(bottom - height - label_height / 2 + NAME_OVER_MARKER * room.scale),
+        "width": r2(pill_width),
+        "height": r2(label_height),
+        "fontSize": r2(LABEL_FONT_SIZE * room.scale),
+    }
+    return {
+        "art": building,
+        "marker": marker,
+        "label": label,
+        "card": union([building, label_box_of(label)]),
+        "drawn": True,
+    }
 
 
 def label_box_of(label: dict[str, float]) -> dict[str, float]:

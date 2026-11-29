@@ -437,6 +437,37 @@ export const MAP_GEOMETRY = {
         height: 60.74,
       },
     },
+    kotor: {
+      regionId: "coast",
+      dot: {
+        cx: 636.92,
+        cy: 672.48,
+      },
+      art: {
+        x: 639,
+        y: 638.74,
+        width: 33.46,
+        height: 36.26,
+      },
+      marker: {
+        cx: 636.92,
+        cy: 672.48,
+        r: 14.02,
+      },
+      label: {
+        cx: 649.97,
+        cy: 632.17,
+        width: 44.99,
+        height: 16.65,
+        fontSize: 8.76,
+      },
+      card: {
+        x: 627.48,
+        y: 623.84,
+        width: 44.99,
+        height: 51.16,
+      },
+    },
     bar: {
       regionId: "coast",
       dot: {
@@ -528,37 +559,6 @@ export const MAP_GEOMETRY = {
         y: 580.76,
         width: 80.74,
         height: 52.07,
-      },
-    },
-    kotor: {
-      regionId: "coast",
-      dot: {
-        cx: 636.92,
-        cy: 672.48,
-      },
-      art: {
-        x: 626.23,
-        y: 609.23,
-        width: 39.37,
-        height: 42.66,
-      },
-      marker: {
-        cx: 636.92,
-        cy: 672.48,
-        r: 14.02,
-      },
-      label: {
-        cx: 645.92,
-        cy: 651.89,
-        width: 44.99,
-        height: 16.65,
-        fontSize: 8.76,
-      },
-      card: {
-        x: 623.42,
-        y: 609.23,
-        width: 44.99,
-        height: 50.98,
       },
     },
     tivat: {

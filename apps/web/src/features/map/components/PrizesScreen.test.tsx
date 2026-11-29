@@ -105,6 +105,17 @@ describe("PrizesScreen", () => {
     expect(budva?.querySelector('img[src*="icon-lock"]')).toBeNull();
   });
 
+  it("draws each sticker as the map close up around the place's building", () => {
+    renderPrizes();
+
+    const kotor = within(region("Obala")).getByText("Kotor").closest("li");
+    const art = kotor?.querySelector("svg[viewBox]");
+    expect(art).not.toBeNull();
+    expect(
+      art?.querySelector('image[href="/maps/places-coast.svg"]'),
+    ).not.toBeNull();
+  });
+
   it("draws a sticker not earned yet faded, with the lock on it", () => {
     renderPrizes();
 

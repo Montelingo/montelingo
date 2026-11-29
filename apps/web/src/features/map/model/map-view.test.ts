@@ -222,6 +222,9 @@ describe("MAP_GEOMETRY", () => {
   // radius 9 and half its 3-wide outline.
   const DOT_RADIUS = 10.5;
   const places = Object.entries(MAP_GEOMETRY.locations);
+  // Buildings build_map.py places by hand (PLACED_BUILDINGS): beside their
+  // marker, their name on top of them, not behind it.
+  const BESIDE_MARKER = new Set(["kotor"]);
 
   it("never covers a place's name or marker with another place", () => {
     for (const [id, a] of places) {
@@ -266,12 +269,24 @@ describe("MAP_GEOMETRY", () => {
     for (const [id, { art, label }] of places) {
       // A place with no building (Tivat) has its name for its art.
       const hasBuilding = art.height !== label.height;
-      if (hasBuilding) {
+      if (hasBuilding && !BESIDE_MARKER.has(id)) {
         expect(art.x, id).toBeLessThan(label.cx);
         expect(art.x + art.width, id).toBeGreaterThan(label.cx);
         expect(art.y + art.height, id).toBeCloseTo(label.cy, 1);
       }
     }
+  });
+
+  it("stands Kotor's church beside its marker, at the end of its inlet, with its name on top", () => {
+    const { art, label, marker } = MAP_GEOMETRY.locations.kotor;
+
+    // On the east shore, its base level with the inlet's tip.
+    expect(art.x).toBeGreaterThan(marker.cx);
+    expect(art.y + art.height).toBeCloseTo(marker.cy, -1);
+    // The name over the church's top, its right end over the church's.
+    expect(label.cy + label.height / 2).toBeGreaterThan(art.y);
+    expect(label.cy).toBeLessThan(art.y);
+    expect(label.cx + label.width / 2).toBeCloseTo(art.x + art.width, 1);
   });
 });
 

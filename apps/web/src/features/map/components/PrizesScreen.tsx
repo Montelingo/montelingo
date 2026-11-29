@@ -14,6 +14,7 @@ import {
 import { ChromeIcon } from "./ChromeIcon";
 import { Counter } from "./Counter";
 import { MapBottomNav } from "./MapBottomNav";
+import { PlaceStickerArt } from "./PlaceCloseUp";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
 // The Prizes tab, /play/prizes (Figma "My prizes"): the title and the star
@@ -107,8 +108,9 @@ function OpenRegion({
   );
 }
 
-// A round sticker and the place's name. Earned, its art is in colour; not
-// yet, faded, with the lock on it. The state is spoken after the name.
+// A round sticker, the map close up around the place's building, and the
+// place's name. Earned, its art is in colour; not yet, faded, with the lock
+// on it. The state is spoken after the name.
 function StickerItem({ sticker }: { sticker: Sticker }) {
   return (
     <li
@@ -122,15 +124,8 @@ function StickerItem({ sticker }: { sticker: Sticker }) {
             !sticker.isEarned && "opacity-40",
           )}
         >
-          {sticker.artUrl !== null ? (
-            // A plain img: the designers' SVG exports need no resizing.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={sticker.artUrl}
-              alt=""
-              aria-hidden="true"
-              className="size-full object-cover"
-            />
+          {sticker.hasArt ? (
+            <PlaceStickerArt placeId={sticker.id} className="size-full" />
           ) : (
             <PlaceholderArt id={sticker.id} withInitial={false} />
           )}
