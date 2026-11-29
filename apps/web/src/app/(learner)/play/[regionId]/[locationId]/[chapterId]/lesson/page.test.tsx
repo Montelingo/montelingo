@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -129,11 +129,14 @@ describe("LessonPage", () => {
   it("ends on Bravo with the child's name, its Igraj! leading to the chapter's Memory (#342)", async () => {
     await renderPage("podgorica-kitchen");
 
-    // Through the chapter's twenty cards, each word's picture and then the
-    // word (#350): Next on the last one ends the lesson.
-    for (let card = 1; card <= 20; card += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Dalje" }));
-    }
+    // Počni, then the chapter's twenty cards play themselves, each word's
+    // picture and then the word, a second each (#350), to Bravo.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    fireEvent.click(screen.getByRole("button", { name: "Počni" }));
+    act(() => {
+      vi.advanceTimersByTime(20 * 1000);
+    });
+    vi.useRealTimers();
 
     expect(
       await screen.findByRole("heading", { level: 2, name: "Bravo, Mia!" }),

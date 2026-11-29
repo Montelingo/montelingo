@@ -2,6 +2,8 @@
 // functions, no React: `LessonCards` drives `lessonReducer` with
 // `useReducer`. Each word gives two cards, its picture then the word itself,
 // each alone on its card: picture 1, word 1, picture 2, word 2, and so on.
+// Once started, the lesson plays itself, a card a second (`CARD_MS`): the
+// component sends a `tick` each second while it plays, and Pause stops it.
 // The number of words, `wordCount`, is passed in rather than stored, so it is
 // never stale.
 
@@ -22,23 +24,40 @@ export type LessonFace = "picture" | "word";
 /** The card on screen: which word, from 0, and which of its two cards. */
 export type LessonCard = { wordIndex: number; face: LessonFace };
 
+/**
+ * `ready`: waiting on word 1's picture for Start. `playing`: a card a tick.
+ * `paused`: stopped on the card on screen until it is played again.
+ */
+export type LessonPhase = "ready" | "playing" | "paused";
+
 export type LessonState = {
   /**
    * The card on screen, from 0, two per word. Read it through `currentCard`
    * (or `cardIndex`), which keep it within the words there are.
    */
   index: number;
+  phase: LessonPhase;
   /** Past the last card: the "Bravo!" screen is showing. */
   finished: boolean;
 };
 
 export type LessonAction =
-  | { type: "next" }
-  | { type: "back" }
-  /** "Watch again": word 1's picture. */
+  /** Start, or go on after a pause. */
+  | { type: "play" }
+  | { type: "pause" }
+  /** A second has passed: the next card, or "Bravo!" after the last. */
+  | { type: "tick" }
+  /** "Watch again": word 1's picture, playing at once. */
   | { type: "restart" };
 
-export const INITIAL_LESSON: LessonState = { index: 0, finished: false };
+export const INITIAL_LESSON: LessonState = {
+  index: 0,
+  phase: "ready",
+  finished: false,
+};
+
+/** How long each card stays on screen while the lesson plays: Doman's second. */
+export const CARD_MS = 1000;
 
 /** Each word's cards: its picture, then the word. */
 const CARDS_PER_WORD = 2;
@@ -54,15 +73,20 @@ export function lessonReducer(
   }
   const index = cardIndex(state, wordCount);
   switch (action.type) {
-    case "next":
-      // Next on the last card ends the lesson.
+    case "play":
+      return state.phase === "playing" ? state : { ...state, phase: "playing" };
+    case "pause":
+      return state.phase === "playing" ? { ...state, phase: "paused" } : state;
+    case "tick":
+      if (state.phase !== "playing") {
+        return state;
+      }
+      // The tick after the last card ends the lesson.
       return isLastCard(state, wordCount)
-        ? { index, finished: true }
+        ? { index, phase: "ready", finished: true }
         : { ...state, index: index + 1 };
-    case "back":
-      return index === 0 ? state : { ...state, index: index - 1 };
     case "restart":
-      return state.finished ? INITIAL_LESSON : state;
+      return state.finished ? { ...INITIAL_LESSON, phase: "playing" } : state;
   }
 }
 

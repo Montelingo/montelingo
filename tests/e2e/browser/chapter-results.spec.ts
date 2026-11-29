@@ -320,8 +320,8 @@ async function newLearnerOnNaPlazi(page: Page) {
 }
 
 /**
- * From Na plaži's screen, every card of its lesson, each word's picture and
- * then the word (#350), to "Bravo!".
+ * From Na plaži's screen, its lesson from Počni to "Bravo!": it plays itself,
+ * each word's picture and then the word, a second each (#350).
  */
 async function watchLesson(page: Page) {
   await naPlazi(page)
@@ -330,10 +330,12 @@ async function watchLesson(page: Page) {
   await expect(page).toHaveURL(`${BUDVA}/budva-beach/lesson`);
 
   const lessonSaved = saved(page, "lesson");
-  const next = page.getByRole("button", { name: "Dalje" });
-  for (let card = 0; card < NA_PLAZI_WORD_COUNT * 2; card += 1) {
-    await next.click();
-  }
+  await page.getByRole("button", { name: "Počni" }).click();
+  await expect(page.getByRole("button", { name: "Pauza" })).toBeVisible();
+  // Twenty cards, a second each, then Bravo: wait for it a little longer.
+  await expect(page.getByRole("heading", { name: /^Bravo/ })).toBeVisible({
+    timeout: (NA_PLAZI_WORD_COUNT * 2 + 10) * 1000,
+  });
   await expectBravoAndSaved(page, lessonSaved);
 }
 

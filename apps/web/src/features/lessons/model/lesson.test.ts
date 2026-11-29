@@ -12,8 +12,9 @@ import {
   type LessonState,
 } from "./lesson";
 
-const NEXT = { type: "next" } as const;
-const BACK = { type: "back" } as const;
+const START = { type: "play" } as const;
+const PAUSE = { type: "pause" } as const;
+const TICK = { type: "tick" } as const;
 const RESTART = { type: "restart" } as const;
 
 // `wordCount` is the number of words: the lesson has two cards per word.
@@ -28,29 +29,37 @@ function run(
   );
 }
 
-/** The state after `steps` presses of Next from the start. */
-function after(steps: number, wordCount: number): LessonState {
+/** The state after Start and then `ticks` seconds of play. */
+function after(ticks: number, wordCount: number): LessonState {
   return run(
     wordCount,
     INITIAL_LESSON,
-    ...Array<LessonAction>(steps).fill(NEXT),
+    START,
+    ...Array<LessonAction>(ticks).fill(TICK),
   );
 }
 
 describe("lessonReducer", () => {
-  it("starts on the first card, word 1's picture", () => {
-    expect(INITIAL_LESSON).toEqual({ index: 0, finished: false });
+  it("waits on word 1's picture until it is started", () => {
+    expect(INITIAL_LESSON).toEqual({
+      index: 0,
+      phase: "ready",
+      finished: false,
+    });
     expect(currentCard(INITIAL_LESSON, 3)).toEqual({
       wordIndex: 0,
       face: "picture",
     });
+    // A tick before Start turns nothing.
+    expect(lessonReducer(INITIAL_LESSON, TICK, 3)).toBe(INITIAL_LESSON);
   });
 
-  it("shows each picture, then its word, then the next picture", () => {
-    const cards = Array.from({ length: 6 }, (_, steps) =>
-      currentCard(after(steps, 3), 3),
+  it("plays each picture, then its word, then the next picture, a card a tick", () => {
+    const cards = Array.from({ length: 6 }, (_, ticks) =>
+      currentCard(after(ticks, 3), 3),
     );
 
+    expect(after(0, 3).phase).toBe("playing");
     expect(cards).toEqual([
       { wordIndex: 0, face: "picture" },
       { wordIndex: 0, face: "word" },
@@ -61,41 +70,35 @@ describe("lessonReducer", () => {
     ]);
   });
 
-  it("goes back one card at a time: from a word to its picture", () => {
-    const word2 = after(3, 3);
+  it("stops on the card where it is paused, and goes on from it", () => {
+    const paused = run(3, after(3, 3), PAUSE);
 
-    expect(currentCard(lessonReducer(word2, BACK, 3), 3)).toEqual({
-      wordIndex: 1,
-      face: "picture",
-    });
-    expect(currentCard(run(3, word2, BACK, BACK), 3)).toEqual({
-      wordIndex: 0,
-      face: "word",
-    });
+    expect(paused).toEqual({ index: 3, phase: "paused", finished: false });
+    expect(run(3, paused, TICK, TICK)).toBe(paused);
+    expect(run(3, paused, START, TICK).index).toBe(4);
   });
 
-  it("stays on the first card on Back", () => {
-    expect(lessonReducer(INITIAL_LESSON, BACK, 10)).toBe(INITIAL_LESSON);
+  it("ignores Pause before Start, and Start while it plays", () => {
+    expect(lessonReducer(INITIAL_LESSON, PAUSE, 3)).toBe(INITIAL_LESSON);
+    const playing = after(1, 3);
+    expect(lessonReducer(playing, START, 3)).toBe(playing);
   });
 
-  it("finishes on Next from the last word, not from the last picture", () => {
-    const lastPicture = after(4, 3);
-    const lastWord = after(5, 3);
-
-    expect(lastPicture.finished).toBe(false);
-    expect(lastWord.finished).toBe(false);
-    expect(lessonReducer(lastWord, NEXT, 3)).toEqual({
-      index: 5,
-      finished: true,
-    });
+  it("finishes on the tick after the last word, not after the last picture", () => {
+    expect(after(4, 3).finished).toBe(false);
+    expect(after(5, 3).finished).toBe(false);
+    expect(after(6, 3)).toEqual({ index: 5, phase: "ready", finished: true });
   });
 
-  it("goes nowhere from the end but back to word 1's picture", () => {
+  it("goes nowhere from the end but back to word 1's picture, playing", () => {
     const end = after(6, 3);
 
-    expect(end.finished).toBe(true);
-    expect(run(3, end, NEXT, BACK)).toBe(end);
-    expect(lessonReducer(end, RESTART, 3)).toEqual(INITIAL_LESSON);
+    expect(run(3, end, TICK, START, PAUSE)).toBe(end);
+    expect(lessonReducer(end, RESTART, 3)).toEqual({
+      index: 0,
+      phase: "playing",
+      finished: false,
+    });
   });
 
   it("ignores Watch again during the lesson", () => {
@@ -105,16 +108,22 @@ describe("lessonReducer", () => {
   });
 
   it("stays put with no words", () => {
-    expect(run(0, INITIAL_LESSON, NEXT, BACK, RESTART)).toBe(INITIAL_LESSON);
+    expect(run(0, INITIAL_LESSON, START, TICK, PAUSE, RESTART)).toBe(
+      INITIAL_LESSON,
+    );
   });
 
-  it("moves from the last card there is when the words have become fewer", () => {
+  it("finishes from the last card there is when the words have become fewer", () => {
     // Word 10's word card, but the chapter now has 8 words: 16 cards.
-    const twentieth: LessonState = { index: 19, finished: false };
+    const twentieth: LessonState = {
+      index: 19,
+      phase: "playing",
+      finished: false,
+    };
 
-    expect(lessonReducer(twentieth, BACK, 8).index).toBe(14);
-    expect(lessonReducer(twentieth, NEXT, 8)).toEqual({
+    expect(lessonReducer(twentieth, TICK, 8)).toEqual({
       index: 15,
+      phase: "ready",
       finished: true,
     });
   });
@@ -129,7 +138,7 @@ describe("cardIndex, isFirstCard and isLastCard", () => {
   it("know the lesson's last card: the last word's word card", () => {
     expect(isLastCard(after(2, 2), 2)).toBe(false);
     expect(isLastCard(after(3, 2), 2)).toBe(true);
-    expect(isLastCard({ index: 19, finished: false }, 8)).toBe(true);
+    expect(isLastCard({ ...INITIAL_LESSON, index: 19 }, 8)).toBe(true);
   });
 
   it("make a one-word lesson two cards long", () => {
@@ -138,7 +147,7 @@ describe("cardIndex, isFirstCard and isLastCard", () => {
   });
 
   it("keep the card within the cards there are", () => {
-    expect(cardIndex({ index: 19, finished: false }, 8)).toBe(15);
+    expect(cardIndex({ ...INITIAL_LESSON, index: 19 }, 8)).toBe(15);
     expect(cardIndex(INITIAL_LESSON, 0)).toBe(0);
   });
 });

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { endNavigation } from "@/lib/navigation-progress";
 
-import type { LessonWord } from "../model/lesson";
+import { CARD_MS, type LessonWord } from "../model/lesson";
 import { ChapterLesson } from "./ChapterLesson";
 import { SETTLE_DELAY_MS } from "./LessonCards";
 
@@ -70,8 +70,8 @@ function settle() {
 }
 
 /**
- * Through every card, each word's picture and then the word (#350), to
- * "Bravo!": the last card records the lesson.
+ * Počni, then every card playing itself, each word's picture and then the
+ * word a second each (#350), to "Bravo!": the last card records the lesson.
  */
 async function finishLesson() {
   const user = userEvent.setup();
@@ -79,10 +79,16 @@ async function finishLesson() {
     <ChapterLesson chapterId="na-plazi" words={WORDS} placeHref={PLACE_HREF} />,
   );
   settle();
-  const next = screen.getByRole("button", { name: "Dalje" });
-  for (let card = 0; card < WORDS.length * 2; card += 1) {
-    await user.click(next);
-  }
+  await user.click(screen.getByRole("button", { name: "Počni" }));
+  act(() => {
+    vi.advanceTimersByTime(CARD_MS * WORDS.length * 2);
+  });
+  // waitFor polls with setInterval: from here only the clock is faked, at
+  // the time the lesson reached.
+  const now = Date.now();
+  vi.useRealTimers();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(now);
   settle();
   return { user, unmount };
 }
@@ -91,7 +97,7 @@ describe("ChapterLesson", () => {
   beforeEach(() => {
     // Here, not after each test: unmounting a test's screen refreshes.
     vi.clearAllMocks();
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     fetchMock.mockImplementation(() => Promise.resolve(saved()));
   });
 
