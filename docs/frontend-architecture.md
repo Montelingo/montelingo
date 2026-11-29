@@ -649,6 +649,8 @@ export type { Lesson, LessonSummary } from "./model/lesson";
 
 ### 8.1 Tokens
 
+Every page sits on `kid-cream` (`globals.css`, #341), the colour the root layout's `themeColor` and the manifest also use, so the browser's toolbar matches the page. Cards on it are white. `ink`, `ink-muted`, `focus` and `action` are AA on cream.
+
 `tailwind.config.ts` holds a small semantic set. Its header comment lists the text pairs that meet WCAG AA, so a new pairing is checked before it is used. The `kid-*` values live in `src/lib/kid-colors.ts`, with their own AA pairs, and the config imports them, so code that needs a colour outside CSS (the web app manifest, the root layout's `themeColor`) uses the same hex.
 
 | Token                                                                                                                      | Use                                                                                               |

@@ -6,8 +6,11 @@
   color-scheme: light;
 }
 
+/* Every page sits on the kid palette's cream (#341), as the welcome frame
+   does and as the browser's theme colour and the manifest say. Its AA text
+   pairs are listed in tailwind.config.ts. */
 body {
-  @apply m-0 min-h-screen bg-gradient-to-br from-indigo-50 via-teal-50 to-amber-50 font-sans text-slate-900;
+  @apply m-0 min-h-screen bg-kid-cream font-sans text-ink;
   /* The visible height, which on tablets and phones excludes the browser's
      toolbars; browsers without dvh keep min-h-screen (100vh) above. */
   min-height: 100dvh;
