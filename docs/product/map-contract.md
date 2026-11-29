@@ -61,6 +61,7 @@ These follow the server's states (ADR 0005), plus the ones only the screen uses.
 The script keeps the art and redraws what changes with state or language. The app draws these itself, so the export's versions are left out:
 
 - Markers, name pills, region chips and completed flags.
+- **The guide eagle, Earl.** He moves, so he is drawn from the Figma component ("Guide eagle", 120 × 124, facing the child) in `Earl.tsx`, not from the export. His wings are separate shapes, so they can flap later (#361). He stands beside the next place, clear of every town and region name (`model/earl.ts`).
 - Every outlined text, which is English in the export. The app draws Montenegrin.
 - Its own decisions on the export's art:
   - **The whole map and a zoomed region are two levels.** The whole map shows each region's name and a dot per place. A region's screen shows its buildings, markers and names, at a size for that zoom.
@@ -68,7 +69,7 @@ The script keeps the art and redraws what changes with state or language. The ap
   - **Each town's number is on the town's very spot, with its name just above and its building behind the name.** The number never moves: the town's dot on the whole map and its number zoomed in are the same point. When towns are close, the name slides to one side by under half its width, so the number stays under it, and the building may sit a quarter of its width to one side behind the name; nothing covers another town's name, number or dot. A building keeps off the other regions where it can, but where Obala is narrow it cannot: Kotor's building stands mostly over Centralna Crna Gora, and Budva's partly.
   - **Place positions follow real geography where the export's are off.** Herceg Novi is at the mouth of the Bay of Kotor, Tivat on the east shore of Tivat's bay, and Kotor at the far end of its inlet (`COASTAL_TOWNS`).
   - **The region borders are redrawn:** one border per region, gently curved. Obala is the strip along the sea. Skadarsko jezero belongs to Centralna Crna Gora and stops at the Albanian border.
-  - **Decorations that are not places are left out:** Perast, Sveti Stefan, Ostrog, the Millennium Bridge, and Tivat's palm island. So are the title box, the rewards and the guide eagle, which come later.
+  - **Decorations that are not places are left out:** Perast, Sveti Stefan, Ostrog, the Millennium Bridge, and Tivat's palm island. So are the title box and the rewards, which come later.
   - **The neighbouring countries are one landscape with no borders between them**, muted and darker, with scenery like Montenegro's.
   - **The Bay of Kotor is redrawn from a real map** (`BAY_TRACE` in `build_map.py`), in place of the export's thin channel: Herceg Novi's shore, the Verige strait, the Risan and Kotor arms, and Tivat's bay with the Luštica peninsula. It is true to the map's coast from west to east but taller than life, and Kotor's inlet a little wider, so it shows. Herceg Novi, Tivat and Kotor sit on their real shores.
   - **Cetinje is moved to where it is**, inland north-east of Kotor and above Budva (`INLAND_TOWNS` in `build_map.py`); the export drew it further east.

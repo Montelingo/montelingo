@@ -1,0 +1,150 @@
+import { MAP_GEOMETRY } from "./map-geometry";
+import { dotReach, markerReach, regionLabel } from "./map-marks";
+import {
+  type Box,
+  isFogged,
+  markerBox,
+  type MapPlace,
+  type MapRegion,
+} from "./map-view";
+
+// Earl, the guide eagle, stands beside the next place to go (#359): by its
+// dot on the whole map, by its marker in its zoomed region. He never covers a
+// town's dot, marker, ring, name or building, nor a region's name, so he
+// tries spots around the place, nearest first, and takes the first that is
+// clear.
+
+/** Where Earl stands: the centre of his box, and his height, in map units. */
+export type EarlSpot = { cx: number; cy: number; height: number };
+
+/** Earl's art (Earl.tsx) is this many units wide and tall. */
+export const EARL_ART_WIDTH = 120;
+export const EARL_ART_HEIGHT = 124;
+
+// His height on the whole map, and zoomed in as a share of a marker's radius.
+const WHOLE_MAP_HEIGHT = 40;
+const MARKER_HEIGHTS = 2.6;
+// The gap between Earl and what he stands beside, as a share of his height.
+const GAP = 0.08;
+// The directions he tries, nearest the place first: beside it, then
+// diagonally above and below it, then straight above and below.
+const DIRECTIONS = [0, 180, -35, -145, 35, 145, -90, 90].map(
+  (degrees) => (degrees * Math.PI) / 180,
+);
+// How far out he tries, as shares of the nearest distance that clears the place.
+const REACHES = [1, 1.3, 1.6, 2];
+
+type LocationId = keyof typeof MAP_GEOMETRY.locations;
+type RegionId = keyof typeof MAP_GEOMETRY.regions;
+
+export function earlBox({ cx, cy, height }: EarlSpot): Box {
+  const width = (height * EARL_ART_WIDTH) / EARL_ART_HEIGHT;
+  return { x: cx - width / 2, y: cy - height / 2, width, height };
+}
+
+/**
+ * Where Earl stands on this view of the map, or `null` when there is no next
+ * place. When the next place is in another region than the zoomed one, he
+ * stands by its dot, as on the whole map, still clear of the zoomed region's
+ * towns.
+ */
+export function earlSpot(
+  regions: readonly Pick<
+    MapRegion,
+    "id" | "name" | "state" | "completedCount" | "placeCount"
+  >[],
+  places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
+  focusRegionId: string | null,
+): EarlSpot | null {
+  const next = places.find(({ isNext }) => isNext);
+  const geometry =
+    next === undefined
+      ? undefined
+      : MAP_GEOMETRY.locations[next.id as LocationId];
+  if (next === undefined || geometry === undefined) {
+    return null;
+  }
+  const isZoomed = next.regionId === focusRegionId;
+  const anchor = isZoomed
+    ? { ...geometry.marker, r: markerReach(geometry.marker.r, true) }
+    : { ...geometry.dot, r: dotReach(true) };
+  const height = isZoomed
+    ? geometry.marker.r * MARKER_HEIGHTS
+    : WHOLE_MAP_HEIGHT;
+  const taken = takenBoxes(regions, places, focusRegionId);
+  const candidates = REACHES.flatMap((reach) =>
+    DIRECTIONS.map((angle) => {
+      const { width } = earlBox({ cx: 0, cy: 0, height });
+      // Far enough along this direction for his box to clear the place.
+      const half =
+        Math.abs(Math.cos(angle)) * (width / 2) +
+        Math.abs(Math.sin(angle)) * (height / 2);
+      const distance = (anchor.r + GAP * height + half) * reach;
+      return {
+        cx: anchor.cx + Math.cos(angle) * distance,
+        cy: anchor.cy + Math.sin(angle) * distance,
+        height,
+      };
+    }),
+  );
+  // With no clear spot (none on today's map), the nearest beside the place.
+  return (
+    candidates.find((spot) =>
+      taken.every((box) => !overlaps(earlBox(spot), box)),
+    ) ??
+    candidates[0] ??
+    null
+  );
+}
+
+/**
+ * What MontenegroMap draws over the art on this view: in the zoomed region,
+ * each town's name and building and its marker; elsewhere, each open
+ * region's towns' dots (a locked region's are under its fog); and every other
+ * region's name.
+ */
+function takenBoxes(
+  regions: readonly Pick<
+    MapRegion,
+    "id" | "name" | "state" | "completedCount" | "placeCount"
+  >[],
+  places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
+  focusRegionId: string | null,
+): Box[] {
+  const openRegionIds = new Set(
+    regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
+  );
+  const towns = places.flatMap(({ id, regionId, isNext }) => {
+    const geometry = MAP_GEOMETRY.locations[id as LocationId];
+    if (geometry === undefined) {
+      return [];
+    }
+    const { dot, marker, card } = geometry;
+    if (regionId === focusRegionId) {
+      return [card, markerBox({ ...marker, r: markerReach(marker.r, isNext) })];
+    }
+    return openRegionIds.has(regionId)
+      ? [markerBox({ ...dot, r: dotReach(isNext) })]
+      : [];
+  });
+  const focus =
+    focusRegionId === null
+      ? undefined
+      : MAP_GEOMETRY.regions[focusRegionId as RegionId];
+  const names = regions.flatMap((region) => {
+    const geometry = MAP_GEOMETRY.regions[region.id as RegionId];
+    return region.id === focusRegionId || geometry === undefined
+      ? []
+      : [regionLabel(region, geometry.name, focus?.scale ?? 1).box];
+  });
+  return [...towns, ...names];
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
