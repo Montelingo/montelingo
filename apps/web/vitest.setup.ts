@@ -16,6 +16,11 @@ declare module "vitest" {
 // Vitest globals are off, so Testing Library cannot register its own cleanup.
 afterEach(() => {
   cleanup();
+  // The map remembers where Earl stood (use-earl-flight.ts): no test sees
+  // another's.
+  if (typeof localStorage !== "undefined") {
+    localStorage.clear();
+  }
 });
 
 // next/font is compiled by Next.js and has no runtime under Vitest. The font

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { toMapData } from "../model/map-view";
@@ -16,7 +16,7 @@ function newAccountMap() {
 describe("MontenegroMap's guide eagle, Earl", () => {
   it.each([null, "coast"])(
     "stands at the next place, hidden from screen readers (view %s)",
-    (focusRegionId) => {
+    async (focusRegionId) => {
       const { regions, places } = newAccountMap();
       render(
         <MontenegroMap
@@ -25,19 +25,27 @@ describe("MontenegroMap's guide eagle, Earl", () => {
           focusRegionId={focusRegionId}
         />,
       );
-      const earl = screen.getByTestId("earl");
+      // He appears on the first frame, once the page is interactive.
+      const earl = await screen.findByTestId("earl");
       expect(earl).toHaveAttribute("aria-hidden", "true");
       expect(earl).toHaveClass("pointer-events-none");
     },
   );
 
-  it("is not shown when there is no next place", () => {
+  it("is not shown when there is no next place", async () => {
     const { regions, places } = newAccountMap();
     render(
       <MontenegroMap
         regions={regions}
         places={places.map((place) => ({ ...place, isNext: false }))}
       />,
+    );
+    // Past the first frame, when he would appear.
+    await act(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve());
+        }),
     );
     expect(screen.queryByTestId("earl")).not.toBeInTheDocument();
   });
