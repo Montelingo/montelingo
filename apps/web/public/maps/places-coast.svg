@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none"><g id="location-budva-visual">
-<g id="illustration-budva" transform="translate(657.19 695.44) scale(0.59) translate(-610.54 -755.89)">
+<g id="illustration-budva" transform="translate(633.28 720.69) scale(0.59) translate(-610.54 -755.89)">
 <path d="M 595.39 786.13 C 595.39 783.06 602.16 780.58 610.54 780.58 C 618.92 780.58 625.69 783.06 625.69 786.13 C 625.69 789.2 618.92 791.69 610.54 791.69 C 602.16 791.69 595.39 789.2 595.39 786.13 Z" fill="#E0B886" stroke="#2B2D42" stroke-width="2.32" id="illustration-budva-art-1" />
   <path d="M 596.91 786.13 C 597.51 780.07 599.94 775.02 603.98 773.0 C 608.02 771.49 613.06 771.49 617.1 773.0 C 621.14 775.02 623.57 780.07 624.17 786.13 Z" fill="#8FA3B5" stroke="#2B2D42" stroke-width="2.83" stroke-linejoin="round" id="illustration-budva-art-2" />
   <path d="M 615.08 772.6 C 619.63 773.61 622.15 777.04 623.16 781.08 L 623.57 784.62 L 617.1 784.62 C 617.61 780.07 617.1 776.03 615.08 772.6 Z" fill="#717F95" id="illustration-budva-art-3" />
@@ -15,6 +15,16 @@
 </g>
 </g>
 <g id="location-tivat-visual">
+<g id="illustration-tivat" transform="translate(597.22 623.29) scale(0.5) translate(-584.4 -695.94)">
+<path d="M 552.74 719.68 C 552.74 716.78 566.92 714.41 584.4 714.41 C 601.88 714.41 616.06 716.78 616.06 719.68 C 616.06 722.59 601.88 724.96 584.4 724.96 C 566.92 724.96 552.74 722.59 552.74 719.68 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="3.03" id="illustration-tivat-art-1" />
+  <path d="M 584.4 698.58 L 584.4 666.92" stroke="#2B2D42" stroke-width="3.03" stroke-linecap="round" id="illustration-tivat-art-2" />
+  <path d="M 587.04 670.22 L 587.04 695.94 L 605.51 695.94 Z" fill="white" stroke="#2B2D42" stroke-width="3.03" stroke-linejoin="round" id="illustration-tivat-art-3" />
+  <path d="M 581.76 673.51 L 581.76 695.94 L 567.25 695.94 Z" fill="#FF6B6B" stroke="#2B2D42" stroke-width="3.03" stroke-linejoin="round" id="illustration-tivat-art-4" />
+  <path d="M 569.89 706.49 L 573.19 697.92 L 596.93 697.92 L 601.55 706.49 Z" fill="white" stroke="#2B2D42" stroke-width="3.03" stroke-linejoin="round" id="illustration-tivat-art-5" />
+  <path d="M 575.83 700.69 L 594.95 700.69 L 596.67 704.12 L 574.64 704.12 Z" fill="#5CC8E8" id="illustration-tivat-art-6" />
+  <path d="M 555.38 706.49 L 613.42 706.49 L 606.17 718.37 L 562.63 718.37 Z" fill="white" stroke="#2B2D42" stroke-width="3.03" stroke-linejoin="round" id="illustration-tivat-art-7" />
+  <path d="M 558.54 711.24 L 610.52 711.24 L 608.94 713.88 L 560.13 713.88 Z" fill="#3A6EA5" id="illustration-tivat-art-8" />
+</g>
 </g>
 <g id="location-kotor-visual">
 <g id="illustration-kotor" transform="translate(639.01 623.26) scale(0.43) translate(-648.48 -634.29)">

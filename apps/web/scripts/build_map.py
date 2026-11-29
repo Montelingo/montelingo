@@ -83,9 +83,12 @@ REMOVED_IDS = {
 # box for that place, standing on its bottom. Budva is the Dancer
 # (Plesačica), the statue on its rock on the beach, which everyone knows,
 # instead of an old town like Kotor's; Ulcinj a flamingo, from the
-# flamingos of the Ulcinj Salina, instead of its mosque.
+# flamingos of the Ulcinj Salina, instead of its mosque; and Tivat a
+# yacht (jahta), from its marina at Porto Montenegro, instead of a palm
+# island in a pool, which has no place in its bay.
 ART_REPLACEMENTS = {
     "budva": "budva-dancer.svg",
+    "tivat": "tivat-yacht.svg",
     "ulcinj": "ulcinj-flamingo.svg",
 }
 ART_DIR = WEB_ROOT / "scripts" / "art"
@@ -100,8 +103,13 @@ NEIGHBOUR_LABEL_CENTRES = {
 }
 
 # Places drawn without their art: only their marker and name, where the place
-# is. Tivat's art, a palm island in a pool, has no place in the bay.
-HIDDEN_ART = {"tivat"}
+# is. Every place has its art now.
+HIDDEN_ART: set[str] = set()
+
+# Buildings that stand on the shore beside their marker, on its sea side,
+# instead of behind their name: Budva's Dancer stands on her rock at the
+# water's edge by the old town. The side is -1 for west, 1 for east.
+ON_SHORE = {"budva": -1}
 
 # The coastal towns sit on the coastline, at the point of it nearest to where
 # each really is: its latitude and longitude, through a least-squares fit of
@@ -350,6 +358,9 @@ def main(export_path: Path) -> None:
                 "regionId": region,
                 "dot": {"cx": r2(dots[location][0]), "cy": r2(dots[location][1])},
                 **placed,
+                "spot": write_close_up(
+                    location, find(places, f"illustration-{location}"), dots[location], room
+                ),
             }
 
     surroundings = replace_neighbours(by_id, tree_map, country, geometry["neighbours"], bay_water)
@@ -1161,11 +1172,12 @@ def layout_places(
         before = copy.deepcopy(placed)
         for location in sorted(arts):
             others = [entry for other, entry in placed.items() if other != location]
+            on_shore = location in ON_SHORE
             placed[location] = best_place(
                 art=arts[location],
                 marker=markers[location],
                 name=names.get(location, location),
-                drawn=location not in HIDDEN_ART,
+                drawn=location not in HIDDEN_ART and not on_shore,
                 solid=[
                     *(label_box_of(entry["label"]) for entry in others),
                     *(circle_box(marker) for other, marker in markers.items() if other != location),
@@ -1174,6 +1186,10 @@ def layout_places(
                 buildings=[entry["art"] for entry in others if entry["drawn"]],
                 room=room,
             )
+            if on_shore:
+                placed[location] = on_the_shore(
+                    placed[location], arts[location], ON_SHORE[location]
+                )
         if placed == before:
             break
     for entry in placed.values():
@@ -1247,6 +1263,61 @@ def best_place(
                     },
                 )
     return best[1]
+
+
+def on_the_shore(entry: dict, art: dict[str, float], side: int) -> dict:
+    """`entry`, a place laid out with its name only, with its building
+    standing beside its marker on the `side` of it, its foot a little below
+    the marker's middle, at the water's edge."""
+    marker = entry["marker"]
+    gap = 1.0
+    left = (
+        marker["cx"] - marker["r"] - gap - art["width"]
+        if side < 0
+        else marker["cx"] + marker["r"] + gap
+    )
+    building = {
+        "x": r2(left),
+        "y": r2(marker["cy"] + marker["r"] / 3 - art["height"]),
+        "width": art["width"],
+        "height": art["height"],
+    }
+    return {
+        **entry,
+        "art": building,
+        "card": union([building, label_box_of(entry["label"])]),
+        "drawn": True,
+    }
+
+
+def write_close_up(
+    location: str,
+    illustration: ET.Element,
+    dot: tuple[float, float],
+    room: RegionRoom,
+) -> dict[str, float]:
+    """Writes the place's close-up art (place-<id>.svg), what its level card
+    and its sticker show over the map: its building alone, at its zoomed-in
+    size, standing on the town's very spot. Returns where it stands."""
+    alone = copy.deepcopy(illustration)
+    drawn = bbox_of(alone)
+    scale = building_scale(alone, room.scale)
+    width, height = drawn["width"] * scale, drawn["height"] * scale
+    shrink(
+        alone,
+        scale,
+        (
+            dot[0] - (drawn["x"] + drawn["width"] / 2),
+            dot[1] - height / 2 - (drawn["y"] + drawn["height"] / 2),
+        ),
+    )
+    write_svg(MAPS_DIR / "places" / f"{location}.svg", wrap(alone))
+    return {
+        "x": r2(dot[0] - width / 2),
+        "y": r2(dot[1] - height),
+        "width": r2(width),
+        "height": r2(height),
+    }
 
 
 def label_box_of(label: dict[str, float]) -> dict[str, float]:

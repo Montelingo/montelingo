@@ -262,11 +262,12 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
+  // build_map.py's ON_SHORE: buildings beside their marker, on the shore.
+  const ON_SHORE = new Set(["budva"]);
+
   it("puts each building behind its own name", () => {
     for (const [id, { art, label }] of places) {
-      // A place with no building (Tivat) has its name for its art.
-      const hasBuilding = art.height !== label.height;
-      if (hasBuilding) {
+      if (!ON_SHORE.has(id)) {
         expect(art.x, id).toBeLessThan(label.cx);
         expect(art.x + art.width, id).toBeGreaterThan(label.cx);
         expect(art.y + art.height, id).toBeCloseTo(label.cy, 1);
@@ -274,14 +275,29 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
+  it("stands Budva's Dancer on the shore just west of its marker", () => {
+    const { art, marker } = MAP_GEOMETRY.locations.budva;
+
+    expect(art.x + art.width).toBeLessThan(marker.cx - marker.r);
+    expect(art.x + art.width).toBeGreaterThan(marker.cx - marker.r - 3);
+    const foot = art.y + art.height;
+    expect(foot).toBeGreaterThan(marker.cy);
+    expect(foot).toBeLessThan(marker.cy + marker.r);
+  });
+
+  it("stands each place's own building on its town's very spot, for its card", () => {
+    for (const [id, { dot, spot, art }] of places) {
+      expect(spot.x + spot.width / 2, id).toBeCloseTo(dot.cx, 1);
+      expect(spot.y + spot.height, id).toBeCloseTo(dot.cy, 1);
+      expect([spot.width, spot.height], id).toEqual([art.width, art.height]);
+    }
+  });
+
   it("draws every building the same size on screen, or as tall as any may be", () => {
     // build_map.py's BUILDING_SIDE and BUILDING_LONGEST_SIDE.
     const SIDE = 52;
     const LONGEST_SIDE = 72;
-    for (const [id, { art, label, regionId }] of places) {
-      if (art.height === label.height) {
-        continue;
-      }
+    for (const [id, { art, regionId }] of places) {
       const scale = MAP_GEOMETRY.regions[regionId]?.scale ?? NaN;
       const side = Math.sqrt(art.width * art.height) / scale;
       const longest = Math.max(art.width, art.height) / scale;

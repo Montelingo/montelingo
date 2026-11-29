@@ -120,6 +120,12 @@ export const MAP_GEOMETRY = {
         width: 68.32,
         height: 44.72,
       },
+      spot: {
+        x: 1049.27,
+        y: 387.44,
+        width: 49.46,
+        height: 33.56,
+      },
     },
     "bijelo-polje": {
       regionId: "north",
@@ -150,6 +156,12 @@ export const MAP_GEOMETRY = {
         y: 224.96,
         width: 116.26,
         height: 57.08,
+      },
+      spot: {
+        x: 1000.56,
+        y: 252.57,
+        width: 36.15,
+        height: 45.92,
       },
     },
     durmitor: {
@@ -182,6 +194,12 @@ export const MAP_GEOMETRY = {
         width: 164.21,
         height: 46.57,
       },
+      spot: {
+        x: 716.41,
+        y: 213.09,
+        width: 46.89,
+        height: 35.4,
+      },
     },
     kolasin: {
       regionId: "north",
@@ -212,6 +230,12 @@ export const MAP_GEOMETRY = {
         y: 361.07,
         width: 76.31,
         height: 48.48,
+      },
+      spot: {
+        x: 910.65,
+        y: 388.68,
+        width: 44.47,
+        height: 37.32,
       },
     },
     pljevlja: {
@@ -244,6 +268,12 @@ export const MAP_GEOMETRY = {
         width: 84.3,
         height: 62.52,
       },
+      spot: {
+        x: 836.12,
+        y: 96.0,
+        width: 32.32,
+        height: 51.35,
+      },
     },
     rozaje: {
       regionId: "north",
@@ -274,6 +304,12 @@ export const MAP_GEOMETRY = {
         y: 357.5,
         width: 69.83,
         height: 46.05,
+      },
+      spot: {
+        x: 1168.21,
+        y: 385.11,
+        width: 47.57,
+        height: 34.89,
       },
     },
     cetinje: {
@@ -306,6 +342,12 @@ export const MAP_GEOMETRY = {
         width: 72.02,
         height: 48.01,
       },
+      spot: {
+        x: 664.28,
+        y: 622.52,
+        width: 39.45,
+        height: 37.48,
+      },
     },
     danilovgrad: {
       regionId: "central",
@@ -336,6 +378,12 @@ export const MAP_GEOMETRY = {
         y: 520.28,
         width: 102.19,
         height: 43.19,
+      },
+      spot: {
+        x: 743.36,
+        y: 546.35,
+        width: 45.29,
+        height: 32.65,
       },
     },
     niksic: {
@@ -368,6 +416,12 @@ export const MAP_GEOMETRY = {
         width: 64.48,
         height: 44.82,
       },
+      spot: {
+        x: 677.44,
+        y: 424.71,
+        width: 43.11,
+        height: 34.29,
+      },
     },
     podgorica: {
       regionId: "central",
@@ -398,6 +452,12 @@ export const MAP_GEOMETRY = {
         y: 584.2,
         width: 87.11,
         height: 46.26,
+      },
+      spot: {
+        x: 805.31,
+        y: 610.27,
+        width: 41.37,
+        height: 35.73,
       },
     },
     "skadar-lake": {
@@ -430,6 +490,12 @@ export const MAP_GEOMETRY = {
         width: 139.9,
         height: 46.72,
       },
+      spot: {
+        x: 808.84,
+        y: 713.82,
+        width: 40.87,
+        height: 36.18,
+      },
     },
     bar: {
       regionId: "coast",
@@ -461,6 +527,12 @@ export const MAP_GEOMETRY = {
         width: 40.44,
         height: 37.24,
       },
+      spot: {
+        x: 734.53,
+        y: 793.2,
+        width: 31.88,
+        height: 28.92,
+      },
     },
     budva: {
       regionId: "coast",
@@ -469,8 +541,8 @@ export const MAP_GEOMETRY = {
         cy: 737.04,
       },
       art: {
-        x: 648.3,
-        y: 674.42,
+        x: 624.39,
+        y: 699.67,
         width: 17.79,
         height: 42.04,
       },
@@ -487,10 +559,16 @@ export const MAP_GEOMETRY = {
         fontSize: 8.76,
       },
       card: {
-        x: 634.71,
-        y: 674.42,
-        width: 44.96,
-        height: 50.36,
+        x: 624.39,
+        y: 699.67,
+        width: 55.28,
+        height: 42.04,
+      },
+      spot: {
+        x: 648.3,
+        y: 695.0,
+        width: 17.79,
+        height: 42.04,
       },
     },
     "herceg-novi": {
@@ -523,6 +601,12 @@ export const MAP_GEOMETRY = {
         width: 80.7,
         height: 37.95,
       },
+      spot: {
+        x: 519.44,
+        y: 615.47,
+        width: 31.11,
+        height: 29.63,
+      },
     },
     kotor: {
       regionId: "coast",
@@ -554,6 +638,12 @@ export const MAP_GEOMETRY = {
         width: 44.96,
         height: 39.93,
       },
+      spot: {
+        x: 622.73,
+        y: 628.05,
+        width: 29.17,
+        height: 31.61,
+      },
     },
     tivat: {
       regionId: "coast",
@@ -562,10 +652,10 @@ export const MAP_GEOMETRY = {
         cy: 658.41,
       },
       art: {
-        x: 574.74,
-        y: 629.51,
-        width: 44.96,
-        height: 16.64,
+        x: 581.36,
+        y: 608.76,
+        width: 31.72,
+        height: 29.07,
       },
       marker: {
         cx: 606.21,
@@ -581,9 +671,15 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 574.74,
-        y: 629.51,
+        y: 608.76,
         width: 44.96,
-        height: 16.64,
+        height: 37.39,
+      },
+      spot: {
+        x: 590.35,
+        y: 629.34,
+        width: 31.72,
+        height: 29.07,
       },
     },
     ulcinj: {
@@ -615,6 +711,12 @@ export const MAP_GEOMETRY = {
         y: 876.63,
         width: 50.92,
         height: 50.36,
+      },
+      spot: {
+        x: 819.57,
+        y: 897.21,
+        width: 21.47,
+        height: 42.04,
       },
     },
   },

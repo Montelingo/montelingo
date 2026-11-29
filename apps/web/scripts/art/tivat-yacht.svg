@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 52 47" fill="none">
+  <!-- Tivat's yacht (jahta), from the marina at Porto Montenegro, in the
+       map's style: absolute M, L, C and Z paths only, which build_map.py
+       moves into Tivat's place (ART_REPLACEMENTS). -->
+  <path d="M6 44 C6 41.8 16.75 40 30 40 C43.25 40 54 41.8 54 44 C54 46.2 43.25 48 30 48 C16.75 48 6 46.2 6 44 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.3"/>
+  <path d="M30 28 L30 4" stroke="#2B2D42" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M32 6.5 L32 26 L46 26 Z" fill="white" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M28 9 L28 26 L17 26 Z" fill="#FF6B6B" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M19 34 L21.5 27.5 L39.5 27.5 L43 34 Z" fill="white" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M23.5 29.6 L38 29.6 L39.3 32.2 L22.6 32.2 Z" fill="#5CC8E8"/>
+  <path d="M8 34 L52 34 L46.5 43 L13.5 43 Z" fill="white" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M10.4 37.6 L49.8 37.6 L48.6 39.6 L11.6 39.6 Z" fill="#3A6EA5"/>
+</svg>

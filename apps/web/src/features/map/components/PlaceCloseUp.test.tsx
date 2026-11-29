@@ -27,39 +27,32 @@ function contains(
 }
 
 describe("PlaceCloseUp", () => {
-  it("shows every place's building and very spot when centred on the place", () => {
-    for (const [id, { art, dot }] of Object.entries(MAP_GEOMETRY.locations)) {
+  it("shows every place's own building, alone, on its very spot", () => {
+    for (const [id, { spot, dot }] of Object.entries(MAP_GEOMETRY.locations)) {
       const { container } = render(
-        <PlaceCloseUp placeId={id} width={220} height={111} centre="place" />,
+        <PlaceCloseUp placeId={id} width={220} height={111} />,
       );
       const box = viewBoxOf(container);
 
-      expect(contains(box, dot.cx, dot.cy), `${id}'s spot`).toBe(true);
+      expect(contains(box, dot.cx, dot.cy - 1), `${id}'s spot`).toBe(true);
+      expect(box.x + box.width / 2, id).toBeCloseTo(spot.x + spot.width / 2);
+      expect(box.y + box.height / 2, id).toBeCloseTo(spot.y + spot.height / 2);
       expect(
-        contains(box, art.x + art.width / 2, art.y + art.height / 2),
-        `${id}'s building`,
-      ).toBe(true);
+        [...container.querySelectorAll("image")].map((image) =>
+          image.getAttribute("href"),
+        ),
+        id,
+      ).toEqual(["/maps/base.svg", `/maps/places/${id}.svg`]);
     }
   });
 
-  it("centres a place with no building of its own (Tivat) on its spot", () => {
-    const { dot } = MAP_GEOMETRY.locations.tivat;
-    const { container } = render(
-      <PlaceCloseUp placeId="tivat" width={220} height={111} centre="place" />,
-    );
-    const box = viewBoxOf(container);
-
-    expect(box.x + box.width / 2).toBeCloseTo(dot.cx);
-    expect(box.y + box.height / 2).toBeCloseTo(dot.cy);
-  });
-
-  it("centres a sticker on the place's building", () => {
-    const { art } = MAP_GEOMETRY.locations.kotor;
+  it("centres a sticker on the place's own building", () => {
+    const { spot } = MAP_GEOMETRY.locations.kotor;
     const { container } = render(<PlaceStickerArt placeId="kotor" />);
     const box = viewBoxOf(container);
 
-    expect(box.x + box.width / 2).toBeCloseTo(art.x + art.width / 2);
-    expect(box.y + box.height / 2).toBeCloseTo(art.y + art.height / 2);
+    expect(box.x + box.width / 2).toBeCloseTo(spot.x + spot.width / 2);
+    expect(box.y + box.height / 2).toBeCloseTo(spot.y + spot.height / 2);
   });
 
   it("draws nothing for a place the map does not know", () => {
