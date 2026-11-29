@@ -661,6 +661,7 @@ export type { Lesson, LessonSummary } from "./model/lesson";
 | `max-w-learner`, `rounded-tile`, `rounded-badge`, `aspect-tile`                                                            | The learner content width, card and badge radii, the card picture's shape                         |
 | `grid-cols-tiles`, `grid-cols-words`                                                                                       | `CardGrid`'s columns, for tiles and for word cards (the column math is in a comment next to each) |
 | `animate-wiggle`, `animate-locked-flash`                                                                                   | A locked card's answer to a tap, with and without motion                                          |
+| `animate-nudge`, `animate-pop`                                                                                             | The lesson card's bounce after a tap on a locked game (#343); a found pair in Memory (#340)       |
 | `kid-<ink, muted, cream, yellow, yellow-soft, coral, land, fog, line, green, sea>`, `kid-<sea-soft, pink, pink-soft, red>` | The map's chrome, from the designers' Figma palette (AA pairs listed in `src/lib/kid-colors.ts`)  |
 | `shadow-raised-4`, `shadow-raised-6`, `rounded-kid-<sm…xl>`, `border-3`, `touch-xl`                                        | The chrome's hard ink shadow, rounded cards, thick edges, and big play button                     |
 
