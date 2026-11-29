@@ -90,9 +90,14 @@ ART_REPLACEMENTS = {
 }
 ART_DIR = WEB_ROOT / "scripts" / "art"
 
-# Where the sea's name goes, centred: off the coast between Herceg Novi and
-# Bar, not in the export's top left corner, far out to sea under the top bar.
-SEA_LABEL_CENTRE = (330, 760)
+# Where the neighbours' names go, centred, by their towns' latitude and
+# longitude through the same fit as Montenegro's (the export puts them far
+# off): Croatia on Dubrovnik's coast just north-west of Herceg Novi, Bosnia
+# and Herzegovina inland by Trebinje and Gacko, west of Nikšić.
+NEIGHBOUR_LABEL_CENTRES = {
+    "croatia": (400, 478),
+    "bosnia-herzegovina": (445, 330),
+}
 
 # Places drawn without their art: only their marker and name, where the place
 # is. Tivat's art, a palm island in a pool, has no place in the bay.
@@ -110,7 +115,7 @@ HIDDEN_ART = {"tivat"}
 # way from Bar to the Bojana, at the border.
 COASTAL_TOWNS = {
     "herceg-novi": (535, 646),
-    "kotor": (637, 673),
+    "kotor": (634, 660),
     "tivat": (604, 659),
     "budva": (654, 710),
     "bar": (762, 816),
@@ -139,13 +144,14 @@ MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
 # against the others, how far the name slides to one side (as in
 # CARD_SHIFTS), and how much further down over the marker it comes, in the
 # map's units. The name sits over the marker, as every place's does.
-# Kotor's old town is at the very end of its inlet, so its church stands
-# there, just south-east of the marker on the inlet's tip, under its name,
-# and a little smaller, to clear Cetinje's dot to the east; the name slides
-# east and a little down, off Tivat's. Budva's Dancer stands on the beach just west of its
-# marker, its rock in the shallows, and its name slides off it to the east.
+# Kotor's old town is at the very end of its inlet, on its east shore, so
+# its church stands there, just east of the marker on the inlet's tip, under
+# its name, and a little smaller, to clear Cetinje's dot to the east; the
+# name slides east and a little down, off Tivat's. Budva's Dancer stands on
+# the beach just west of its marker, its rock in the shallows, and its name
+# slides off it to the east.
 PLACED_BUILDINGS = {
-    "kotor": ((640, 696), 0.85, 0.2, 3),
+    "kotor": ((649, 676), 0.75, 0.25, 3),
     "budva": ((612, 752), 1, 0.2, 0),
 }
 
@@ -179,12 +185,17 @@ def main(export_path: Path) -> None:
     geometry = {
         "viewBox": list(VIEW_BOX),
         "compassLetter": bbox_of(by_id["compass-text"]),
-        "sea": centred(bbox_of(by_id["sea-label"]), SEA_LABEL_CENTRE),
         "neighbours": {
-            el.get("id").removeprefix("neighbor-label-").removeprefix("neighbour-label-"): bbox_of(
-                el
+            name: centred(box, NEIGHBOUR_LABEL_CENTRES[name])
+            if name in NEIGHBOUR_LABEL_CENTRES
+            else box
+            for name, box in (
+                (
+                    el.get("id").removeprefix("neighbor-label-").removeprefix("neighbour-label-"),
+                    bbox_of(el),
+                )
+                for el in by_id["neighbour-labels"]
             )
-            for el in by_id["neighbour-labels"]
         },
         "regions": {},
         "locations": {},
@@ -294,7 +305,9 @@ def main(export_path: Path) -> None:
             if location not in HIDDEN_ART:
                 shift = shifts[location] if location in MOVED_TOWNS else (0, 0)
                 shifts[location] = shift
-                arts[location] = shrink(find(places, f"illustration-{location}"), scale, shift)
+                arts[location] = shrink(
+                    find(places, f"illustration-{location}"), scale * BUILDING_SIZE, shift
+                )
         decorations = wrap(by_id[f"decorations-{region}"])
         remove_ids(decorations, REMOVED_IDS)
         for decoration in decorations.iter():
@@ -341,7 +354,7 @@ def main(export_path: Path) -> None:
                 size = PLACED_BUILDINGS[location][1] if location in PLACED_BUILDINGS else 1
                 shrink(
                     illustration,
-                    room.scale * size,
+                    room.scale * BUILDING_SIZE * size,
                     (
                         art["x"] + art["width"] / 2 - (drawn["x"] + drawn["width"] / 2),
                         art["y"] + art["height"] / 2 - (drawn["y"] + drawn["height"] / 2),
@@ -356,7 +369,7 @@ def main(export_path: Path) -> None:
             }
 
     surroundings = replace_neighbours(by_id, tree_map, country, geometry["neighbours"], bay_water)
-    scatter_waves(by_id, unary_union([country, surroundings]), geometry["sea"])
+    scatter_waves(by_id, unary_union([country, surroundings]))
     remove_ids(tree_map, REMOVED_IDS)
     base = new_svg(BASE_BOX)
     base.append(copy.deepcopy(tree_map))
@@ -369,6 +382,9 @@ def main(export_path: Path) -> None:
 # screen than the whole map would draw them, and shrink in the map's own units
 # by the zoom: so they never crowd, and stay big enough for small fingers.
 ZOOMED_SIZE = 1.15
+# Zoomed in, each place's building is drawn this much smaller again than the
+# markers and names, so the buildings sit among them with room to spare.
+BUILDING_SIZE = 0.8
 
 # Room around a region's outline and buildings when the map zooms to it.
 ZOOM_PADDING = 50
@@ -524,12 +540,15 @@ REGION_STRIPS = [
 # and Kotor arms (Kotor at the far end of its arm), and Tivat's bay with the
 # Luštica peninsula below it. Its mouth runs on out to sea, past the coast,
 # and Kotor's inlet is a little wider than life, to show between its shores.
+# The Kotor arm ends where Kotor is against Tivat, Herceg Novi, Budva and
+# Cetinje by their latitude and longitude, not further south, as the map
+# draws the bay taller than life.
 BAY_TRACE = [
     (-60, 385), (0, 392), (60, 392), (110, 396), (140, 405), (165, 410), (200, 400),
     (240, 395), (280, 385), (300, 370), (316, 352), (322, 338), (300, 315), (278, 302),
     (290, 290), (312, 268), (332, 235), (345, 236), (352, 262), (348, 295), (352, 316),
-    (410, 311), (468, 298), (468, 335), (470, 370), (482, 400), (500, 440), (503, 470),
-    (480, 470), (470, 440), (458, 408), (445, 379), (430, 359), (392, 343), (345, 338),
+    (410, 311), (468, 298), (468, 335), (470, 370), (482, 400), (496, 428), (498, 442),
+    (478, 442), (468, 428), (458, 408), (445, 379), (430, 359), (392, 343), (345, 338),
     (336, 350), (332, 362), (338, 385), (348, 410), (356, 432), (370, 460), (385, 476),
     (386, 495), (372, 506), (340, 492), (300, 482), (260, 472), (200, 466), (150, 456),
     (110, 447), (88, 455), (80, 470), (-60, 475),
@@ -682,10 +701,10 @@ def box_polygon(box: dict[str, float], pad: float = 0) -> Polygon:
     return Polygon([(left, top), (right, top), (right, bottom), (left, bottom)])
 
 
-def scatter_waves(by_id: dict, land: BaseGeometry, sea_label: dict) -> None:
+def scatter_waves(by_id: dict, land: BaseGeometry) -> None:
     """The export's waves are bunched in one patch of sea: as many again are
     strewn over all the open sea instead, each a little apart from the
-    others, the coast, the sea's name and the boats."""
+    others, the coast and the boats."""
     group = by_id["animation-sea-waves"]
     template = by_id["wave-01"]
     box = bbox_of(template)
@@ -699,14 +718,15 @@ def scatter_waves(by_id: dict, land: BaseGeometry, sea_label: dict) -> None:
     room = (
         box_polygon(dict(zip(("x", "y", "width", "height"), BASE_BOX, strict=True)))
         .difference(land.buffer(WAVE_CLEARANCE))
-        # The app draws the name a little wider than the export's box.
-        .difference(box_polygon(sea_label, SEA_LABEL_CLEARANCE))
         .difference(unary_union(boats))
     )
     defs = ET.SubElement(group, f"{NS}defs")
     piece = copy.deepcopy(template)
     piece.set("id", "wave")
     piece.attrib.pop("opacity", None)
+    # The export's wave takes its "no fill" from the export's root; in the
+    # defs it must say so itself, or its curve is filled black.
+    piece.set("fill", "none")
     defs.append(piece)
     rng = random.Random(11)
     x0, y0, width, height = BASE_BOX
@@ -734,7 +754,6 @@ def scatter_waves(by_id: dict, land: BaseGeometry, sea_label: dict) -> None:
 # from the land.
 WAVE_SPACING = (78, 52)
 WAVE_CLEARANCE = 22
-SEA_LABEL_CLEARANCE = 34
 
 
 def replace_neighbours(
