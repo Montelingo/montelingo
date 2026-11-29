@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { LessonWord } from "../model/lesson";
-import { LessonCards, SETTLE_DELAY_MS } from "./LessonCards";
+import {
+  LESSON_DONE,
+  LessonCards,
+  type LessonCardsProps,
+  SETTLE_DELAY_MS,
+} from "./LessonCards";
 
 // "Ljeto i odjeća" (words 61–70): real images for most, none for the last two,
 // so the placeholder shows. "Šešir" checks that a word card lowercases.
@@ -36,8 +41,9 @@ function makeWords(): LessonWord[] {
 }
 
 const PLACE_HREF = "/play/primorje/budva";
+const MEMORY_HREF = "/play/primorje/budva/budva-beach/memory";
 
-function renderLesson() {
+function renderLesson(props: Partial<LessonCardsProps> = {}) {
   const user = userEvent.setup();
   const onFinished = vi.fn();
   const view = render(
@@ -45,6 +51,7 @@ function renderLesson() {
       words={makeWords()}
       placeHref={PLACE_HREF}
       onFinished={onFinished}
+      {...props}
     />,
   );
   return { user, onFinished, ...view };
@@ -266,6 +273,27 @@ describe("LessonCards", () => {
       screen.queryByRole("button", { name: "Dalje" }),
     ).not.toBeInTheDocument();
     expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+  });
+
+  it("ends on the games' Bravo!, its yellow Igraj! leading to the first game (#342)", async () => {
+    const { user } = renderLesson({
+      nextHref: MEMORY_HREF,
+      learnerName: "Mia",
+    });
+
+    await finishLesson(user);
+
+    expect(screen.getByRole("heading", { name: "Bravo, Mia!" })).toHaveFocus();
+    expect(screen.getByText(LESSON_DONE)).toBeVisible();
+    const play = screen.getByRole("link", { name: "Igraj!" });
+    expect(play).toHaveAttribute("href", MEMORY_HREF);
+    expect(play).toHaveClass("bg-kid-yellow");
+    expect(watchAgainButton()).toHaveClass("bg-white");
+    expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
+      "bg-white",
+    );
+    // If the lesson's save failed, Memory may still be locked: its route
+    // then shows GameUnavailable (memory/page.test.tsx), not the board.
   });
 
   it("calls onFinished once on reaching the last card, and not again on Bravo! or a second watch", async () => {

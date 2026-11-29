@@ -10,7 +10,12 @@ export {
 } from "./components/GameUnavailable";
 export { MatchGame, type MatchGameProps } from "./components/MatchGame";
 export { MemoryGame, type MemoryGameProps } from "./components/MemoryGame";
-export { type GameReward } from "./components/BravoScreen";
+export {
+  BACK_TO_PLACE,
+  BravoScreen,
+  type BravoNext,
+  type GameReward,
+} from "./components/BravoScreen";
 export { canDealMatchGame, type MatchWord } from "./model/match";
 export { canDealMemoryGame, type MemoryWord } from "./model/memory";
 export {

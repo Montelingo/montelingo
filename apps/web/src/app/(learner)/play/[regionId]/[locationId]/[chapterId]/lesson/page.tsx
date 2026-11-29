@@ -26,9 +26,11 @@ export async function generateMetadata(
 // does; the lesson itself is never locked. Back returns to the
 // chapter. The page's h1 is for screen
 // readers only, so the lesson keeps the whole screen; the lesson's "Bravo!"
-// is its h2. Reaching the last card records the lesson as seen (#136).
+// is its h2. Reaching the last card records the lesson as seen (#136), and
+// its "Igraj!" leads to the chapter's Memory game (#342).
 export default async function LessonPage(props: LessonPageProps) {
-  const { chapter, placeHref } = await loadLesson(props);
+  const { chapter, placeHref, learnerName, firstGameHref } =
+    await loadLesson(props);
   return (
     <>
       <h1 className="sr-only">
@@ -47,6 +49,8 @@ export default async function LessonPage(props: LessonPageProps) {
           }),
         )}
         placeHref={placeHref}
+        nextHref={firstGameHref}
+        learnerName={learnerName ?? undefined}
       />
     </>
   );
