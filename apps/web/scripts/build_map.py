@@ -139,22 +139,6 @@ INLAND_TOWNS = {
 
 MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
 
-# Buildings placed by hand, zoomed in, beside their marker instead of
-# behind their name: the bottom-left corner of the building, its size
-# against the others, how far the name slides to one side (as in
-# CARD_SHIFTS), and how much further down over the marker it comes, in the
-# map's units. The name sits over the marker, as every place's does.
-# Kotor's old town is at the very end of its inlet, on its east shore, so
-# its church stands there, just east of the marker on the inlet's tip, under
-# its name, and a little smaller, to clear Cetinje's dot to the east; the
-# name slides east and a little down, off Tivat's. Budva's Dancer stands on
-# the beach just west of its marker, its rock in the shallows, and its name
-# slides off it to the east.
-PLACED_BUILDINGS = {
-    "kotor": ((649, 676), 0.75, 0.25, 3),
-    "budva": ((612, 752), 1, 0.2, 0),
-}
-
 # The regions' fill and their white border, redrawn from each region's merged
 # outline: the export draws a region in pieces, each with its own border, so
 # an old boundary between two pieces showed as a second border.
@@ -305,8 +289,9 @@ def main(export_path: Path) -> None:
             if location not in HIDDEN_ART:
                 shift = shifts[location] if location in MOVED_TOWNS else (0, 0)
                 shifts[location] = shift
+                illustration = find(places, f"illustration-{location}")
                 arts[location] = shrink(
-                    find(places, f"illustration-{location}"), scale * BUILDING_SIZE, shift
+                    illustration, building_scale(illustration, scale), shift
                 )
         decorations = wrap(by_id[f"decorations-{region}"])
         remove_ids(decorations, REMOVED_IDS)
@@ -351,10 +336,9 @@ def main(export_path: Path) -> None:
                 illustration = find(places, f"illustration-{location}")
                 drawn = bbox_of(illustration)
                 art = placed["art"]
-                size = PLACED_BUILDINGS[location][1] if location in PLACED_BUILDINGS else 1
                 shrink(
                     illustration,
-                    room.scale * BUILDING_SIZE * size,
+                    building_scale(illustration, room.scale),
                     (
                         art["x"] + art["width"] / 2 - (drawn["x"] + drawn["width"] / 2),
                         art["y"] + art["height"] / 2 - (drawn["y"] + drawn["height"] / 2),
@@ -382,9 +366,25 @@ def main(export_path: Path) -> None:
 # screen than the whole map would draw them, and shrink in the map's own units
 # by the zoom: so they never crowd, and stay big enough for small fingers.
 ZOOMED_SIZE = 1.15
-# Zoomed in, each place's building is drawn this much smaller again than the
-# markers and names, so the buildings sit among them with room to spare.
-BUILDING_SIZE = 0.8
+# Zoomed in, every place's building is drawn the same size, whatever size
+# the export draws it: as much room as a square this wide in the map's units
+# at the whole map's zoom, shrunk with the markers and names by the region's
+# zoom. So a slim statue is as big to the eye as a wide church; no side is
+# longer than BUILDING_LONGEST_SIDE.
+BUILDING_SIDE = 52
+BUILDING_LONGEST_SIDE = 72
+
+
+def building_scale(illustration: ET.Element, scale: float) -> float:
+    """How much `illustration`, as the export draws it, is scaled to take
+    BUILDING_SIDE's square of room at the region's `scale`."""
+    box = bbox_of(illustration)
+    size = min(
+        BUILDING_SIDE / (box["width"] * box["height"]) ** 0.5,
+        BUILDING_LONGEST_SIDE / max(box["width"], box["height"]),
+    )
+    return scale * size
+
 
 # Room around a region's outline and buildings when the map zooms to it.
 ZOOM_PADDING = 50
@@ -1147,8 +1147,7 @@ def layout_places(
     place's name and marker and the other regions' town dots (`other_dots`),
     and to keep the building off the room's blockers. The places are placed
     again, each around the others' last places, until none moves (at least
-    twice, at most LAYOUT_PASSES times). A place in
-    PLACED_BUILDINGS is where it is put, and placed before all the others.
+    twice, at most LAYOUT_PASSES times).
     """
     markers = {
         location: {"cx": r2(x), "cy": r2(y), "r": r2(room.radius)}
@@ -1157,24 +1156,10 @@ def layout_places(
     other_dot_boxes = [
         circle_box({"cx": x, "cy": y, "r": OTHER_DOT_RADIUS}) for x, y in other_dots
     ]
-    # Places put by hand first, so every other place clears them from the
-    # start.
-    placed: dict[str, dict] = {
-        location: place_by_hand(
-            art=arts[location],
-            marker=markers[location],
-            name=names.get(location, location),
-            at=PLACED_BUILDINGS[location],
-            room=room,
-        )
-        for location in sorted(arts)
-        if location in PLACED_BUILDINGS
-    }
+    placed: dict[str, dict] = {}
     for _ in range(LAYOUT_PASSES):
         before = copy.deepcopy(placed)
         for location in sorted(arts):
-            if location in PLACED_BUILDINGS:
-                continue
             others = [entry for other, entry in placed.items() if other != location]
             placed[location] = best_place(
                 art=arts[location],
@@ -1262,45 +1247,6 @@ def best_place(
                     },
                 )
     return best[1]
-
-
-def place_by_hand(
-    *,
-    art: dict[str, float],
-    marker: dict[str, float],
-    name: str,
-    at: tuple[tuple[float, float], float, float, float],
-    room: RegionRoom,
-) -> dict:
-    """The place's building where PLACED_BUILDINGS puts it, and its name pill
-    over its marker, slid to one side by the given share of its width and
-    down by the given drop."""
-    (left, bottom), size, shift, drop = at
-    width, height = art["width"] * size, art["height"] * size
-    building = {
-        "x": r2(left),
-        "y": r2(bottom - height),
-        "width": r2(width),
-        "height": r2(height),
-    }
-    label_height = LABEL_HEIGHT * room.scale
-    pill_width = label_width(name, room.scale)
-    label = {
-        "cx": r2(marker["cx"] + shift * pill_width),
-        "cy": r2(
-            marker["cy"] - marker["r"] - label_height / 2 + NAME_OVER_MARKER * room.scale + drop
-        ),
-        "width": r2(pill_width),
-        "height": r2(label_height),
-        "fontSize": r2(LABEL_FONT_SIZE * room.scale),
-    }
-    return {
-        "art": building,
-        "marker": marker,
-        "label": label,
-        "card": union([building, label_box_of(label)]),
-        "drawn": True,
-    }
 
 
 def label_box_of(label: dict[str, float]) -> dict[str, float]:

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 1 52 80" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 1 42 80" fill="none">
   <!-- Ulcinj's flamingo, from the flamingos of the Ulcinj Salina, standing
        on one leg in the shallows, in the map's style: absolute M, L, C and Z
        paths only, which build_map.py moves into Ulcinj's place
        (ART_REPLACEMENTS). -->
-  <path d="M6 74 C6 71.35 16.74 69.2 30 69.2 C43.26 69.2 54 71.35 54 74 C54 76.65 43.26 78.8 30 78.8 C16.74 78.8 6 76.65 6 74 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.3"/>
-  <path d="M38 75 C41 73.5 44 73.5 47 75" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M17 74 C17 71.35 22.82 69.2 30 69.2 C37.18 69.2 43 71.35 43 74 C43 76.65 37.18 78.8 30 78.8 C22.82 78.8 17 76.65 17 74 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.3"/>
+  <path d="M34 75 C36 74 38 74 40 75" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
   <path d="M30 51 L30.5 73" stroke="#2B2D42" stroke-width="4.6" stroke-linecap="round"/>
   <path d="M31 52 L37.5 58.5 L31.5 62" stroke="#2B2D42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M30 51 L30.5 73" stroke="#E8577A" stroke-width="2" stroke-linecap="round"/>

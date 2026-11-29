@@ -222,9 +222,6 @@ describe("MAP_GEOMETRY", () => {
   // radius 9 and half its 3-wide outline.
   const DOT_RADIUS = 10.5;
   const places = Object.entries(MAP_GEOMETRY.locations);
-  // Buildings build_map.py places by hand (PLACED_BUILDINGS): beside their
-  // marker, not behind their name.
-  const BESIDE_MARKER = new Set(["kotor", "budva"]);
 
   it("never covers a place's name or marker with another place", () => {
     for (const [id, a] of places) {
@@ -269,7 +266,7 @@ describe("MAP_GEOMETRY", () => {
     for (const [id, { art, label }] of places) {
       // A place with no building (Tivat) has its name for its art.
       const hasBuilding = art.height !== label.height;
-      if (hasBuilding && !BESIDE_MARKER.has(id)) {
+      if (hasBuilding) {
         expect(art.x, id).toBeLessThan(label.cx);
         expect(art.x + art.width, id).toBeGreaterThan(label.cx);
         expect(art.y + art.height, id).toBeCloseTo(label.cy, 1);
@@ -277,21 +274,22 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
-  it("stands Kotor's church just south-east of its marker on the inlet's tip, under its name", () => {
-    const { art, label, marker } = MAP_GEOMETRY.locations.kotor;
-
-    // East of the tip, below the middle of its name.
-    expect(art.x).toBeGreaterThan(marker.cx);
-    expect(art.y).toBeGreaterThan(label.cy);
-  });
-
-  it("stands Budva's Dancer on the beach, just west of its marker", () => {
-    const { art, marker } = MAP_GEOMETRY.locations.budva;
-
-    expect(art.x + art.width).toBeLessThan(marker.cx - marker.r);
-    // Her rock in the shallows, a little below the marker on the shore.
-    expect(art.y + art.height).toBeGreaterThan(marker.cy);
-    expect(art.y + art.height).toBeLessThan(marker.cy + marker.r + 5);
+  it("draws every building the same size on screen, or as tall as any may be", () => {
+    // build_map.py's BUILDING_SIDE and BUILDING_LONGEST_SIDE.
+    const SIDE = 52;
+    const LONGEST_SIDE = 72;
+    for (const [id, { art, label, regionId }] of places) {
+      if (art.height === label.height) {
+        continue;
+      }
+      const scale = MAP_GEOMETRY.regions[regionId]?.scale ?? NaN;
+      const side = Math.sqrt(art.width * art.height) / scale;
+      const longest = Math.max(art.width, art.height) / scale;
+      expect(longest, id).toBeLessThanOrEqual(LONGEST_SIDE + 0.5);
+      if (longest < LONGEST_SIDE - 0.5) {
+        expect(side, id).toBeCloseTo(SIDE, 0);
+      }
+    }
   });
 });
 

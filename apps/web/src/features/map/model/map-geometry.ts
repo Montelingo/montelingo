@@ -97,10 +97,10 @@ export const MAP_GEOMETRY = {
         cy: 421,
       },
       art: {
-        x: 1047.67,
-        y: 357.66,
-        width: 52.65,
-        height: 35.73,
+        x: 1049.27,
+        y: 359.83,
+        width: 49.46,
+        height: 33.56,
       },
       marker: {
         cx: 1074,
@@ -116,9 +116,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 1039.84,
-        y: 357.66,
+        y: 359.83,
         width: 68.32,
-        height: 46.89,
+        height: 44.72,
       },
     },
     "bijelo-polje": {
@@ -128,10 +128,10 @@ export const MAP_GEOMETRY = {
         cy: 298.49,
       },
       art: {
-        x: 939.57,
-        y: 215.74,
-        width: 43.41,
-        height: 55.14,
+        x: 945.01,
+        y: 224.96,
+        width: 36.15,
+        height: 45.92,
       },
       marker: {
         cx: 1018.63,
@@ -147,9 +147,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 913.99,
-        y: 215.74,
+        y: 224.96,
         width: 116.26,
-        height: 66.3,
+        height: 57.08,
       },
     },
     durmitor: {
@@ -159,10 +159,10 @@ export const MAP_GEOMETRY = {
         cy: 248.49,
       },
       art: {
-        x: 755.79,
-        y: 169.84,
-        width: 67.6,
-        height: 51.04,
+        x: 760.97,
+        y: 185.48,
+        width: 46.89,
+        height: 35.4,
       },
       marker: {
         cx: 739.85,
@@ -178,9 +178,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 690.59,
-        y: 169.84,
+        y: 185.48,
         width: 164.21,
-        height: 62.21,
+        height: 46.57,
       },
     },
     kolasin: {
@@ -190,10 +190,10 @@ export const MAP_GEOMETRY = {
         cy: 426.0,
       },
       art: {
-        x: 907.06,
-        y: 355.07,
-        width: 51.63,
-        height: 43.32,
+        x: 910.64,
+        y: 361.07,
+        width: 44.47,
+        height: 37.32,
       },
       marker: {
         cx: 932.88,
@@ -209,9 +209,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 894.73,
-        y: 355.07,
+        y: 361.07,
         width: 76.31,
-        height: 54.48,
+        height: 48.48,
       },
     },
     pljevlja: {
@@ -221,10 +221,10 @@ export const MAP_GEOMETRY = {
         cy: 147.36,
       },
       art: {
-        x: 788.1,
-        y: 55.22,
-        width: 40.61,
-        height: 64.53,
+        x: 794.32,
+        y: 68.4,
+        width: 32.32,
+        height: 51.35,
       },
       marker: {
         cx: 852.28,
@@ -240,9 +240,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 776.41,
-        y: 55.22,
+        y: 68.4,
         width: 84.3,
-        height: 75.7,
+        height: 62.52,
       },
     },
     rozaje: {
@@ -252,10 +252,10 @@ export const MAP_GEOMETRY = {
         cy: 420,
       },
       art: {
-        x: 1125.19,
-        y: 353.78,
-        width: 52.65,
-        height: 38.61,
+        x: 1129.0,
+        y: 357.5,
+        width: 47.57,
+        height: 34.89,
       },
       marker: {
         cx: 1192,
@@ -270,10 +270,10 @@ export const MAP_GEOMETRY = {
         fontSize: 11.75,
       },
       card: {
-        x: 1125.19,
-        y: 353.78,
-        width: 73.64,
-        height: 49.77,
+        x: 1129.0,
+        y: 357.5,
+        width: 69.83,
+        height: 46.05,
       },
     },
     cetinje: {
@@ -283,10 +283,10 @@ export const MAP_GEOMETRY = {
         cy: 660,
       },
       art: {
-        x: 661.85,
-        y: 591.85,
-        width: 44.3,
-        height: 42.08,
+        x: 664.27,
+        y: 596.45,
+        width: 39.45,
+        height: 37.48,
       },
       marker: {
         cx: 684,
@@ -302,9 +302,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 647.99,
-        y: 591.85,
+        y: 596.45,
         width: 72.02,
-        height: 52.62,
+        height: 48.01,
       },
     },
     danilovgrad: {
@@ -314,10 +314,10 @@ export const MAP_GEOMETRY = {
         cy: 579,
       },
       art: {
-        x: 740.57,
-        y: 516.25,
-        width: 50.87,
-        height: 36.68,
+        x: 743.36,
+        y: 520.28,
+        width: 45.29,
+        height: 32.65,
       },
       marker: {
         cx: 766,
@@ -333,9 +333,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 714.9,
-        y: 516.25,
+        y: 520.28,
         width: 102.19,
-        height: 47.22,
+        height: 43.19,
       },
     },
     niksic: {
@@ -345,10 +345,10 @@ export const MAP_GEOMETRY = {
         cy: 459,
       },
       art: {
-        x: 674.63,
-        y: 394.17,
-        width: 48.73,
-        height: 38.76,
+        x: 677.45,
+        y: 398.64,
+        width: 43.11,
+        height: 34.29,
       },
       marker: {
         cx: 699,
@@ -364,9 +364,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 666.76,
-        y: 394.17,
+        y: 398.64,
         width: 64.48,
-        height: 49.29,
+        height: 44.82,
       },
     },
     podgorica: {
@@ -376,10 +376,10 @@ export const MAP_GEOMETRY = {
         cy: 646,
       },
       art: {
-        x: 819.06,
-        y: 577.85,
-        width: 48.73,
-        height: 42.08,
+        x: 822.74,
+        y: 584.2,
+        width: 41.37,
+        height: 35.73,
       },
       marker: {
         cx: 826,
@@ -395,9 +395,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 799.87,
-        y: 577.85,
+        y: 584.2,
         width: 87.11,
-        height: 52.62,
+        height: 46.26,
       },
     },
     "skadar-lake": {
@@ -407,10 +407,10 @@ export const MAP_GEOMETRY = {
         cy: 750.0,
       },
       art: {
-        x: 806.65,
-        y: 683.89,
-        width: 45.23,
-        height: 40.04,
+        x: 808.84,
+        y: 687.75,
+        width: 40.87,
+        height: 36.18,
       },
       marker: {
         cx: 829.27,
@@ -426,71 +426,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 759.32,
-        y: 683.89,
+        y: 687.75,
         width: 139.9,
-        height: 50.58,
-      },
-    },
-    budva: {
-      regionId: "coast",
-      dot: {
-        cx: 657.19,
-        cy: 737.04,
-      },
-      art: {
-        x: 612,
-        y: 718.55,
-        width: 24.06,
-        height: 33.45,
-      },
-      marker: {
-        cx: 657.19,
-        cy: 737.04,
-        r: 14.01,
-      },
-      label: {
-        cx: 666.18,
-        cy: 716.46,
-        width: 44.96,
-        height: 16.64,
-        fontSize: 8.76,
-      },
-      card: {
-        x: 612,
-        y: 708.14,
-        width: 76.66,
-        height: 43.86,
-      },
-    },
-    kotor: {
-      regionId: "coast",
-      dot: {
-        cx: 637.31,
-        cy: 659.65,
-      },
-      art: {
-        x: 649,
-        y: 650.42,
-        width: 23.61,
-        height: 25.58,
-      },
-      marker: {
-        cx: 637.31,
-        cy: 659.65,
-        r: 14.01,
-      },
-      label: {
-        cx: 648.55,
-        cy: 642.07,
-        width: 44.96,
-        height: 16.64,
-        fontSize: 8.76,
-      },
-      card: {
-        x: 626.07,
-        y: 633.75,
-        width: 46.54,
-        height: 42.25,
+        height: 46.72,
       },
     },
     bar: {
@@ -500,10 +438,10 @@ export const MAP_GEOMETRY = {
         cy: 822.12,
       },
       art: {
-        x: 722.26,
-        y: 767.43,
-        width: 37.61,
-        height: 34.11,
+        x: 726.56,
+        y: 772.62,
+        width: 31.88,
+        height: 28.92,
       },
       marker: {
         cx: 750.47,
@@ -518,10 +456,41 @@ export const MAP_GEOMETRY = {
         fontSize: 8.76,
       },
       card: {
-        x: 722.26,
-        y: 767.43,
-        width: 44.74,
-        height: 42.43,
+        x: 726.56,
+        y: 772.62,
+        width: 40.44,
+        height: 37.24,
+      },
+    },
+    budva: {
+      regionId: "coast",
+      dot: {
+        cx: 657.19,
+        cy: 737.04,
+      },
+      art: {
+        x: 648.3,
+        y: 674.42,
+        width: 17.79,
+        height: 42.04,
+      },
+      marker: {
+        cx: 657.19,
+        cy: 737.04,
+        r: 14.01,
+      },
+      label: {
+        cx: 657.19,
+        cy: 716.46,
+        width: 44.96,
+        height: 16.64,
+        fontSize: 8.76,
+      },
+      card: {
+        x: 634.71,
+        y: 674.42,
+        width: 44.96,
+        height: 50.36,
       },
     },
     "herceg-novi": {
@@ -531,10 +500,10 @@ export const MAP_GEOMETRY = {
         cy: 645.1,
       },
       art: {
-        x: 509.68,
-        y: 589.54,
-        width: 36.73,
-        height: 34.98,
+        x: 511.08,
+        y: 594.89,
+        width: 31.11,
+        height: 29.63,
       },
       marker: {
         cx: 535.0,
@@ -550,9 +519,40 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 478.51,
-        y: 589.54,
+        y: 594.89,
         width: 80.7,
-        height: 43.3,
+        height: 37.95,
+      },
+    },
+    kotor: {
+      regionId: "coast",
+      dot: {
+        cx: 637.31,
+        cy: 659.65,
+      },
+      art: {
+        x: 624.43,
+        y: 607.46,
+        width: 29.17,
+        height: 31.61,
+      },
+      marker: {
+        cx: 637.31,
+        cy: 659.65,
+        r: 14.01,
+      },
+      label: {
+        cx: 646.3,
+        cy: 639.07,
+        width: 44.96,
+        height: 16.64,
+        fontSize: 8.76,
+      },
+      card: {
+        x: 623.82,
+        y: 607.46,
+        width: 44.96,
+        height: 39.93,
       },
     },
     tivat: {
@@ -593,10 +593,10 @@ export const MAP_GEOMETRY = {
         cy: 939.25,
       },
       art: {
-        x: 817.98,
-        y: 880.04,
-        width: 24.66,
-        height: 38.63,
+        x: 819.57,
+        y: 876.63,
+        width: 21.47,
+        height: 42.04,
       },
       marker: {
         cx: 830.31,
@@ -612,9 +612,9 @@ export const MAP_GEOMETRY = {
       },
       card: {
         x: 804.85,
-        y: 880.04,
+        y: 876.63,
         width: 50.92,
-        height: 46.95,
+        height: 50.36,
       },
     },
   },
