@@ -9,6 +9,8 @@ import type { MapPlace, MapRegion } from "./map-view";
 export type EarlFrame = EarlSpot & {
   /** Degrees, clockwise: he leans into the way he flies. */
   tilt: number;
+  /** Degrees each wing is raised from rest, about its shoulder (#361). */
+  wing: number;
   /**
    * The shadow's centre and width, in map units, and its opacity: none on
    * the ground (he has no shadow standing), fading in as he takes off.
@@ -32,6 +34,14 @@ const SHADOW_SHRINK = 0.5;
 const SHADOW_OPACITY = 0.2;
 // How soon the shadow is at full strength, as a share of the way up.
 const SHADOW_FADE = 0.3;
+// His wings: this many beats, quick at take-off and slowing, up to this
+// angle from rest, then a glide with them still for the last of the flight.
+const WING_BEATS = 3;
+const WING_ANGLE = 60;
+const GLIDE_FROM = 0.8;
+// How much slower the last beat is than the first: 0.6 slower, so 0.4 of
+// the pace.
+const WING_SLOWING = 0.6;
 // The flight's length in time: this, plus this per height flown, kept
 // between 1 and 1.5 seconds.
 const BASE_DURATION = 900;
@@ -85,6 +95,7 @@ export function flightFrame(
     cy: ground.cy - rise,
     height: baseHeight * (1 + LIFT * up),
     tilt: length === 0 ? 0 : (MAX_TILT * dx * up) / length,
+    wing: length === 0 ? 0 : wingAngle(t),
     shadow: {
       cx: ground.cx,
       cy: ground.cy + baseHeight / 2,
@@ -92,6 +103,20 @@ export function flightFrame(
       opacity: SHADOW_OPACITY * Math.min(up / SHADOW_FADE, 1),
     },
   };
+}
+
+/**
+ * How far his wings are raised at `t` of the flight (not eased: the beats
+ * keep their own pace). The beats so far grow quickly and then more slowly,
+ * to a whole number at the glide, so each beat is slower than the last, the
+ * last still a beat, and the wings are at rest when the glide starts.
+ */
+function wingAngle(t: number): number {
+  const f = Math.min(Math.max(t, 0), GLIDE_FROM) / GLIDE_FROM;
+  // Slows to this share of its starting pace by the glide.
+  const k = 1 - WING_SLOWING;
+  const beats = (WING_BEATS * f * (2 - (1 - k) * f)) / (1 + k);
+  return (WING_ANGLE * (1 - Math.cos(2 * Math.PI * beats))) / 2;
 }
 
 /** How long the flight takes, in milliseconds. */

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { earlSpot } from "./earl";
-import { flightDuration, flightFrame, flightStart } from "./earl-flight";
+import {
+  flightDuration,
+  flightFrame,
+  flightStart,
+  restingFrame,
+} from "./earl-flight";
 import { MAP_GEOMETRY } from "./map-geometry";
 import type { MapElementState } from "./map-state";
 
@@ -58,6 +63,44 @@ describe("flightFrame", () => {
       flightFrame(FROM, TO, t + 0.05).cx - flightFrame(FROM, TO, t).cx;
     expect(step(0)).toBeLessThan(step(0.475));
     expect(step(0.95)).toBeLessThan(step(0.475));
+  });
+});
+
+describe("flightFrame's wings", () => {
+  const wing = (t: number) => flightFrame(FROM, TO, t).wing;
+  const samples = (from: number, to: number) =>
+    Array.from({ length: 200 }, (_, i) => from + ((to - from) * i) / 199);
+  // When the wings come back down to rest, through the flapping.
+  const returns = () =>
+    samples(0, 0.8).filter(
+      (t, i, all) => i > 0 && wing(all[i - 1] ?? 0) > 1 && wing(t) <= 1,
+    );
+
+  it("rests on the ground, standing", () => {
+    expect(wing(0)).toBe(0);
+    expect(wing(1)).toBe(0);
+    expect(restingFrame(FROM).wing).toBe(0);
+  });
+
+  it("beats up from rest, never down past it", () => {
+    const angles = samples(0, 1).map(wing);
+    expect(Math.max(...angles)).toBeGreaterThan(30);
+    expect(Math.min(...angles)).toBeGreaterThanOrEqual(0);
+  });
+
+  it("beats three times, each beat slower than the last, each a full beat", () => {
+    const [first = 0, second = 0, third = 0] = returns();
+    expect(returns()).toHaveLength(3);
+    expect(first).toBeLessThan(second - first);
+    expect(second - first).toBeLessThan(third - second);
+    const lastBeat = samples(second, third).map(wing);
+    expect(Math.max(...lastBeat)).toBeGreaterThan(55);
+  });
+
+  it("glides in, wings still, before landing", () => {
+    for (const t of samples(0.8, 1)) {
+      expect(wing(t)).toBeCloseTo(0);
+    }
   });
 });
 

@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { earlSpot } from "../model/earl";
@@ -91,7 +92,11 @@ describe("useEarlFlight", () => {
       vi.advanceTimersByTime(600);
     });
     expect(result.current?.phase).toBe("flying");
-    expect(result.current?.frame.cy).toBeLessThan(Math.min(from.cy, KOTOR.cy));
+    // Above the straight line from Budva to Kotor, at the same point along it.
+    const middle = defined(result.current ?? null).frame;
+    const along = (middle.cx - from.cx) / (KOTOR.cx - from.cx);
+    const line = from.cy + along * (KOTOR.cy - from.cy);
+    expect(middle.cy).toBeLessThan(line - middle.height / 2);
 
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -138,6 +143,18 @@ describe("useEarlFlight", () => {
     expect(result.current?.frame).toEqual(
       restingFrame(defined(earlSpot(renamed, kolasin, null))),
     );
+  });
+
+  it("still flies under Strict Mode, which runs the effect twice", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const { result } = renderHook(() => useEarlFlight(REGIONS, NOW, null), {
+      wrapper: StrictMode,
+    });
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(result.current?.phase).toBe("flying");
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
   });
 
   it("does not fly with reduced motion: he is at the next place at once", () => {
