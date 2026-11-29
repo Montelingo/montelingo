@@ -274,17 +274,9 @@ export function MontenegroMap({
 
 // The map's own words, which the export had in English: decoration only.
 function MapWords() {
-  const { sea, neighbours, compassLetter } = MAP_GEOMETRY;
+  const { neighbours, compassLetter } = MAP_GEOMETRY;
   return (
     <g aria-hidden="true">
-      <text
-        x={sea.x}
-        y={sea.y + sea.height}
-        fontSize={sea.height + 4}
-        fill="white"
-      >
-        JADRANSKO MORE
-      </text>
       {Object.entries(neighbours).map(([id, box]) => (
         <text
           key={id}

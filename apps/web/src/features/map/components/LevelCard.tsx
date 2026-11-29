@@ -162,7 +162,8 @@ function PlaceStars({ stars }: { stars: number | null }) {
 const PICTURE_WIDTH = 220;
 const PICTURE_RATIO = 336 / 170;
 
-// The place on the map, close up, centred on the place's building. Left out
+// The place on the map, close up: its own building alone, standing on the
+// town's very spot. Left out
 // on a short screen (a phone on its side), so the card fits without
 // scrolling.
 function PlacePicture({ place }: { place: MapPlace }) {

@@ -51,12 +51,12 @@ describe("toPrizesData", () => {
 
     expect(coast).toMatchObject({ kind: "open", name: "Obala" });
     expect(coast?.kind === "open" ? coast.stickers : []).toEqual([
-      { id: "budva", name: "Budva", isEarned: true, artUrl: null },
-      { id: "kotor", name: "Kotor", isEarned: false, artUrl: null },
-      { id: "ulcinj", name: "Ulcinj", isEarned: false, artUrl: null },
-      { id: "herceg-novi", name: "Herceg Novi", isEarned: false, artUrl: null },
-      { id: "tivat", name: "Tivat", isEarned: true, artUrl: null },
-      { id: "bar", name: "Bar", isEarned: false, artUrl: null },
+      { id: "budva", name: "Budva", isEarned: true, hasArt: true },
+      { id: "kotor", name: "Kotor", isEarned: false, hasArt: true },
+      { id: "ulcinj", name: "Ulcinj", isEarned: false, hasArt: true },
+      { id: "herceg-novi", name: "Herceg Novi", isEarned: false, hasArt: true },
+      { id: "tivat", name: "Tivat", isEarned: true, hasArt: true },
+      { id: "bar", name: "Bar", isEarned: false, hasArt: true },
     ]);
   });
 

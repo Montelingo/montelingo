@@ -1,4 +1,5 @@
 import type { Region, RegionDetail } from "./content";
+import { MAP_GEOMETRY } from "./map-geometry";
 import {
   joinProgress,
   type ProgressResult,
@@ -11,17 +12,16 @@ import { needsProgressRetry } from "./screens";
 // region. A sticker is earned when its place is completed. Stars are the
 // server's (ADR 0009): a region's are its places' added up.
 
-// A sticker's art in public/learner, by place id, as the designers export
-// it. A place without art yet gets a placeholder circle.
-const STICKER_ART: Readonly<Record<string, string>> = {};
-
 export type Sticker = {
   id: string;
   name: string;
   /** The place is completed. */
   isEarned: boolean;
-  /** The sticker's art, or `null` for the placeholder circle. */
-  artUrl: string | null;
+  /**
+   * The map has the place, so its sticker is the map close up around its
+   * building (PlaceStickerArt). A place the map lacks gets a placeholder.
+   */
+  hasArt: boolean;
 };
 
 export type PrizeRegion =
@@ -97,7 +97,7 @@ export function toPrizesData(
           id,
           name,
           isEarned: state === "completed",
-          artUrl: STICKER_ART[id] ?? null,
+          hasArt: Object.hasOwn(MAP_GEOMETRY.locations, id),
         }));
       return {
         kind: "open",

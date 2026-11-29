@@ -9,10 +9,12 @@ type PlaceCloseUpProps = {
   className?: string;
 };
 
-// A place on the map, close up: the map's own art (the country, the region's
-// decorations and buildings), centred on the place's building. LevelCard's
-// picture and a place's sticker are both this. Nothing for a place the map
-// does not know.
+// A place on the map, close up: the map (land, sea and scenery) around the
+// town's very spot, and on it the place's own building alone, standing
+// where the town really is (build_map.py's place-<id>.svg). No other place's
+// building, nor anything else that is not the place's. LevelCard's picture
+// and a place's sticker are both this. Nothing for a place the map does not
+// know.
 export function PlaceCloseUp({
   placeId,
   width,
@@ -25,9 +27,9 @@ export function PlaceCloseUp({
     return null;
   }
   const [, , mapWidth, mapHeight] = MAP_GEOMETRY.viewBox;
-  const { art, regionId } = geometry;
-  const x = art.x + art.width / 2 - width / 2;
-  const y = art.y + art.height / 2 - height / 2;
+  const { spot } = geometry;
+  const x = spot.x + spot.width / 2 - width / 2;
+  const y = spot.y + spot.height / 2 - height / 2;
   return (
     <svg
       aria-hidden="true"
@@ -36,12 +38,7 @@ export function PlaceCloseUp({
     >
       <MapBaseImage />
       <image
-        href={`/maps/decorations-${regionId}.svg`}
-        width={mapWidth}
-        height={mapHeight}
-      />
-      <image
-        href={`/maps/places-${regionId}.svg`}
+        href={`/maps/places/${placeId}.svg`}
         width={mapWidth}
         height={mapHeight}
       />
