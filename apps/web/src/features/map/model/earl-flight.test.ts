@@ -177,13 +177,26 @@ describe("flightStart", () => {
     expect(flightStart(remembered, REGIONS, now, null)).toBeNull();
   });
 
-  it("does not fly in a zoomed region when either place is in another (#362)", () => {
-    expect(
-      flightStart("ulcinj", REGIONS, places(["ulcinj"], "cetinje"), "coast"),
-    ).toBeNull();
+  it("flies from a zoomed region to the next place's dot in another, in view (#362)", () => {
+    // Cetinje's dot is in the coast's view.
+    const now = places(["ulcinj"], "cetinje");
+    expect(flightStart("ulcinj", REGIONS, now, "coast")).toEqual(
+      standingAt("ulcinj", "coast"),
+    );
+  });
+
+  it("does not fly in a zoomed region from a place in another", () => {
     expect(
       flightStart("ulcinj", REGIONS, places(["ulcinj"], "cetinje"), "central"),
     ).toBeNull();
+  });
+
+  it("flies off a zoomed region's view toward a next place out of it (#362)", () => {
+    // Kolasin's dot is off the coast's view.
+    const now = places(["ulcinj"], "kolasin");
+    expect(flightStart("ulcinj", REGIONS, now, "coast")).toEqual(
+      standingAt("ulcinj", "coast"),
+    );
   });
 
   it("does not fly when there is no next place", () => {
