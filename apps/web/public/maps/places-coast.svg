@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none"><g id="location-budva-visual">
-<g id="illustration-budva" transform="translate(668.43 697.34) scale(0.59) translate(-610.54 -759.44)">
-<path d="M 587.24 786.8 C 587.24 784.03 597.68 781.78 610.54 781.78 C 623.4 781.78 633.84 784.03 633.84 786.8 C 633.84 789.58 623.4 791.83 610.54 791.83 C 597.68 791.83 587.24 789.58 587.24 786.8 Z" fill="#E0B886" stroke="#2B2D42" stroke-width="2.1" id="illustration-budva-art-1" />
-  <path d="M 588.61 786.8 C 589.53 781.32 593.18 776.75 599.58 774.93 C 605.97 773.1 615.11 773.1 621.5 774.93 C 627.9 776.75 631.55 781.32 632.47 786.8 Z" fill="#8FA3B5" stroke="#2B2D42" stroke-width="2.56" stroke-linejoin="round" id="illustration-budva-art-2" />
-  <path d="M 617.85 774.47 C 624.25 775.38 628.81 778.58 630.64 782.24 L 631.55 785.43 L 620.59 785.43 C 621.5 781.32 620.59 777.67 617.85 774.47 Z" fill="#717F95" id="illustration-budva-art-3" />
-  <path d="M 608.35 744.77 C 602.77 740.21 602.32 730.61 611.09 727.05" stroke="#2B2D42" stroke-width="6.76" stroke-linecap="round" id="illustration-budva-art-4" />
-  <path d="M 615.47 744.77 C 621.05 740.21 621.5 730.61 612.73 727.05" stroke="#2B2D42" stroke-width="6.76" stroke-linecap="round" id="illustration-budva-art-5" />
-  <path d="M 608.35 744.77 C 602.77 740.21 602.32 730.61 611.09 727.05" stroke="#B07D4F" stroke-width="3.47" stroke-linecap="round" id="illustration-budva-art-6" />
-  <path d="M 615.47 744.77 C 621.05 740.21 621.5 730.61 612.73 727.05" stroke="#B07D4F" stroke-width="3.47" stroke-linecap="round" id="illustration-budva-art-7" />
-  <path d="M 607.07 774.47 L 608.16 759.39 L 611.64 759.39 L 610.54 774.47 C 609.44 775.2 608.16 775.2 607.07 774.47 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-budva-art-8" />
-  <path d="M 612.0 759.39 L 615.66 759.39 L 616.57 766.25 L 614.74 774.47 C 613.83 775.11 612.73 775.11 611.82 774.47 L 612.92 766.7 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-budva-art-9" />
-  <path d="M 607.98 755.74 C 607.25 751.17 607.62 747.52 608.9 743.4 L 614.93 743.4 C 616.2 747.52 616.57 751.17 615.84 755.74 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-budva-art-10" />
-  <path d="M 607.71 754.83 L 616.11 754.83 L 615.84 760.31 L 611.91 761.68 L 607.98 760.31 Z" fill="#7A5232" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-budva-art-11" />
-  <path d="M 607.34 737.1 C 607.34 734.58 609.39 732.53 611.91 732.53 C 614.43 732.53 616.48 734.58 616.48 737.1 C 616.48 739.62 614.43 741.67 611.91 741.67 C 609.39 741.67 607.34 739.62 607.34 737.1 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-budva-art-12" />
+<g id="illustration-budva" transform="translate(627.03 731.1) scale(0.58) translate(-610.54 -755.89)">
+<path d="M 584.79 786.13 C 584.79 783.06 596.32 780.58 610.54 780.58 C 624.76 780.58 636.29 783.06 636.29 786.13 C 636.29 789.2 624.76 791.69 610.54 791.69 C 596.32 791.69 584.79 789.2 584.79 786.13 Z" fill="#E0B886" stroke="#2B2D42" stroke-width="2.32" id="illustration-budva-art-1" />
+  <path d="M 586.3 786.13 C 587.31 780.07 591.35 775.02 598.42 773.0 C 605.49 770.98 615.59 770.98 622.66 773.0 C 629.73 775.02 633.77 780.07 634.78 786.13 Z" fill="#8FA3B5" stroke="#2B2D42" stroke-width="2.83" stroke-linejoin="round" id="illustration-budva-art-2" />
+  <path d="M 618.62 772.5 C 625.69 773.51 630.74 777.04 632.76 781.08 L 633.77 784.62 L 621.65 784.62 C 622.66 780.07 621.65 776.03 618.62 772.5 Z" fill="#717F95" id="illustration-budva-art-3" />
+  <path d="M 608.12 739.68 C 601.96 734.63 601.45 724.02 611.15 720.09" stroke="#2B2D42" stroke-width="7.47" stroke-linecap="round" id="illustration-budva-art-4" />
+  <path d="M 615.99 739.68 C 622.15 734.63 622.66 724.02 612.96 720.09" stroke="#2B2D42" stroke-width="7.47" stroke-linecap="round" id="illustration-budva-art-5" />
+  <path d="M 608.12 739.68 C 601.96 734.63 601.45 724.02 611.15 720.09" stroke="#B07D4F" stroke-width="3.84" stroke-linecap="round" id="illustration-budva-art-6" />
+  <path d="M 615.99 739.68 C 622.15 734.63 622.66 724.02 612.96 720.09" stroke="#B07D4F" stroke-width="3.84" stroke-linecap="round" id="illustration-budva-art-7" />
+  <path d="M 606.7 772.5 L 607.91 755.83 L 611.75 755.83 L 610.54 772.5 C 609.33 773.31 607.91 773.31 606.7 772.5 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.32" stroke-linejoin="round" id="illustration-budva-art-8" />
+  <path d="M 612.16 755.83 L 616.2 755.83 L 617.21 763.41 L 615.19 772.5 C 614.18 773.2 612.96 773.2 611.95 772.5 L 613.17 763.91 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.32" stroke-linejoin="round" id="illustration-budva-art-9" />
+  <path d="M 607.71 751.8 C 606.9 746.75 607.31 742.71 608.72 738.16 L 615.39 738.16 C 616.8 742.71 617.21 746.75 616.4 751.8 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.32" stroke-linejoin="round" id="illustration-budva-art-10" />
+  <path d="M 607.41 750.79 L 616.7 750.79 L 616.4 756.84 L 612.05 758.36 L 607.71 756.84 Z" fill="#7A5232" stroke="#2B2D42" stroke-width="2.32" stroke-linejoin="round" id="illustration-budva-art-11" />
+  <path d="M 607.01 731.19 C 607.01 728.41 609.27 726.14 612.05 726.14 C 614.84 726.14 617.1 728.41 617.1 731.19 C 617.1 733.98 614.84 736.24 612.05 736.24 C 609.27 736.24 607.01 733.98 607.01 731.19 Z" fill="#B07D4F" stroke="#2B2D42" stroke-width="2.32" stroke-linejoin="round" id="illustration-budva-art-12" />
 </g>
 </g>
 <g id="location-tivat-visual">
 </g>
 <g id="location-kotor-visual">
-<g id="illustration-kotor" transform="translate(655.82 656.79) scale(0.5) translate(-648.48 -634.29)">
+<g id="illustration-kotor" transform="translate(656.73 677.88) scale(0.5) translate(-648.48 -634.29)">
 <path id="illustration-kotor-shape" d="M668.64 636.96H627.6V670.8H668.64V636.96Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-kotor-shape-2" d="M631.92 611.04H616.8V670.8H631.92V611.04Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-kotor-shape-3" d="M680.16 611.04H665.04V670.8H680.16V611.04Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
@@ -30,7 +30,7 @@
 </g>
 </g>
 <g id="location-herceg-novi-visual">
-<g id="illustration-herceg-novi" transform="translate(530.32 602.44) scale(0.59) translate(-459.12 -676.56)">
+<g id="illustration-herceg-novi" transform="translate(551.13 602.66) scale(0.58) translate(-459.12 -676.56)">
 <path id="illustration-herceg-novi-shape" d="M419.808 714V691.536H425.424V685.92H431.04V691.536H436.656V685.92H442.272V714H419.808Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-herceg-novi-shape-2" d="M469.92 652.08H447.6V714H469.92V652.08Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-herceg-novi-shape-3" d="M445.08 652.224L459.12 639.12L473.16 652.224H445.08Z" fill="#FF6B4A" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
@@ -44,7 +44,7 @@
 </g>
 </g>
 <g id="location-bar-visual">
-<g id="illustration-bar" transform="translate(725.37 780.0) scale(0.59) translate(-749.57 -820.05)">
+<g id="illustration-bar" transform="translate(725.5 780.23) scale(0.58) translate(-749.57 -820.05)">
 <path id="illustration-bar-shape" d="M739.92 856.56C743.664 845.328 743.016 835.968 738.048 828.48M758.64 856.56C753.672 846.552 754.248 837.192 760.512 828.48M747.408 856.56C749.928 844.104 750.504 833.448 749.28 824.736" stroke-width="6.552" stroke-linecap="round" stroke="#8B5A2B" />
 <path id="illustration-bar-shape-2" d="M711.84 822.864C709.32 806.664 716.232 797.88 732.432 796.656C739.92 785.424 749.928 783.552 762.384 791.04C779.88 791.04 787.368 798.528 784.848 813.504C789.816 824.736 783.624 830.352 766.128 830.352C754.896 835.32 744.312 835.32 734.304 830.352C718.104 834.096 710.616 831.576 711.84 822.864Z" fill="#9DB07C" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-bar-shape-3" d="M730.56 811.92C732.946 811.92 734.88 810.953 734.88 809.76C734.88 808.567 732.946 807.6 730.56 807.6C728.174 807.6 726.24 808.567 726.24 809.76C726.24 810.953 728.174 811.92 730.56 811.92Z" fill="#7E9460" />
@@ -59,15 +59,21 @@
 </g>
 </g>
 <g id="location-ulcinj-visual">
-<g id="illustration-ulcinj" transform="translate(818.22 892.74) scale(0.59) translate(-830.64 -891.77)">
-<path id="illustration-ulcinj-shape" d="M789.456 935.76L795.072 911.424L868.08 907.68L871.824 935.76H789.456Z" fill="#E0B886" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-ulcinj-shape-2" d="M802.56 911.424V894.576H834.384V909.552L802.56 911.424Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-ulcinj-shape-3" d="M800.688 894.576L818.472 885.216L836.256 894.576H800.688Z" fill="#FF6B4A" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-ulcinj-shape-4" d="M811.92 906.744V901.632C811.92 900.336 813 899.328 814.224 899.328C815.448 899.328 816.528 900.408 816.528 901.632V906.744H811.848H811.92Z" fill="#2B2D42" />
-<path id="illustration-ulcinj-shape-5" d="M823.152 906.744V901.632C823.152 900.336 824.232 899.328 825.456 899.328C826.68 899.328 827.76 900.408 827.76 901.632V906.744H823.08H823.152Z" fill="#2B2D42" />
-<path id="illustration-ulcinj-shape-6" d="M852.96 864.48H843.6V909.12H852.96V864.48Z" fill="white" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-ulcinj-shape-7" d="M855.84 877.44H840.72V881.04H855.84V877.44Z" fill="white" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-ulcinj-shape-8" d="M842.808 864.624L848.424 847.776L854.04 864.624H842.808Z" fill="#3D8BFF" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
+<g id="illustration-ulcinj" transform="translate(830.3 894.52) scale(0.58) translate(-830.64 -891.99)">
+<path d="M 804.25 928.06 C 804.25 925.15 816.06 922.78 830.64 922.78 C 845.23 922.78 857.04 925.15 857.04 928.06 C 857.04 930.98 845.23 933.34 830.64 933.34 C 816.06 933.34 804.25 930.98 804.25 928.06 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.53" id="illustration-ulcinj-art-1" />
+  <path d="M 839.44 929.16 C 842.74 927.51 846.04 927.51 849.34 929.16" stroke="white" stroke-width="1.76" stroke-linecap="round" id="illustration-ulcinj-art-2" />
+  <path d="M 830.64 902.77 L 831.19 926.96" stroke="#2B2D42" stroke-width="5.06" stroke-linecap="round" id="illustration-ulcinj-art-3" />
+  <path d="M 831.74 903.87 L 838.89 911.02 L 832.29 914.86" stroke="#2B2D42" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" id="illustration-ulcinj-art-4" />
+  <path d="M 830.64 902.77 L 831.19 926.96" stroke="#E8577A" stroke-width="2.2" stroke-linecap="round" id="illustration-ulcinj-art-5" />
+  <path d="M 831.74 903.87 L 838.89 911.02 L 832.29 914.86" stroke="#E8577A" stroke-width="1.76" stroke-linecap="round" stroke-linejoin="round" id="illustration-ulcinj-art-6" />
+  <path d="M 820.2 890.67 C 810.85 882.97 811.95 871.97 820.75 866.48 C 827.35 862.08 827.9 857.13 822.4 854.93" stroke="#2B2D42" stroke-width="8.14" stroke-linecap="round" id="illustration-ulcinj-art-7" />
+  <path d="M 816.35 895.07 C 816.35 887.37 826.25 882.97 835.04 884.07 C 842.74 885.17 848.24 889.57 850.44 895.07 C 846.04 901.67 838.34 904.97 830.64 904.97 C 822.95 904.97 816.35 901.67 816.35 895.07 Z" fill="#FF8FA3" stroke="#2B2D42" stroke-width="2.53" stroke-linejoin="round" id="illustration-ulcinj-art-8" />
+  <path d="M 825.15 891.77 C 830.64 887.92 840.54 889.02 846.04 894.52 C 839.44 897.82 830.64 898.37 825.15 891.77 Z" fill="#F26D8D" stroke="#2B2D42" stroke-width="1.76" stroke-linejoin="round" id="illustration-ulcinj-art-9" />
+  <path d="M 820.2 890.67 C 810.85 882.97 811.95 871.97 820.75 866.48 C 827.35 862.08 827.9 857.13 822.4 854.93" stroke="#FF8FA3" stroke-width="4.18" stroke-linecap="round" id="illustration-ulcinj-art-10" />
+  <path d="M 816.46 854.93 C 816.46 852.56 818.62 850.64 821.3 850.64 C 823.97 850.64 826.14 852.56 826.14 854.93 C 826.14 857.29 823.97 859.22 821.3 859.22 C 818.62 859.22 816.46 857.29 816.46 854.93 Z" fill="#FF8FA3" stroke="#2B2D42" stroke-width="2.2" id="illustration-ulcinj-art-11" />
+  <path d="M 816.79 853.28 L 809.2 855.7 C 808.21 857.9 808.87 860.1 810.63 861.2 L 816.79 857.46 Z" fill="#F4F4F4" stroke="#2B2D42" stroke-width="1.98" stroke-linejoin="round" id="illustration-ulcinj-art-12" />
+  <path d="M 809.2 855.7 C 808.21 857.9 808.87 860.1 810.63 861.2 L 812.17 858.12 Z" fill="#2B2D42" id="illustration-ulcinj-art-13" />
+  <path d="M 821.13 853.94 C 821.13 853.37 821.61 852.89 822.18 852.89 C 822.75 852.89 823.22 853.37 823.22 853.94 C 823.22 854.51 822.75 854.98 822.18 854.98 C 821.61 854.98 821.13 854.51 821.13 853.94 Z" fill="#2B2D42" id="illustration-ulcinj-art-14" />
 </g>
 </g>
 </svg>

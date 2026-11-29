@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 1 52 80" fill="none">
+  <!-- Ulcinj's flamingo, from the flamingos of the Ulcinj Salina, standing
+       on one leg in the shallows, in the map's style: absolute M, L, C and Z
+       paths only, which build_map.py moves into Ulcinj's place
+       (ART_REPLACEMENTS). -->
+  <path d="M6 74 C6 71.35 16.74 69.2 30 69.2 C43.26 69.2 54 71.35 54 74 C54 76.65 43.26 78.8 30 78.8 C16.74 78.8 6 76.65 6 74 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.3"/>
+  <path d="M38 75 C41 73.5 44 73.5 47 75" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M30 51 L30.5 73" stroke="#2B2D42" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M31 52 L37.5 58.5 L31.5 62" stroke="#2B2D42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 51 L30.5 73" stroke="#E8577A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M31 52 L37.5 58.5 L31.5 62" stroke="#E8577A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20.5 40 C12 33 13 23 21 18 C27 14 27.5 9.5 22.5 7.5" stroke="#2B2D42" stroke-width="7.4" stroke-linecap="round"/>
+  <path d="M17 44 C17 37 26 33 34 34 C41 35 46 39 48 44 C44 50 37 53 30 53 C23 53 17 50 17 44 Z" fill="#FF8FA3" stroke="#2B2D42" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M25 41 C30 37.5 39 38.5 44 43.5 C38 46.5 30 47 25 41 Z" fill="#F26D8D" stroke="#2B2D42" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M20.5 40 C12 33 13 23 21 18 C27 14 27.5 9.5 22.5 7.5" stroke="#FF8FA3" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M17.1 7.5 C17.1 5.35 19.07 3.6 21.5 3.6 C23.93 3.6 25.9 5.35 25.9 7.5 C25.9 9.65 23.93 11.4 21.5 11.4 C19.07 11.4 17.1 9.65 17.1 7.5 Z" fill="#FF8FA3" stroke="#2B2D42" stroke-width="2" />
+  <path d="M17.4 6 L10.5 8.2 C9.6 10.2 10.2 12.2 11.8 13.2 L17.4 9.8 Z" fill="#F4F4F4" stroke="#2B2D42" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M10.5 8.2 C9.6 10.2 10.2 12.2 11.8 13.2 L13.2 10.4 Z" fill="#2B2D42"/>
+  <path d="M21.35 6.6 C21.35 6.08 21.78 5.65 22.3 5.65 C22.82 5.65 23.25 6.08 23.25 6.6 C23.25 7.12 22.82 7.55 22.3 7.55 C21.78 7.55 21.35 7.12 21.35 6.6 Z" fill="#2B2D42"/>
+</svg>

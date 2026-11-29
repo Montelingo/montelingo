@@ -223,8 +223,8 @@ describe("MAP_GEOMETRY", () => {
   const DOT_RADIUS = 10.5;
   const places = Object.entries(MAP_GEOMETRY.locations);
   // Buildings build_map.py places by hand (PLACED_BUILDINGS): beside their
-  // marker, their name on top of them, not behind it.
-  const BESIDE_MARKER = new Set(["kotor"]);
+  // marker, not behind their name.
+  const BESIDE_MARKER = new Set(["kotor", "budva"]);
 
   it("never covers a place's name or marker with another place", () => {
     for (const [id, a] of places) {
@@ -277,16 +277,21 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
-  it("stands Kotor's church beside its marker, at the end of its inlet, with its name on top", () => {
+  it("stands Kotor's church just south-east of its marker on the inlet's tip, under its name", () => {
     const { art, label, marker } = MAP_GEOMETRY.locations.kotor;
 
-    // On the east shore, its base level with the inlet's tip.
+    // East of the tip, below the middle of its name.
     expect(art.x).toBeGreaterThan(marker.cx);
-    expect(art.y + art.height).toBeCloseTo(marker.cy, -1);
-    // The name over the church's top, its right end over the church's.
-    expect(label.cy + label.height / 2).toBeGreaterThan(art.y);
-    expect(label.cy).toBeLessThan(art.y);
-    expect(label.cx + label.width / 2).toBeCloseTo(art.x + art.width, 1);
+    expect(art.y).toBeGreaterThan(label.cy);
+  });
+
+  it("stands Budva's Dancer on the beach, just west of its marker", () => {
+    const { art, marker } = MAP_GEOMETRY.locations.budva;
+
+    expect(art.x + art.width).toBeLessThan(marker.cx - marker.r);
+    // Her rock in the shallows, a little below the marker on the shore.
+    expect(art.y + art.height).toBeGreaterThan(marker.cy);
+    expect(art.y + art.height).toBeLessThan(marker.cy + marker.r + 5);
   });
 });
 

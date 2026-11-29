@@ -82,9 +82,11 @@ REMOVED_IDS = {
 # scripts/art: each drawing's paths are moved and scaled into the export's
 # box for that place, standing on its bottom. Budva is the Dancer
 # (Plesačica), the statue on its rock on the beach, which everyone knows,
-# instead of an old town like Kotor's.
+# instead of an old town like Kotor's; Ulcinj a flamingo, from the
+# flamingos of the Ulcinj Salina, instead of its mosque.
 ART_REPLACEMENTS = {
     "budva": "budva-dancer.svg",
+    "ulcinj": "ulcinj-flamingo.svg",
 }
 ART_DIR = WEB_ROOT / "scripts" / "art"
 
@@ -132,15 +134,19 @@ INLAND_TOWNS = {
 
 MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
 
-# Buildings placed by hand, zoomed in, instead of behind their name: the
-# bottom-left corner of the building, and its size against the others. The
-# name sits on top of it, its right end over the building's, so it leans
-# towards the marker. Kotor's old town is on the east shore at the very end
-# of its inlet, so its church stands there, beside the marker on the inlet's
-# tip, and a little smaller, so it and its name clear Cetinje's dot to the
-# east.
+# Buildings placed by hand, zoomed in, beside their marker instead of
+# behind their name: the bottom-left corner of the building, its size
+# against the others, how far the name slides to one side (as in
+# CARD_SHIFTS), and how much further down over the marker it comes, in the
+# map's units. The name sits over the marker, as every place's does.
+# Kotor's old town is at the very end of its inlet, so its church stands
+# there, just south-east of the marker on the inlet's tip, under its name,
+# and a little smaller, to clear Cetinje's dot to the east; the name slides
+# east and a little down, off Tivat's. Budva's Dancer stands on the beach just west of its
+# marker, its rock in the shallows, and its name slides off it to the east.
 PLACED_BUILDINGS = {
-    "kotor": ((639, 675), 0.85),
+    "kotor": ((640, 696), 0.85, 0.2, 3),
+    "budva": ((612, 752), 1, 0.2, 0),
 }
 
 # The regions' fill and their white border, redrawn from each region's merged
@@ -1244,12 +1250,13 @@ def place_by_hand(
     art: dict[str, float],
     marker: dict[str, float],
     name: str,
-    at: tuple[tuple[float, float], float],
+    at: tuple[tuple[float, float], float, float, float],
     room: RegionRoom,
 ) -> dict:
     """The place's building where PLACED_BUILDINGS puts it, and its name pill
-    on top of it, the two right ends together."""
-    (left, bottom), size = at
+    over its marker, slid to one side by the given share of its width and
+    down by the given drop."""
+    (left, bottom), size, shift, drop = at
     width, height = art["width"] * size, art["height"] * size
     building = {
         "x": r2(left),
@@ -1260,8 +1267,10 @@ def place_by_hand(
     label_height = LABEL_HEIGHT * room.scale
     pill_width = label_width(name, room.scale)
     label = {
-        "cx": r2(left + width - pill_width / 2),
-        "cy": r2(bottom - height - label_height / 2 + NAME_OVER_MARKER * room.scale),
+        "cx": r2(marker["cx"] + shift * pill_width),
+        "cy": r2(
+            marker["cy"] - marker["r"] - label_height / 2 + NAME_OVER_MARKER * room.scale + drop
+        ),
         "width": r2(pill_width),
         "height": r2(label_height),
         "fontSize": r2(LABEL_FONT_SIZE * room.scale),
