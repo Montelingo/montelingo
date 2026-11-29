@@ -6,6 +6,9 @@ const baseURL = process.env.WEB_URL ?? "http://localhost:3000";
 
 // The smallest supported learner device is the iPad mini 6, 744 x 1133 CSS px,
 // in portrait and landscape (docs/frontend-architecture.md).
+// chapter-results.spec.ts also checks a chapter's screen at a phone's size,
+// from tablet-portrait, rather than in a project of its own: each project
+// signs up its own learners, and an IP gets 10 sign-ups an hour.
 const tablet = {
   ...devices["Desktop Chrome"],
   deviceScaleFactor: 2,

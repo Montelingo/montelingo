@@ -226,6 +226,42 @@ async function backFromBravo(page: Page, label: string, url: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+/** A phone in portrait (an iPhone 14's CSS px), below the tablets. */
+const PHONE = { width: 390, height: 844 };
+
+/** The learner area's Back link, in the bar above every chapter screen. */
+function learnerBack(page: Page) {
+  return page
+    .getByRole("navigation", { name: "Learner" })
+    .getByRole("link", { name: "Back" });
+}
+
+/**
+ * On a new chapter's screen: the lesson is marked as the next step (#344),
+ * and a tap on the locked Memory card stays on the screen and says why the
+ * game is shut (#343). Its "Next" ribbon is on screen at this size.
+ */
+async function expectLessonNextAndMemoryLocked(page: Page) {
+  const lesson = naPlazi(page).getByRole("link", {
+    name: card("Lesson", "Start here", true),
+  });
+  await expect(lesson).toBeVisible();
+  await expect(lesson.getByText("Next", { exact: true })).toBeInViewport();
+
+  const memory = naPlazi(page)
+    .getByRole("listitem")
+    .filter({ hasText: "Memory" });
+  await expect(memory).toContainText("First watch the lesson");
+  await expect(memory.getByRole("link")).toHaveCount(0);
+  // aria-disabled, so Playwright would wait for it to be enabled: forced,
+  // as a child's tap does not wait.
+  await memory.getByRole("button").click({ force: true });
+  await expect(page).toHaveURL(NA_PLAZI);
+  await expect(
+    page.getByRole("region", { name: "Games" }).getByRole("status"),
+  ).toHaveText("First watch the lesson");
+}
+
 /** The learner's progress, as `GET /progress` answers it. */
 async function progress(page: Page): Promise<unknown> {
   const response = await page.request.get("/api/v1/progress");
@@ -368,11 +404,13 @@ async function playMatch(page: Page) {
 // results (#136), which a place already shown picks up (#225). The Riječi tab lists the words the lesson taught, and
 // practice plays them, recording only a heart (#236, #276). Then a place's
 // stars fill one step at a time, and replays earn hearts up to the daily cap
-// (#277, ADR 0009). The issues share this
-// test for its account, since sign-ups are limited (README.md). Each run signs
+// (#277, ADR 0009). On the way, a child's path through the new chapter: the
+// lesson marked next, a locked game answering a tap, the lesson's Bravo
+// leading on to Memory, and Memory next after it (#342–#345). The issues share
+// this test for its account, since sign-ups are limited (README.md). Each run signs
 // up a new one, so nothing is done yet. Sign-up, the lesson and three games
 // take longer than the default 30 s.
-test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299)", async ({
+test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299, #342–#345)", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -406,12 +444,26 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await openNaPlazi(page);
   });
 
-  await test.step("the memory game is locked", async () => {
-    const memory = naPlazi(page)
-      .getByRole("listitem")
-      .filter({ hasText: "Memory" });
-    await expect(memory).toContainText("First watch the lesson");
-    await expect(memory.getByRole("link")).toHaveCount(0);
+  await test.step("the lesson is next, and a tap on the locked memory game answers (#343, #344)", () =>
+    expectLessonNextAndMemoryLocked(page));
+
+  // The tablets are the projects; a phone is checked once, from portrait, so
+  // it costs no sign-up of its own (10 an hour an IP gets).
+  await test.step("the same on a phone (#345)", async () => {
+    // Not test.skip(): inside a step, it would skip the rest of the test.
+    if (test.info().project.name !== "tablet-portrait") {
+      return;
+    }
+    const tablet = page.viewportSize();
+    await page.setViewportSize(PHONE);
+    try {
+      await page.reload();
+      await expectLessonNextAndMemoryLocked(page);
+    } finally {
+      if (tablet !== null) {
+        await page.setViewportSize(tablet);
+      }
+    }
   });
 
   await test.step("its URL shows the lock message", async () => {
@@ -428,26 +480,41 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await openNaPlazi(page);
   });
 
-  // The place's first visit back: the link's navigation fetches it.
-  await test.step("watch the lesson and go back by its link", async () => {
+  // A child's path (#345): the lesson, its Bravo's yellow "Igraj!" to
+  // Memory (#342), then Back. The chapter and the place are visited again by
+  // links, so their navigation fetches what the lesson saved.
+  await test.step("watch the lesson; its Bravo's yellow Igraj! opens Memory (#342)", async () => {
     await watchLesson(page);
-    await backToPlaceFromBravo(page);
-    await expect(naPlaziCard(page)).toContainText("1 of 3 done");
-    await openNaPlazi(page);
+    const play = page.getByRole("link", { name: "Igraj!" });
+    await expect(play).toHaveAttribute("href", MEMORY_URL);
+    // The class that makes it the yellow step forward: the spec says yellow.
+    await expect(play).toHaveClass(/\bbg-kid-yellow\b/);
+
+    await backFromBravo(page, "Igraj!", MEMORY_URL);
+    await expect(page.getByRole("group", { name: "Memorija" })).toBeVisible();
+  });
+
+  await test.step("back on the chapter, the lesson opened Memory, now next (#344)", async () => {
+    await learnerBack(page).click();
+    await expect(page).toHaveURL(NA_PLAZI);
     await expect(
       naPlazi(page).getByRole("link", { name: card("Lesson", "Done") }),
+    ).toBeVisible();
+    await expect(
+      naPlazi(page).getByRole("link", {
+        name: card("Memory", "Ready to play", true),
+      }),
     ).toBeVisible();
     await expect(
       naPlazi(page).getByRole("link", { name: card("Match", "Ready to play") }),
     ).toBeVisible();
   });
 
-  await test.step("the lesson opened the memory game", async () => {
-    await expect(
-      naPlazi(page).getByRole("link", {
-        name: card("Memory", "Ready to play", true),
-      }),
-    ).toBeVisible();
+  await test.step("back on the place, the chapter has one step done", async () => {
+    await learnerBack(page).click();
+    await expect(page).toHaveURL(BUDVA);
+    await expect(naPlaziCard(page)).toContainText("1 of 3 done");
+    await openNaPlazi(page);
   });
 
   await test.step("Riječi lists Budva's words, counted as on the Ja screen", async () => {
@@ -557,10 +624,7 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
 
   // Budva was visited after the lesson, so this link reuses the cached place.
   await test.step("by a link to the place visited before, it shows the game too (#225)", async () => {
-    await page
-      .getByRole("navigation", { name: "Learner" })
-      .getByRole("link", { name: "Back" })
-      .click();
+    await learnerBack(page).click();
     await expect(page).toHaveURL(BUDVA);
     await expect(naPlaziCard(page)).toContainText("2 of 3 done");
   });
