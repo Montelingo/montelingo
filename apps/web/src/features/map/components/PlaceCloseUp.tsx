@@ -6,17 +6,23 @@ type PlaceCloseUpProps = {
   /** How much of the map to show, in the map's units. */
   width: number;
   height: number;
+  /**
+   * What the picture is centred on: the place's building, or its building
+   * and its very spot together, so both show. A place with no building of
+   * its own (Tivat) is centred on its spot either way.
+   */
+  centre?: "building" | "place";
   className?: string;
 };
 
 // A place on the map, close up: the map's own art (the country, the region's
-// decorations and buildings), centred on the place's building. LevelCard's
-// picture and a place's sticker are both this. Nothing for a place the map
-// does not know.
+// decorations and buildings) around the place. LevelCard's picture and a
+// place's sticker are both this. Nothing for a place the map does not know.
 export function PlaceCloseUp({
   placeId,
   width,
   height,
+  centre = "building",
   className,
 }: PlaceCloseUpProps) {
   const geometry =
@@ -25,9 +31,21 @@ export function PlaceCloseUp({
     return null;
   }
   const [, , mapWidth, mapHeight] = MAP_GEOMETRY.viewBox;
-  const { art, regionId } = geometry;
-  const x = art.x + art.width / 2 - width / 2;
-  const y = art.y + art.height / 2 - height / 2;
+  const { art, dot, label, regionId } = geometry;
+  // A place with no building has its name for its art (build_map.py).
+  const hasBuilding = art.height !== label.height;
+  const left = Math.min(art.x, dot.cx);
+  const top = Math.min(art.y, dot.cy);
+  const [cx, cy] = !hasBuilding
+    ? [dot.cx, dot.cy]
+    : centre === "place"
+      ? [
+          (left + Math.max(art.x + art.width, dot.cx)) / 2,
+          (top + Math.max(art.y + art.height, dot.cy)) / 2,
+        ]
+      : [art.x + art.width / 2, art.y + art.height / 2];
+  const x = cx - width / 2;
+  const y = cy - height / 2;
   return (
     <svg
       aria-hidden="true"

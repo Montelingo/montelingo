@@ -162,7 +162,8 @@ function PlaceStars({ stars }: { stars: number | null }) {
 const PICTURE_WIDTH = 220;
 const PICTURE_RATIO = 336 / 170;
 
-// The place on the map, close up, centred on the place's building. Left out
+// The place on the map, close up, centred on its building and its very spot
+// together, so the picture shows where the town really is. Left out
 // on a short screen (a phone on its side), so the card fits without
 // scrolling.
 function PlacePicture({ place }: { place: MapPlace }) {
@@ -171,6 +172,7 @@ function PlacePicture({ place }: { place: MapPlace }) {
       placeId={place.id}
       width={PICTURE_WIDTH}
       height={PICTURE_WIDTH / PICTURE_RATIO}
+      centre="place"
       className="aspect-[336/170] w-full rounded-kid border-3 border-kid-ink bg-kid-sea short:hidden"
     />
   );
