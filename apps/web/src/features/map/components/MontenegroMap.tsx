@@ -14,7 +14,16 @@ import { fredoka } from "@/lib/fonts";
 import { useNavigate } from "@/lib/use-navigate";
 
 import { CONTENT_LANG } from "../model/content";
+import { earlSpot } from "../model/earl";
 import { MAP_GEOMETRY } from "../model/map-geometry";
+import {
+  BASE_MARKER_RADIUS,
+  MARKER_ARC,
+  NEXT_DOT_RING,
+  NEXT_MARKER_RING,
+  PLACE_DOT,
+  regionLabel,
+} from "../model/map-marks";
 import { isOpenState, type MapElementState } from "../model/map-state";
 import {
   isFogged,
@@ -24,6 +33,7 @@ import {
   type MapRegion,
   mapViewBox,
 } from "../model/map-view";
+import { EarlOnMap } from "./Earl";
 import { openLevelCard } from "./level-card-navigation";
 import { MapBaseImage } from "./MapBaseImage";
 import { useHideMessage } from "./use-hide-message";
@@ -134,6 +144,8 @@ export function MontenegroMap({
   const overviewRegions = regions.filter(({ id }) => id !== focusRegionId);
   const nameScale =
     focusRegionId === null ? 1 : (regionGeometry(focusRegionId)?.scale ?? 1);
+  // Earl, the guide eagle, beside the next place, over everything else.
+  const earl = earlSpot(regions, places, focusRegionId);
 
   return (
     <>
@@ -237,6 +249,7 @@ export function MontenegroMap({
               })}
           </g>
         ) : null}
+        {earl !== null ? <EarlOnMap spot={earl} /> : null}
       </svg>
       {/* Always mounted, so screen readers are already watching it. Each tap
           inserts a new node, which announces a repeated message again. It
@@ -297,26 +310,6 @@ function MapWords() {
   );
 }
 
-// A region's name on the whole map: this size, on two lines when it is longer
-// than this many letters (build_map.py places it with the same rule).
-const REGION_NAME_SIZE = 34;
-const REGION_NAME_WRAP = 12;
-
-function nameLines(name: string): string[] {
-  const spaces = [...name].flatMap((letter, index) =>
-    letter === " " ? [index] : [],
-  );
-  if (name.length <= REGION_NAME_WRAP || spaces.length === 0) {
-    return [name];
-  }
-  const split = spaces.reduce((best, index) =>
-    Math.abs(index - name.length / 2) < Math.abs(best - name.length / 2)
-      ? index
-      : best,
-  );
-  return [name.slice(0, split), name.slice(split + 1)];
-}
-
 type RegionAreaProps = {
   region: MapRegion;
   geometry: RegionGeometry;
@@ -328,19 +321,9 @@ type RegionAreaProps = {
 // A region on the whole map: its outline is what a tap hits, and its name
 // (with a lock while it is locked) sits on it.
 function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
-  const fontSize = REGION_NAME_SIZE * scale;
   const { outline, name } = geometry;
-  const isLocked = region.state === "locked";
-  const lines = nameLines(region.name);
-  if (region.state === "in-progress") {
-    lines.push(`${region.completedCount}/${region.placeCount}`);
-  }
-  const lineHeight = fontSize * 1.1;
-  // The first line's baseline, so the lines sit centred on the point.
-  const firstBaseline =
-    name.y - ((lines.length - 1) * lineHeight) / 2 + fontSize * 0.35;
-  const iconSize = fontSize * 0.8;
-  const firstLineWidth = (lines[0] ?? "").length * fontSize * 0.55;
+  const { lines, fontSize, lineHeight, firstBaseline, halo, lock } =
+    regionLabel(region, name, scale);
 
   return (
     <MapLink
@@ -352,9 +335,9 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
     >
       <path d={outline} fill="transparent" />
       <g aria-hidden="true" className="pointer-events-none">
-        {isLocked ? (
+        {lock !== null ? (
           <g
-            transform={`translate(${name.x - firstLineWidth / 2 - iconSize / 2 - 8 * scale} ${firstBaseline - fontSize * 0.35}) scale(${iconSize / 24})`}
+            transform={`translate(${lock.x} ${lock.y}) scale(${lock.size / 24})`}
           >
             <circle r={15} fill="white" stroke={INK} strokeWidth={2.5} />
             <LockGlyph />
@@ -365,7 +348,7 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
           fontSize={fontSize}
           fill={INK}
           stroke="white"
-          strokeWidth={6 * scale}
+          strokeWidth={halo}
           strokeLinejoin="round"
           paintOrder="stroke"
         >
@@ -398,20 +381,20 @@ function PlaceDot({ place }: { place: MapPlace }) {
         <circle
           cx={dot.cx}
           cy={dot.cy}
-          r={16}
+          r={NEXT_DOT_RING.r}
           fill="none"
           stroke={YELLOW}
-          strokeWidth={5}
+          strokeWidth={NEXT_DOT_RING.strokeWidth}
           className="motion-safe:animate-pulse"
         />
       ) : null}
       <circle
         cx={dot.cx}
         cy={dot.cy}
-        r={9}
+        r={PLACE_DOT.r}
         fill={isOpenState(place.state) ? YELLOW : "white"}
         stroke={INK}
-        strokeWidth={3}
+        strokeWidth={PLACE_DOT.strokeWidth}
       />
     </g>
   );
@@ -420,7 +403,6 @@ function PlaceDot({ place }: { place: MapPlace }) {
 // The size the export draws a name pill and a marker at; zoomed in, the
 // build script makes both smaller in the map's units.
 const BASE_LABEL_HEIGHT = 28.5;
-const BASE_MARKER_RADIUS = 24;
 
 type PlaceProps = {
   place: MapPlace;
@@ -521,6 +503,7 @@ type MarkerProps = {
 // never colour alone.
 function Marker({ state, order, isNext }: MarkerProps) {
   const r = BASE_MARKER_RADIUS;
+  const arc = r + MARKER_ARC.gap;
   const disc = {
     completed: GREEN,
     error: CORAL,
@@ -530,10 +513,10 @@ function Marker({ state, order, isNext }: MarkerProps) {
     <g>
       {isNext ? (
         <circle
-          r={r + 8}
+          r={r + NEXT_MARKER_RING.gap}
           fill="none"
           stroke={YELLOW}
-          strokeWidth={6}
+          strokeWidth={NEXT_MARKER_RING.strokeWidth}
           className="motion-safe:animate-pulse"
         />
       ) : null}
@@ -546,10 +529,10 @@ function Marker({ state, order, isNext }: MarkerProps) {
       />
       {state === "in-progress" ? (
         <path
-          d={`M 0 ${-r - 5} A ${r + 5} ${r + 5} 0 0 1 ${r + 5} 0`}
+          d={`M 0 ${-arc} A ${arc} ${arc} 0 0 1 ${arc} 0`}
           fill="none"
           stroke={YELLOW}
-          strokeWidth={6}
+          strokeWidth={MARKER_ARC.strokeWidth}
           strokeLinecap="round"
         />
       ) : null}

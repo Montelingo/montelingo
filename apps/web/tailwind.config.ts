@@ -228,6 +228,12 @@ const config: Config = {
           "30%": { transform: "scale(1.06)" },
           "60%": { transform: "scale(0.98)" },
         },
+        // Earl waiting at the next place on the map (#359): a slow, small
+        // bob, in his art's units.
+        "earl-bob": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
         // The same answers without movement, for prefers-reduced-motion.
         "locked-flash": {
           "0%, 100%": { boxShadow: `0 0 0 0 ${colors.slate[500]}` },
@@ -241,6 +247,7 @@ const config: Config = {
         "locked-flash": "locked-flash 400ms ease-in-out",
         nudge: "nudge 600ms ease-in-out",
         pop: "pop 300ms ease-out 300ms",
+        "earl-bob": "earl-bob 2.4s ease-in-out infinite",
       },
     },
   },
