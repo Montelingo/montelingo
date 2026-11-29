@@ -60,24 +60,24 @@ describe("ChapterPage", () => {
     [
       "podgorica-home",
       "Kod kuće",
-      ["Lesson, Done", "Memory, Completed", "Match, Ready to play"],
+      ["Lesson, Done", "Memory, Completed", "Match, Ready to play, Next"],
     ],
     [
       "podgorica-vegetables",
       "Povrće i ručak",
-      ["Lesson, Done", "Memory, Ready to play", "Match, Ready to play"],
+      ["Lesson, Done", "Memory, Ready to play, Next", "Match, Ready to play"],
     ],
     [
       "podgorica-kitchen",
       "U kuhinji",
       [
-        "Lesson, Start here",
+        "Lesson, Start here, Next",
         "Memory, First watch the lesson",
         "Match, First watch the lesson",
       ],
     ],
   ])(
-    "shows %s: its games in the server's states, and its words",
+    "shows %s: its games in the server's states, the next one marked, and its words",
     async (id, title, games) => {
       render(await ChapterPage(pageProps("central", "podgorica", id)));
 

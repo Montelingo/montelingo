@@ -16,6 +16,7 @@ import {
   type GameId,
   type GameState,
   LOCKED_GAME_MESSAGE,
+  nextActivity,
   type WithChapterState,
 } from "../model/progress";
 import { ActivityCard } from "./ActivityCard";
@@ -80,11 +81,13 @@ const LESSON_STATE_UNKNOWN: StateLook = { state: "available", label: "Watch" };
 // wiggles it, says why it is shut, and bounces the lesson's card (#343).
 // The frontend never decides a lock (ADR 0006): for a chapter the server sent
 // no state for, the lesson still opens, and the area says its games did not
-// load, with nothing that looks locked or open.
+// load, with nothing that looks locked or open. One card, the chapter's next
+// step (nextActivity), carries the "Next" mark (#344).
 export function GamesArea({ location, chapter }: GamesAreaProps) {
   const titleId = useId();
   const { chapterState } = chapter;
   const ids = [location.regionId, location.id, chapter.id] as const;
+  const next = nextActivity(chapterState);
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
       <h2
@@ -108,6 +111,7 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
                   ? LESSON_STATE_UNKNOWN
                   : LESSON_STATES[chapterState.lesson])}
                 href={lessonPath(...ids)}
+                isNext={next === "lesson"}
               />
             </NudgeTarget>
           </li>
@@ -117,6 +121,7 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
                 {...GAMES[id]}
                 {...GAME_STATES[state]}
                 href={state === "locked" ? null : gamePath(...ids, id)}
+                isNext={next === id}
               />
             </li>
           ))}

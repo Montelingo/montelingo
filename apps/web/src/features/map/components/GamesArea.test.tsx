@@ -217,7 +217,7 @@ describe("GamesArea", () => {
       );
       // Name computations differ on the space around the comma.
       expect(linkOf(card("Kod kuće", "Lesson"))).toHaveAccessibleName(
-        /^Lesson\s*,\s*Start here$/,
+        /^Lesson\s*,\s*Start here\s*,\s*Next$/,
       );
       expect(linkOf(card("Kod kuće", "Memory"))).toBeNull();
       expect(linkOf(card("Kod kuće", "Match"))).toBeNull();
@@ -260,6 +260,58 @@ describe("GamesArea", () => {
     const { container } = renderHomeWithGames("locked");
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  describe("the next step (#344)", () => {
+    // The chapter's cards that carry the "Next" mark, by title.
+    function nextCards(): string[] {
+      return cardsOf("Kod kuće")
+        .filter((item) => within(item).queryByText("Next") !== null)
+        .map(titleOf);
+    }
+
+    function haloOf(title: string): Element | null {
+      return card("Kod kuće", title).querySelector('[data-testid="next-halo"]');
+    }
+
+    it("is the lesson while it is not done", () => {
+      renderHomeWithGames("locked");
+
+      expect(nextCards()).toEqual(["Lesson"]);
+      expect(haloOf("Lesson")).toHaveClass("motion-safe:animate-pulse");
+      expect(haloOf("Memory")).toBeNull();
+    });
+
+    it("is the first open game the child has not completed", () => {
+      renderArea([
+        makeChapterState(HOME, {
+          lesson: "done",
+          memory: "completed",
+          match: "available",
+        }),
+      ]);
+
+      expect(nextCards()).toEqual(["Match"]);
+      expect(linkOf(card("Kod kuće", "Match"))).toHaveAccessibleName(
+        /^Match\s*,\s*Ready to play\s*,\s*Next$/,
+      );
+    });
+
+    it("is nothing once every game is completed", () => {
+      renderHomeWithGames("completed");
+
+      expect(nextCards()).toEqual([]);
+    });
+
+    it("is nothing when the chapter's games did not load", () => {
+      renderArea([makeChapterState(HOME)], "podgorica-vegetables");
+
+      expect(
+        within(
+          screen.getByRole("list", { name: "Povrće i ručak lesson and games" }),
+        ).queryByText("Next"),
+      ).toBeNull();
+    });
   });
 
   describe("a tap on a locked game (#343)", () => {
