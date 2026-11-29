@@ -72,7 +72,7 @@ The script keeps the art and redraws what changes with state or language. The ap
   - **Decorations that are not places are left out:** Perast, Sveti Stefan, Ostrog, the Millennium Bridge, and Tivat's palm island. So are the title box and the rewards, which come later.
   - **The neighbouring countries are one landscape with no borders between them**, muted and darker, with scenery like Montenegro's.
   - **The Bay of Kotor is redrawn from a real map** (`BAY_TRACE` in `build_map.py`), in place of the export's thin channel: Herceg Novi's shore, the Verige strait, the Risan and Kotor arms, and Tivat's bay with the Luštica peninsula. It is true to the map's coast from west to east but taller than life, and Kotor's inlet a little wider, so it shows. Herceg Novi, Tivat and Kotor sit on their real shores.
-  - **Cetinje is moved to where it is**, inland north-east of Kotor and above Budva (`INLAND_TOWNS` in `build_map.py`); the export drew it further east.
+  - **Inland towns are moved to where they are** (`INLAND_TOWNS` in `build_map.py`), each at its latitude and longitude through the same fit as the coast: Cetinje inland north-east of Kotor and above Budva, where the export drew it further east; Podgorica, Danilovgrad, Nikšić and Berane, which it drew 3 to 6 km too far north; and Rožaje, 7 km to the south-west.
 
 ## Still open with the designers
 

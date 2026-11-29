@@ -96,9 +96,17 @@ COASTAL_TOWNS = {
 
 # Inland places the export draws away from where they are, moved to their
 # real place as the map's coast frames it: Cetinje, inland between Kotor and
-# Budva, just north of the coast's border.
+# Budva, just north of the coast's border. The others are their latitude and
+# longitude through the same fit: the export draws Podgorica, Danilovgrad,
+# Nikšić and Berane 3 to 6 km north of where they are, and Rožaje 7 km to the
+# south-west.
 INLAND_TOWNS = {
     "cetinje": (684, 660),
+    "podgorica": (826, 646),
+    "danilovgrad": (766, 579),
+    "niksic": (699, 459),
+    "berane": (1074, 421),
+    "rozaje": (1192, 420),
 }
 
 MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
