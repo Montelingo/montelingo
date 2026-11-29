@@ -23,14 +23,12 @@ import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 import { useCardSwipe } from "../hooks/use-card-swipe";
 import { useLessonKeys } from "../hooks/use-lesson-keys";
 import {
-  cardIndex,
   cardPositionLabel,
+  currentCard,
   INITIAL_LESSON,
   isFirstCard,
   isLastCard,
   type LessonAction,
-  LESSON_MODES,
-  type LessonMode,
   lessonReducer,
   type LessonState,
   type LessonWord,
@@ -52,7 +50,7 @@ export type LessonCardsProps = {
   /** The learner's name, for "Bravo, Mia!". Without it, "Bravo!". */
   learnerName?: string;
   /**
-   * Called once, when the child reaches the last card in either mode: the
+   * Called once, when the child reaches the last card, the last word: the
    * lesson then counts as seen (ADR 0006), whether or not they go on to the
    * "Bravo!" screen. Going back and forth or watching again does not call it
    * a second time.
@@ -74,11 +72,6 @@ const PLAY = "Igraj!";
 /** Watches the lesson again, from its first card. */
 const WATCH_AGAIN = "Pogledaj ponovo";
 
-const MODE_LABELS: Record<LessonMode, string> = {
-  pictures: "Slike",
-  words: "Riječi",
-};
-
 /**
  * How long the "Bravo!" buttons ignore presses after the screen appears. A
  * child tapping quickly through the cards would otherwise press one with the
@@ -93,10 +86,10 @@ export { SETTLE_DELAY_MS };
  */
 const PICTURE_SIZES = "(orientation: landscape) 70vh, 90vw";
 
-// A chapter's lesson (ADR 0006): one large card, the picture alone or the word
-// alone, then the games' "Bravo!" screen after the last card, whose "Igraj!"
-// leads on to the first game. The copy is Montenegrin, so the lesson carries
-// the content's language.
+// A chapter's lesson (ADR 0006, #350): one large card at a time, each word's
+// picture alone and then the word alone, then the games' "Bravo!" screen after
+// the last word, whose "Igraj!" leads on to the first game. The copy is
+// Montenegrin, so the lesson carries the content's language.
 export function LessonCards({
   words,
   placeHref,
@@ -176,11 +169,11 @@ type LessonScreenProps = {
   focusNextOnMount: boolean;
 };
 
-// The cards themselves. A switch starts again from the first card (the second
-// when the first is the word just shown), so a picture is never followed by
-// its word. A row of dots shows the card; Next on the last card ends the
-// lesson. Mounted only while a card is on screen, so its swipe, arrow keys and
-// preloading stop on the "Bravo!" screen.
+// The cards themselves: picture 1, word 1, picture 2, word 2, and so on, one
+// press of Next (or a swipe, an arrow key, a tap on the card) at a time. A row
+// of dots shows the word, the same dot for its picture and its word; Next on
+// the last word ends the lesson. Mounted only while a card is on screen, so
+// its swipe, arrow keys and preloading stop on the "Bravo!" screen.
 function LessonScreen({
   words,
   state,
@@ -188,8 +181,8 @@ function LessonScreen({
   focusNextOnMount,
 }: LessonScreenProps) {
   const count = words.length;
-  const index = cardIndex(state, count);
-  const word = words[index];
+  const card = currentCard(state, count);
+  const word = words[card.wordIndex];
   const next = () => dispatch({ type: "next" });
   const back = () => dispatch({ type: "back" });
   const swipe = useCardSwipe(next, back);
@@ -203,10 +196,10 @@ function LessonScreen({
     }
   }, [focusNextOnMount]);
 
-  // Fetch the next picture while this one is on screen, so it is there at
-  // once: the same file the card will choose.
-  const upcoming = words[index + 1];
-  if (state.mode === "pictures" && upcoming?.imageUrl) {
+  // Fetch the next word's picture while this word's picture or the word is on
+  // screen, so it is there at once: the same file the card will choose.
+  const upcoming = words[card.wordIndex + 1];
+  if (upcoming?.imageUrl) {
     preload(upcoming.imageUrl, {
       as: "image",
       imageSrcSet: wordImageSrcSet({
@@ -223,28 +216,6 @@ function LessonScreen({
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div
-        role="group"
-        aria-label="Prikaz"
-        className="flex self-center rounded-full border-3 border-kid-ink bg-white p-1 shadow-raised-4"
-      >
-        {LESSON_MODES.map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={state.mode === mode}
-            onClick={() => dispatch({ type: "mode", mode })}
-            className={cn(
-              "min-h-touch-lg min-w-32 rounded-full px-6 text-xl font-semibold",
-              "aria-pressed:bg-kid-yellow aria-[pressed=false]:hover:bg-kid-fog",
-              FOCUS_RING,
-            )}
-          >
-            {MODE_LABELS[mode]}
-          </button>
-        ))}
-      </div>
-
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a tap on the card is a pointer-only Next; on the keyboard, Next is the button and the right arrow key */}
       <div
         {...swipe.handlers}
@@ -252,8 +223,12 @@ function LessonScreen({
         className="relative min-h-0 flex-1 cursor-pointer touch-pan-y select-none overflow-hidden rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4"
       >
         <div className="absolute inset-0 flex">
-          {state.mode === "pictures" ? (
-            <PictureCard key={word.id} word={word} isFirst={index === 0} />
+          {card.face === "picture" ? (
+            <PictureCard
+              key={word.id}
+              word={word}
+              isFirst={card.wordIndex === 0}
+            />
           ) : (
             <WordText key={word.id} word={word} />
           )}
@@ -275,7 +250,7 @@ function LessonScreen({
           <ArrowLeftIcon aria-hidden="true" className="size-9" />
         </NavButton>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <CardDots count={count} current={index} />
+          <CardDots count={count} current={card.wordIndex} />
           <p className="text-base font-medium text-kid-muted">
             Pročitajte djetetu svaku riječ naglas.
           </p>
@@ -331,12 +306,12 @@ function WordText({ word }: CardProps) {
 
 type CardDotsProps = {
   count: number;
-  /** The card on screen, from 0. */
+  /** The word on screen, from 0, on its picture or its word card. */
   current: number;
 };
 
-// One dot per card, the current one large and dark. Hidden from screen
-// readers, which hear "3 od 10" in the status line.
+// One dot per word, the current word's large and dark on both its cards.
+// Hidden from screen readers, which hear "3 od 10" in the status line.
 function CardDots({ count, current }: CardDotsProps) {
   return (
     <div

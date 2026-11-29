@@ -69,7 +69,10 @@ function settle() {
   vi.setSystemTime(Date.now() + SETTLE_DELAY_MS);
 }
 
-/** Through every card to "Bravo!": the last card records the lesson. */
+/**
+ * Through every card, each word's picture and then the word (#350), to
+ * "Bravo!": the last card records the lesson.
+ */
 async function finishLesson() {
   const user = userEvent.setup();
   const { unmount } = render(
@@ -77,7 +80,7 @@ async function finishLesson() {
   );
   settle();
   const next = screen.getByRole("button", { name: "Dalje" });
-  for (let card = 0; card < WORDS.length; card += 1) {
+  for (let card = 0; card < WORDS.length * 2; card += 1) {
     await user.click(next);
   }
   settle();

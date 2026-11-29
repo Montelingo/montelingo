@@ -70,7 +70,7 @@ describe("LessonPage", () => {
       screen.getByRole("heading", { level: 1, name: "Lesson: Kod kuće" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Kod kuće")).toHaveAttribute("lang", "sr-Latn-ME");
-    expect(screen.getByRole("group", { name: "Prikaz" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "riječ 101" })).toBeInTheDocument();
     // The first of the chapter's ten words, 101 to 110.
     expect(screen.getByRole("status")).toHaveTextContent("riječ 101, 1 od 10");
     expect(navigation.redirect).not.toHaveBeenCalled();
@@ -129,8 +129,9 @@ describe("LessonPage", () => {
   it("ends on Bravo with the child's name, its Igraj! leading to the chapter's Memory (#342)", async () => {
     await renderPage("podgorica-kitchen");
 
-    // Through the chapter's ten cards: Next on the last one ends the lesson.
-    for (let card = 1; card <= 10; card += 1) {
+    // Through the chapter's twenty cards, each word's picture and then the
+    // word (#350): Next on the last one ends the lesson.
+    for (let card = 1; card <= 20; card += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Dalje" }));
     }
 

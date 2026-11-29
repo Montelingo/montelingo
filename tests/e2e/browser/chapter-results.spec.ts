@@ -319,7 +319,10 @@ async function newLearnerOnNaPlazi(page: Page) {
   );
 }
 
-/** From Na plaži's screen, every card of its lesson, to "Bravo!". */
+/**
+ * From Na plaži's screen, every card of its lesson, each word's picture and
+ * then the word (#350), to "Bravo!".
+ */
 async function watchLesson(page: Page) {
   await naPlazi(page)
     .getByRole("link", { name: /^Lesson/ })
@@ -328,7 +331,7 @@ async function watchLesson(page: Page) {
 
   const lessonSaved = saved(page, "lesson");
   const next = page.getByRole("button", { name: "Dalje" });
-  for (let card = 0; card < NA_PLAZI_WORD_COUNT; card += 1) {
+  for (let card = 0; card < NA_PLAZI_WORD_COUNT * 2; card += 1) {
     await next.click();
   }
   await expectBravoAndSaved(page, lessonSaved);
