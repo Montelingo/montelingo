@@ -8,6 +8,7 @@ import {
   signInHref,
 } from "@/features/auth";
 import { getCurrentUser } from "@/features/auth/server";
+import { OfflineSync } from "@/features/offline";
 
 type PlayLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -22,6 +23,9 @@ type PlayLayoutProps = Readonly<{
 // A layout cannot read its URL, so the proxy hands it the requested path
 // in REQUESTED_PATH_HEADER, and sign-in returns there (or to /play).
 //
+// It also mounts OfflineSync, which sends the results queued offline (ADR
+// 0010) for this account, and deletes another account's first.
+//
 // Layouts do not run again on client-side navigation inside /play, so this is
 // the gate for full loads only: the pages' own data requests must still treat
 // a 401 as signed out, as the map's loaders do (redirectOnSignedOut()).
@@ -33,5 +37,10 @@ export default async function PlayLayout({ children }: PlayLayoutProps) {
     redirect(signInHref(requestedPathWithin(PLAY_PATH, requestedPath)));
   }
 
-  return children;
+  return (
+    <>
+      {children}
+      <OfflineSync userId={user.id} />
+    </>
+  );
 }

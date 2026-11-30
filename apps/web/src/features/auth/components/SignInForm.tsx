@@ -10,6 +10,7 @@ import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { useNavigate } from "@/lib/use-navigate";
+import { claimDevice } from "@/features/offline";
 
 import { signIn } from "../api/auth-api";
 import { signInFields } from "../errors";
@@ -58,7 +59,9 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
     apiFields: signInFields,
     focusOnError: "summary",
     submit: async (credentials) => {
-      await signIn(credentials);
+      const user = await signIn(credentials);
+      // Another account's offline data goes before anything is shown.
+      await claimDevice(user.id);
     },
     onSuccess: () => {
       router.replace(destination);

@@ -17,12 +17,12 @@ vi.mock("@/lib/browser-api", () => ({
     createApiClient({ baseUrl: "http://web.test", fetch: fetchMock }),
 }));
 
-const clearAccountCachesMock = vi.hoisted(() =>
+const clearDeviceDataMock = vi.hoisted(() =>
   vi.fn<() => Promise<void>>(() => Promise.resolve()),
 );
 
 vi.mock("@/features/offline", () => ({
-  clearAccountCaches: clearAccountCachesMock,
+  clearDeviceData: clearDeviceDataMock,
 }));
 
 function noContent(): Response {
@@ -52,7 +52,7 @@ function renderDeleteAccount() {
 
 beforeEach(() => {
   fetchMock.mockReset();
-  clearAccountCachesMock.mockClear();
+  clearDeviceDataMock.mockClear();
 });
 
 describe("useDeleteAccount", () => {
@@ -92,7 +92,7 @@ describe("useDeleteAccount", () => {
     expect(onSignedOut).not.toHaveBeenCalled();
     expect(result.current.isPending).toBe(true);
     // Nothing of the deleted account stays on the device.
-    expect(clearAccountCachesMock).toHaveBeenCalledTimes(1);
+    expect(clearDeviceDataMock).toHaveBeenCalledTimes(1);
   });
 
   it("sends one request for two quick submits", async () => {
@@ -122,7 +122,7 @@ describe("useDeleteAccount", () => {
       expect(onSignedOut).toHaveBeenCalledTimes(1);
     });
     expect(onDeleted).not.toHaveBeenCalled();
-    expect(clearAccountCachesMock).not.toHaveBeenCalled();
+    expect(clearDeviceDataMock).not.toHaveBeenCalled();
   });
 
   it("puts a wrong password on the field, then clears it, and can try again", async () => {
