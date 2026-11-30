@@ -1,0 +1,16 @@
+{
+  // Checks the service worker (public/sw.js), plain JavaScript with JSDoc
+  // types, against the worker's own globals rather than the DOM's.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "WebWorker"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": ["public/sw.js"]
+}

@@ -17,6 +17,14 @@ vi.mock("@/lib/browser-api", () => ({
     createApiClient({ baseUrl: "http://web.test", fetch: fetchMock }),
 }));
 
+const clearAccountCachesMock = vi.hoisted(() =>
+  vi.fn<() => Promise<void>>(() => Promise.resolve()),
+);
+
+vi.mock("@/features/offline", () => ({
+  clearAccountCaches: clearAccountCachesMock,
+}));
+
 function noContent(): Response {
   return new Response(null, { status: 204 });
 }
@@ -51,6 +59,7 @@ function renderSignOut() {
 
 beforeEach(() => {
   fetchMock.mockReset();
+  clearAccountCachesMock.mockClear();
 });
 
 describe("useSignOut", () => {
@@ -77,6 +86,23 @@ describe("useSignOut", () => {
     );
     expect(result.current.isPending).toBe(true);
     expect(result.current.error).toBeNull();
+  });
+
+  it("clears the account's caches before it signs out", async () => {
+    fetchMock.mockResolvedValue(noContent());
+    const { result, onSignedOut } = renderSignOut();
+
+    act(() => {
+      result.current.signOut();
+    });
+
+    await waitFor(() => {
+      expect(onSignedOut).toHaveBeenCalledTimes(1);
+    });
+    expect(clearAccountCachesMock).toHaveBeenCalledTimes(1);
+    expect(clearAccountCachesMock.mock.invocationCallOrder[0]).toBeLessThan(
+      fetchMock.mock.invocationCallOrder[0] ?? 0,
+    );
   });
 
   it("counts a session that has already expired (401) as signed out", async () => {

@@ -7,3 +7,8 @@
 export function replaceDocument(path: string): void {
   window.location.replace(path);
 }
+
+/** Loads the current URL again from the server, as the browser's reload does. */
+export function reloadDocument(): void {
+  window.location.reload();
+}

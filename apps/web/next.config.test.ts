@@ -35,6 +35,14 @@ describe("next.config", () => {
     });
   });
 
+  describe("/sw.js headers", () => {
+    it("never serves the service worker from the HTTP cache", async () => {
+      expect(await headersFor("/sw.js")).toEqual([
+        { key: "Cache-Control", value: "no-cache" },
+      ]);
+    });
+  });
+
   describe("/media/words headers", () => {
     it("caches word images for a year, since their URL carries the file's hash", async () => {
       expect(await headersFor("/media/words/:path*")).toEqual([
