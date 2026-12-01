@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 
+import { clearAccountCaches } from "@/features/offline";
+
 import { signOut } from "../api/auth-api";
 import { authErrorMessages } from "../errors";
 
@@ -41,6 +43,8 @@ export function useSignOut({ onSignedOut }: UseSignOutOptions) {
   }
 
   async function runSignOut() {
+    // The device keeps nothing of the account once it signs out (ADR 0010).
+    await clearAccountCaches();
     try {
       await signOut();
     } catch {

@@ -5,7 +5,8 @@ import { KID_COLORS } from "@/lib/kid-colors";
 // The web app manifest, served at /manifest.webmanifest (#186), so a family
 // can add Montelingo to a tablet's home screen and open it full screen. It
 // starts on the map; without a session the proxy sends it to sign-in first,
-// which comes back to /play. No service worker: the app needs the network.
+// which comes back to /play. The service worker (public/sw.js, #215) keeps
+// the app shell, so it opens without a network.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Montelingo",

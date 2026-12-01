@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
+import { ServiceWorkerRegistration } from "@/features/offline";
 import { KID_COLORS } from "@/lib/kid-colors";
 
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({
         </a>
         {children}
         <NavigationProgress />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

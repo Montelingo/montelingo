@@ -17,6 +17,14 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
+    // The service worker: a classic script, run in the worker's own scope.
+    files: ["public/sw.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: globals.serviceworker,
+    },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     extends: [
       reactHooks.configs.flat.recommended,

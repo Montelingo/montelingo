@@ -3,6 +3,8 @@
 import { ApiClientError } from "@app/api-client";
 import { useRef, useState } from "react";
 
+import { clearAccountCaches } from "@/features/offline";
+
 import { deleteAccount } from "../api/auth-api";
 import {
   type AuthFormError,
@@ -65,6 +67,8 @@ export function useDeleteAccount({
       });
       return;
     }
+    // Nothing of a deleted account stays on the device (ADR 0010).
+    await clearAccountCaches();
     onDeleted();
   }
 

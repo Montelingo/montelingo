@@ -1,4 +1,9 @@
-import { ACCOUNT_PATH, PLAY_PATH, signInHref } from "./routes";
+import {
+  ACCOUNT_PATH,
+  PLAY_OFFLINE_PATH,
+  PLAY_PATH,
+  signInHref,
+} from "./routes";
 import { isPathWithin } from "./url-path";
 
 /**
@@ -15,11 +20,13 @@ export const PROTECTED_PATH_PREFIXES: readonly string[] = [
 /**
  * True when `pathname` is a protected page. The path is decoded first, because
  * the router decodes it too (`/%61ccount` is `/account`). Matching is
- * case-sensitive, like the router's.
+ * case-sensitive, like the router's. The offline page under `/play` is not:
+ * the service worker fetches it whether or not anyone is signed in.
  */
 export function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PATH_PREFIXES.some((prefix) =>
-    isPathWithin(pathname, prefix),
+  return (
+    !isPathWithin(pathname, PLAY_OFFLINE_PATH) &&
+    PROTECTED_PATH_PREFIXES.some((prefix) => isPathWithin(pathname, prefix))
   );
 }
 

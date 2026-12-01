@@ -5,6 +5,9 @@ export const HOME_PATH = "/";
 export const ACCOUNT_PATH = "/account";
 // The learner area: the map, and the regions and places under it.
 export const PLAY_PATH = "/play";
+// What the service worker shows under /play without a network: static, with
+// nothing of any account, so it needs no session (#215).
+export const PLAY_OFFLINE_PATH = "/play/offline";
 export const SIGN_IN_PATH = "/sign-in";
 export const SIGN_UP_PATH = "/sign-up";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";

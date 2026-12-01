@@ -9,10 +9,20 @@ const RESET_PASSWORD_PATH = "/reset-password";
 // may keep a file for a year without asking again.
 const WORD_IMAGES_PATH = "/media/words/:path*";
 
+// The service worker (public/sw.js). The browser checks it for an update on
+// every navigation, so it is never served from the HTTP cache.
+const SERVICE_WORKER_PATH = "/sw.js";
+
+// Different on every build, so every deploy registers a new service worker
+// (/sw.js?v=<version>) with its own shell cache (ADR 0010, #215).
+const DEPLOY_VERSION =
+  process.env.NEXT_PUBLIC_DEPLOY_VERSION ?? Date.now().toString(36);
+
 const nextConfig: NextConfig = {
   output: "standalone",
   // @app/api-client ships TypeScript source, so Next.js must compile it.
   transpilePackages: ["@app/api-client"],
+  env: { NEXT_PUBLIC_DEPLOY_VERSION: DEPLOY_VERSION },
   // Headers apply before any of the page is parsed. Next.js renders the page's
   // own <meta name="referrer"> after the stylesheet and scripts in <head>,
   // which the browser may already be requesting with the full URL as Referer.
@@ -27,6 +37,10 @@ const nextConfig: NextConfig = {
           // page (every site page is, since the site header in
           // (site)/layout.tsx reads cookies).
         ],
+      },
+      {
+        source: SERVICE_WORKER_PATH,
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
       {
         source: WORD_IMAGES_PATH,

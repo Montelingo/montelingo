@@ -34,6 +34,10 @@ apps/web/src/
       loading.tsx
       error.tsx
       not-found.tsx
+      (offline)/
+        play/
+          offline/
+            page.tsx                # static: what the service worker shows offline (§5.4)
       play/
         layout.tsx                  # the area's session check (§5.4)
         loading.tsx
@@ -473,7 +477,9 @@ A lookup only happens when the browser sent a session cookie, so `unavailable` a
 
 #### Every page is rendered per request
 
-**Every route is dynamic.** The site's pages (in `src/app/(site)/`) and the 404 page render the header, which reads the request's cookies; the learner area (`src/app/(learner)/play/`) checks the session in its layout. Do not use `export const dynamic = "force-static"`, `revalidate` (ISR), or other static rendering on a page: the header, or the learner area's sign-in check, would be rendered once, for nobody, and served to everyone. A new route group outside both must decide this for itself, and is dynamic as soon as anything in it reads cookies or headers. The cost is one `/auth/me` call per page view from a browser with a session cookie (none without one), shared by the header or layout and the page.
+**Every route is dynamic.** The site's pages (in `src/app/(site)/`) and the 404 page render the header, which reads the request's cookies; the learner area (`src/app/(learner)/play/`) checks the session in its layout. Do not use `export const dynamic = "force-static"`, `revalidate` (ISR), or other static rendering on a page: the header, or the learner area's sign-in check, would be rendered once, for nobody, and served to everyone. A new route group outside both must decide this for itself, and is dynamic as soon as anything in it reads cookies or headers.
+
+The one exception is `/play/offline` (`src/app/(learner)/(offline)/play/offline/`), which is `force-static`: it is built once, holds nothing of any account, and needs no session (the proxy lets it through). Its route group keeps it outside `play/layout.tsx`. The service worker (`public/sw.js`, ADR 0010) caches it with the app shell (`/_next/static/*`, the icons and the manifest) and serves it for any page under `/play` the network cannot load. It never caches a page rendered on the server, an `/api/*` response, or anything but a same-origin `GET`. It is registered in production builds only, as `/sw.js?v=<deploy>`, so each deploy is a new worker that takes over on the app's next launch. Sign-out and account deletion call `clearAccountCaches()` (`@/features/offline`) first. The cost is one `/auth/me` call per page view from a browser with a session cookie (none without one), shared by the header or layout and the page.
 
 #### Reading the current user on the client
 

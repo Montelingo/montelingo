@@ -42,6 +42,8 @@ describe("isProtectedPath", () => {
     "/playground",
     "/Play",
     "/lessons/play",
+    "/play/offline",
+    "/%70lay/offline",
   ])("leaves %j public", (pathname) => {
     expect(isProtectedPath(pathname)).toBe(false);
   });
