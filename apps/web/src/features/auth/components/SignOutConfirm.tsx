@@ -5,6 +5,11 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { FormAlert } from "@/components/ui/FormAlert";
 import { BIG_BUTTON, FOCUS_RING } from "@/components/ui/kid-styles";
+import {
+  countQueued,
+  sendQueueNow,
+  unsentResultsMessage,
+} from "@/features/offline";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { replaceDocument } from "@/lib/navigation";
@@ -77,6 +82,8 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
   const stayRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const textId = useId();
+  const unsentId = useId();
+  const unsent = useUnsentCount();
   const { isPending, error, signOut } = useSignOut({
     // A full load, not a router navigation: no signed-in client state
     // survives (see SignOutButton).
@@ -115,7 +122,7 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      aria-describedby={textId}
+      aria-describedby={unsent > 0 ? `${textId} ${unsentId}` : textId}
       onClose={handleClosed}
       // Escape: kept open while signing out, so the buttons stay held.
       onCancel={(event) => {
@@ -159,6 +166,11 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
         >
           {`Napredak je sačuvan na nalogu ${email}. Trebaće ti ponovna prijava.`}
         </p>
+        {unsent > 0 ? (
+          <p id={unsentId} className="text-lg font-semibold text-kid-red">
+            {unsentResultsMessage(unsent)}
+          </p>
+        ) : null}
         <FormAlert
           message={error === null ? null : authErrorMessages.signOutFailed}
           className="w-full text-left"
@@ -200,4 +212,26 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
       </div>
     </dialog>
   );
+}
+
+/**
+ * How many results made offline are still not saved once the queue has been
+ * tried (ADR 0010): signing out would lose them, so the dialog says so.
+ */
+function useUnsentCount(): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let isOpen = true;
+    void sendQueueNow()
+      .then(() => countQueued())
+      .then((left) => {
+        if (isOpen) {
+          setCount(left);
+        }
+      });
+    return () => {
+      isOpen = false;
+    };
+  }, []);
+  return count;
 }

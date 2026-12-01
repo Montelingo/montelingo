@@ -3,7 +3,7 @@
 import { ApiClientError } from "@app/api-client";
 import { useRef, useState } from "react";
 
-import { clearAccountCaches } from "@/features/offline";
+import { clearDeviceData } from "@/features/offline";
 
 import { deleteAccount } from "../api/auth-api";
 import {
@@ -67,8 +67,9 @@ export function useDeleteAccount({
       });
       return;
     }
-    // Nothing of a deleted account stays on the device (ADR 0010).
-    await clearAccountCaches();
+    // Nothing of a deleted account stays on the device, and its queue is
+    // not sent (ADR 0010).
+    await clearDeviceData();
     onDeleted();
   }
 

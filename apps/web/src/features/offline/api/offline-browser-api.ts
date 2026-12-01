@@ -1,0 +1,47 @@
+import { ApiClientError, unwrap } from "@app/api-client";
+
+import { getBrowserApiClient } from "@/lib/browser-api";
+
+import type { QueuedResult } from "../model/queued-result";
+
+// The queue's two calls, from the browser through the same-origin proxy, so
+// the Origin check (ADR 0004) and the session cookie work as for any mutation.
+
+/** The signed-in account's id, or `null` when the session has ended (`401`). */
+export async function currentUserId(): Promise<string | null> {
+  try {
+    const user = await unwrap(getBrowserApiClient().GET("/api/v1/auth/me"));
+    return user.id;
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 401) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Records a queued result for the player who made it: with `player_id`, the
+ * API refuses it (`409 player_not_active`) unless that player is the
+ * session's active one. Rejects on any failure.
+ */
+export async function sendQueuedResult(result: QueuedResult): Promise<void> {
+  const client = getBrowserApiClient();
+  const query = { player_id: result.player_id };
+  if (result.kind === "lesson") {
+    await unwrap(
+      client.POST("/api/v1/chapters/{chapter_id}/lesson", {
+        params: { path: { chapter_id: result.chapter }, query },
+      }),
+    );
+    return;
+  }
+  await unwrap(
+    client.POST("/api/v1/chapters/{chapter_id}/games/{game_id}/result", {
+      params: {
+        path: { chapter_id: result.chapter, game_id: result.game },
+        query,
+      },
+    }),
+  );
+}

@@ -18,6 +18,13 @@ const { redirect } = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({ redirect }));
 
+// Sends the offline queue for the account: stood in for, to see whose.
+vi.mock("@/features/offline", () => ({
+  OfflineSync: ({ userId }: { userId: string }) => (
+    <span data-testid="offline-sync">{userId}</span>
+  ),
+}));
+
 // The request headers the proxy forwards.
 const requestHeaders = vi.hoisted(() => ({ current: new Headers() }));
 vi.mock("next/headers", () => ({
@@ -49,6 +56,16 @@ describe("PlayLayout", () => {
       screen.getByRole("heading", { name: "Your map" }),
     ).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it("sends the results queued offline for the signed-in account", async () => {
+    getCurrentUser.mockResolvedValue(signedInUser);
+
+    render(await renderLayout());
+
+    expect(screen.getByTestId("offline-sync")).toHaveTextContent(
+      signedInUser.id,
+    );
   });
 
   it("sends a visitor whose session has ended to sign in, returning to the page they asked for", async () => {
