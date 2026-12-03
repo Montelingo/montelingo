@@ -54,7 +54,8 @@
       "forGrownUps": "For grown-ups",
       "email": "Email",
       "password": "Password",
-      "showPassword": "Show password"
+      "showPassword": "Show password",
+      "passwordHint": "At least {min} characters."
     },
     "signIn": {
       "pageTitle": "Sign in",
@@ -72,7 +73,6 @@
       "lead": "It saves progress, so your explorer picks up where they left off.",
       "email": "Grown-up’s email",
       "emailHint": "We never share it.",
-      "passwordHint": "At least {min} characters.",
       "confirmPassword": "Confirm password",
       "showConfirmPassword": "Show confirmed password",
       "consent": "I am the child’s parent or guardian and I accept the <link>Privacy policy</link>.",
@@ -82,13 +82,55 @@
       "signIn": "Sign in",
       "goToSignIn": "Go to sign in",
       "signInWithThisAccount": "Sign in with this account"
+    },
+    "forgotPassword": {
+      "pageTitle": "Forgot your password?",
+      "title": "Forgot your password?",
+      "lead": "Enter the email you use for Montelingo and we’ll send you a link for a new password.",
+      "submit": "Send link",
+      "pending": "Sending…",
+      "knowPassword": "Remembered your password?",
+      "signIn": "Sign in",
+      "sentTitle": "Check your email",
+      "sentBody": "If there is an account for <strong>{email}</strong>, we’ve sent a link for a new password. The link works only once and expires soon.",
+      "notArrived": "Didn’t get it? Check your spam folder or <again>send a new link</again>.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "pageTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "lead": "Once you change it, you’ll need to sign in again on every device.",
+      "newPassword": "New password",
+      "showNewPassword": "Show new password",
+      "confirmPassword": "Confirm new password",
+      "showConfirmPassword": "Show confirmed new password",
+      "submit": "Change password",
+      "pending": "Changing…"
+    },
+    "invalidLink": {
+      "title": "This link doesn’t work",
+      "body": "Links for a new password work only once and expire soon. Ask for a new link to choose a new password.",
+      "requestNew": "Ask for a new link",
+      "backToSignIn": "Back to sign in"
+    },
+    "signOut": {
+      "label": "Sign out",
+      "pending": "Signing out…",
+      "failed": "We couldn’t confirm you were signed out. Try again.",
+      "confirmTitle": "Sign out of Montelingo?",
+      "confirmBody": "Progress is saved on the account {email}. You’ll need to sign in again.",
+      "stay": "Stay signed in",
+      "unsent": "{count, plural, one {# result isn’t saved yet. If you sign out now, it will be lost.} other {# results aren’t saved yet. If you sign out now, they will be lost.}}"
+    },
+    "nav": {
+      "label": "Account",
+      "signIn": "Sign in",
+      "signUp": "Sign up"
     }
   },
-  "welcome": {
-    "error": {
-      "title": "This page didn’t open.",
-      "description": "Check your internet connection and try again.",
-      "retry": "Try again"
-    }
+  "pageError": {
+    "title": "This page didn’t open.",
+    "description": "Check your internet connection and try again.",
+    "retry": "Try again"
   }
 }

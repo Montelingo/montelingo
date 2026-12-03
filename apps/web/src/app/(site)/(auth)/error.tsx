@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ErrorFallback } from "@/components/ui/ErrorFallback";
 
 type AuthErrorProps = {
@@ -8,11 +10,12 @@ type AuthErrorProps = {
 };
 
 export default function AuthError({ reset }: AuthErrorProps) {
+  const t = useTranslations("pageError");
   return (
     <ErrorFallback
-      title="Stranica se nije otvorila."
-      description="Provjeri internet vezu i pokušaj ponovo."
-      retryLabel="Pokušaj ponovo"
+      title={t("title")}
+      description={t("description")}
+      retryLabel={t("retry")}
       reset={reset}
     />
   );

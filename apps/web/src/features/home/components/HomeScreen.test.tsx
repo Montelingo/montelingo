@@ -207,18 +207,4 @@ describe("HomeScreen, in English (ADR 0011)", () => {
     // The child's name is the grown-up's; it is never translated.
     expect(screen.getByText("Mia")).toBeInTheDocument();
   });
-
-  it("keeps sign-out, still Montenegrin only, marked Montenegrin", () => {
-    render(
-      <HomeScreen
-        signOut={SIGN_OUT}
-        view={{ status: "visitor", canSignOut: true }}
-      />,
-      { locale: "en" },
-    );
-
-    expect(
-      screen.getByRole("button", { name: "Odjavi se" }).closest("[lang]"),
-    ).toHaveAttribute("lang", "sr-Latn-ME");
-  });
 });

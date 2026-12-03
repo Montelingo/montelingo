@@ -69,3 +69,39 @@ describe("authTranslate", () => {
     );
   });
 });
+
+describe("the results not saved before signing out (ICU plurals)", () => {
+  const unsent = (locale: Locale, count: number) =>
+    createTranslator({
+      locale: languageTag(locale),
+      messages: MESSAGES[locale],
+      namespace: "auth.signOut",
+    })("unsent", { count });
+
+  it.each([1, 21, 101])("says %i rezultat", (count) => {
+    expect(unsent("me", count)).toBe(
+      `Još ${count} rezultat nije sačuvan. Ako se sada odjaviš, biće izgubljen.`,
+    );
+  });
+
+  it.each([2, 4, 22, 34])("says %i rezultata nisu", (count) => {
+    expect(unsent("me", count)).toBe(
+      `Još ${count} rezultata nisu sačuvana. Ako se sada odjaviš, biće izgubljena.`,
+    );
+  });
+
+  it.each([5, 11, 12, 14, 20, 111])("says %i rezultata nije", (count) => {
+    expect(unsent("me", count)).toBe(
+      `Još ${count} rezultata nije sačuvano. Ako se sada odjaviš, biće izgubljeno.`,
+    );
+  });
+
+  it("says it in English", () => {
+    expect(unsent("en", 1)).toBe(
+      "1 result isn’t saved yet. If you sign out now, it will be lost.",
+    );
+    expect(unsent("en", 3)).toBe(
+      "3 results aren’t saved yet. If you sign out now, they will be lost.",
+    );
+  });
+});

@@ -161,7 +161,7 @@ export function SignUpForm({
           icon={LockClosedIcon}
           label={t("form.password")}
           toggleLabel={t("form.showPassword")}
-          description={t("signUp.passwordHint", { min: PASSWORD_MIN_LENGTH })}
+          description={t("form.passwordHint", { min: PASSWORD_MIN_LENGTH })}
           autoComplete="new-password"
           required
         />

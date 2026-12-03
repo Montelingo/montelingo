@@ -489,3 +489,25 @@ describe("ForgotPasswordForm", () => {
     });
   });
 });
+
+describe("ForgotPasswordForm, in English (ADR 0011)", () => {
+  it("asks for the email and confirms the link in English", async () => {
+    requestPasswordReset.mockResolvedValue();
+    const user = userEvent.setup();
+    render(<ForgotPasswordForm />, { locale: "en" });
+
+    expect(
+      screen.getByRole("form", { name: "Forgot your password?" }),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Email"), "ana@example.com");
+    await user.click(screen.getByRole("button", { name: "Send link" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Check your email" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "send a new link" }),
+    ).toBeInTheDocument();
+  });
+});

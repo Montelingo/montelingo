@@ -54,7 +54,8 @@
       "forGrownUps": "Za odrasle",
       "email": "E-pošta",
       "password": "Lozinka",
-      "showPassword": "Prikaži lozinku"
+      "showPassword": "Prikaži lozinku",
+      "passwordHint": "Najmanje {min} znakova."
     },
     "signIn": {
       "pageTitle": "Prijava",
@@ -72,7 +73,6 @@
       "lead": "Čuva napredak, da tvoj istraživač nastavi tamo gdje je stao.",
       "email": "E-pošta odrasle osobe",
       "emailHint": "Nikad je ne dijelimo.",
-      "passwordHint": "Najmanje {min} znakova.",
       "confirmPassword": "Potvrdi lozinku",
       "showConfirmPassword": "Prikaži potvrđenu lozinku",
       "consent": "Ja sam roditelj ili staratelj djeteta i prihvatam <link>Politiku privatnosti</link>.",
@@ -82,13 +82,55 @@
       "signIn": "Prijavi se",
       "goToSignIn": "Idi na prijavu",
       "signInWithThisAccount": "Prijavi se ovim nalogom"
+    },
+    "forgotPassword": {
+      "pageTitle": "Zaboravljena lozinka?",
+      "title": "Zaboravljena lozinka?",
+      "lead": "Upiši e-poštu koju koristiš za Montelingo i poslaćemo ti link za novu lozinku.",
+      "submit": "Pošalji link",
+      "pending": "Šaljem…",
+      "knowPassword": "Ipak znaš lozinku?",
+      "signIn": "Prijavi se",
+      "sentTitle": "Provjeri e-poštu",
+      "sentBody": "Ako postoji nalog za <strong>{email}</strong>, poslali smo link za novu lozinku. Link radi samo jednom i brzo ističe.",
+      "notArrived": "Nije stiglo? Provjeri neželjenu poštu ili <again>pošalji novi link</again>.",
+      "backToSignIn": "Nazad na prijavu"
+    },
+    "resetPassword": {
+      "pageTitle": "Izaberi novu lozinku",
+      "title": "Izaberi novu lozinku",
+      "lead": "Kad je promijeniš, moraćeš se ponovo prijaviti na svakom uređaju.",
+      "newPassword": "Nova lozinka",
+      "showNewPassword": "Prikaži novu lozinku",
+      "confirmPassword": "Potvrdi novu lozinku",
+      "showConfirmPassword": "Prikaži potvrđenu novu lozinku",
+      "submit": "Promijeni lozinku",
+      "pending": "Mijenjam…"
+    },
+    "invalidLink": {
+      "title": "Ovaj link ne radi",
+      "body": "Linkovi za novu lozinku rade samo jednom i brzo ističu. Zatraži novi link da izabereš novu lozinku.",
+      "requestNew": "Zatraži novi link",
+      "backToSignIn": "Nazad na prijavu"
+    },
+    "signOut": {
+      "label": "Odjavi se",
+      "pending": "Odjavljujem…",
+      "failed": "Odjava nije potvrđena. Pokušaj ponovo.",
+      "confirmTitle": "Odjaviti se iz Montelinga?",
+      "confirmBody": "Napredak je sačuvan na nalogu {email}. Trebaće ti ponovna prijava.",
+      "stay": "Ostani prijavljen",
+      "unsent": "{count, plural, one {Još # rezultat nije sačuvan. Ako se sada odjaviš, biće izgubljen.} few {Još # rezultata nisu sačuvana. Ako se sada odjaviš, biće izgubljena.} other {Još # rezultata nije sačuvano. Ako se sada odjaviš, biće izgubljeno.}}"
+    },
+    "nav": {
+      "label": "Nalog",
+      "signIn": "Prijavi se",
+      "signUp": "Napravi nalog"
     }
   },
-  "welcome": {
-    "error": {
-      "title": "Stranica se nije otvorila.",
-      "description": "Provjeri internet vezu i pokušaj ponovo.",
-      "retry": "Pokušaj ponovo"
-    }
+  "pageError": {
+    "title": "Stranica se nije otvorila.",
+    "description": "Provjeri internet vezu i pokušaj ponovo.",
+    "retry": "Pokušaj ponovo"
   }
 }

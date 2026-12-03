@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { InvalidResetLink } from "./InvalidResetLink";
 
@@ -49,5 +51,18 @@ describe("InvalidResetLink", () => {
     const { container } = render(<InvalidResetLink focusOnMount />);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("InvalidResetLink, in English (ADR 0011)", () => {
+  it("explains the dead link in English", () => {
+    render(<InvalidResetLink />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { name: "This link doesn’t work" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Ask for a new link" }),
+    ).toHaveAttribute("href", "/forgot-password");
   });
 });

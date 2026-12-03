@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { FormAlert } from "@/components/ui/FormAlert";
@@ -57,6 +58,7 @@ function RequestResetLinkForm({
   focusEmailOnMount,
   onSent,
 }: RequestResetLinkFormProps) {
+  const t = useTranslations("auth");
   const titleId = useId();
   // Set by the submit and read once it succeeds, so state only changes in
   // onSuccess, which never runs after the form has unmounted.
@@ -96,12 +98,9 @@ function RequestResetLinkForm({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 id={titleId} className="text-2xl font-bold text-slate-900">
-          Zaboravljena lozinka?
+          {t("forgotPassword.title")}
         </h1>
-        <p className="text-slate-700">
-          Upiši e-poštu koju koristiš za Montelingo i poslaćemo ti link za novu
-          lozinku.
-        </p>
+        <p className="text-slate-700">{t("forgotPassword.lead")}</p>
       </div>
       {/* The submit button stays disabled until hydration. method="post" only
           guarantees the email never lands in a URL. */}
@@ -116,7 +115,7 @@ function RequestResetLinkForm({
         <FormAlert key={attempt} message={failure?.formError} />
         <TextField
           {...fieldProps("email")}
-          label="E-pošta"
+          label={t("form.email")}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -125,16 +124,16 @@ function RequestResetLinkForm({
         />
         <AuthSubmitButton
           isPending={isPending}
-          pendingLabel="Šaljem…"
+          pendingLabel={t("forgotPassword.pending")}
           retryAfterSeconds={retryAfterSeconds}
         >
-          Pošalji link
+          {t("forgotPassword.submit")}
         </AuthSubmitButton>
       </form>
       <p className="text-center text-sm text-slate-700">
-        Ipak znaš lozinku?{" "}
+        {t("forgotPassword.knowPassword")}{" "}
         <Link href={SIGN_IN_PATH} className={linkClassName}>
-          Prijavi se
+          {t("forgotPassword.signIn")}
         </Link>
       </p>
     </div>
@@ -149,6 +148,7 @@ type ResetLinkSentProps = {
 // The API accepts the request (204) whether or not the account exists, so the
 // copy never says whether it does.
 function ResetLinkSent({ email, onSendAnother }: ResetLinkSentProps) {
+  const t = useTranslations("auth.forgotPassword");
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Replaces the form, so focus moves to the heading for screen readers.
@@ -164,24 +164,35 @@ function ResetLinkSent({ email, onSendAnother }: ResetLinkSentProps) {
           tabIndex={-1}
           className="text-2xl font-bold text-slate-900 focus:outline-none"
         >
-          Provjeri e-poštu
+          {t("sentTitle")}
         </h1>
         <p className="text-slate-700">
-          Ako postoji nalog za{" "}
-          <span className="break-all font-medium text-slate-900">{email}</span>,
-          poslali smo link za novu lozinku. Link radi samo jednom i brzo ističe.
+          {t.rich("sentBody", {
+            email,
+            strong: (text) => (
+              <strong className="break-all font-medium text-slate-900">
+                {text}
+              </strong>
+            ),
+          })}
         </p>
       </div>
       <p className="text-sm text-slate-700">
-        Nije stiglo? Provjeri neželjenu poštu ili{" "}
-        <button type="button" onClick={onSendAnother} className={linkClassName}>
-          pošalji novi link
-        </button>
-        .
+        {t.rich("notArrived", {
+          again: (text) => (
+            <button
+              type="button"
+              onClick={onSendAnother}
+              className={linkClassName}
+            >
+              {text}
+            </button>
+          ),
+        })}
       </p>
       <p className="text-center text-sm text-slate-700">
         <Link href={SIGN_IN_PATH} className={linkClassName}>
-          Nazad na prijavu
+          {t("backToSignIn")}
         </Link>
       </p>
     </div>
