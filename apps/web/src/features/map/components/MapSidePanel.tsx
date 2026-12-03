@@ -32,14 +32,15 @@ export function MapSidePanel({
   nextPlace,
   explorer,
 }: MapSidePanelProps) {
+  const t = useTranslations("map");
   return (
     <aside
-      aria-label="Regije"
+      aria-label={t("regions")}
       className="pointer-events-auto flex w-side-panel flex-col gap-3.5 rounded-kid-xl border-3 border-kid-ink bg-kid-cream p-5 shadow-raised-6 compact:gap-2.5 compact:p-4"
     >
       <ExplorerBadge explorer={explorer} />
       <h2 className="text-2xl font-semibold leading-tight text-kid-ink">
-        Regije
+        {t("regions")}
       </h2>
       <ul className="flex flex-col gap-3.5 compact:gap-2.5">
         {regions.map((region) => (
@@ -98,12 +99,16 @@ type RegionCardProps = {
 };
 
 function RegionCard({ region, isCurrent }: RegionCardProps) {
+  const t = useTranslations("map");
   const isOpen = isOpenState(region.state);
   // Only the server decides what opens a region (ADR 0005), so a locked one
   // says only that it is locked.
   const detail = isOpen
-    ? `${region.completedCount} od ${region.placeCount} mjesta`
-    : "Još zaključano";
+    ? t("placesDone", {
+        completed: region.completedCount,
+        total: region.placeCount,
+      })
+    : t("stillLocked");
   const body = (
     <>
       <span
@@ -121,9 +126,7 @@ function RegionCard({ region, isCurrent }: RegionCardProps) {
         >
           {region.name}
         </span>
-        <span lang={CONTENT_LANG} className="text-sm font-medium">
-          {detail}
-        </span>
+        <span className="text-sm font-medium">{detail}</span>
       </span>
     </>
   );

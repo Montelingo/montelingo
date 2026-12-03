@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
@@ -15,6 +16,7 @@ type NextStopCardProps = {
 // "Next stop" (Figma "Next stop card"): the next place's number and name, and
 // a big coral play button that opens its level card.
 export function NextStopCard({ place, className }: NextStopCardProps) {
+  const t = useTranslations("map");
   return (
     <div
       className={cn(
@@ -30,7 +32,7 @@ export function NextStopCard({ place, className }: NextStopCardProps) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="whitespace-nowrap text-xs font-medium uppercase text-kid-muted">
-          Sljedeće mjesto
+          {t("nextStop")}
         </span>
         <span
           lang={CONTENT_LANG}
@@ -41,7 +43,7 @@ export function NextStopCard({ place, className }: NextStopCardProps) {
       </div>
       <LevelCardLink
         href={levelCardHref(place)}
-        aria-label={`Otvori: ${place.name}`}
+        aria-label={t("open", { place: place.name })}
         className={cn(
           "flex size-touch-xl shrink-0 items-center justify-center rounded-full border-3 border-kid-ink bg-kid-coral shadow-raised-6",
           FOCUS_RING,

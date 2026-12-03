@@ -6,7 +6,7 @@ import { axe } from "vitest-axe";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import { type MapData, toMapData } from "../model/map-view";
-import { MAP_NOTICES, type MapNotice, withMapNotice } from "../model/notices";
+import { type MapNotice, withMapNotice } from "../model/notices";
 import {
   advanceTimers,
   newAccountProgress,
@@ -16,6 +16,15 @@ import {
 } from "../test-fixtures";
 import { MapHome } from "./MapHome";
 import { MESSAGE_HIDE_DELAY_MS } from "./use-hide-message";
+
+// A locked place's message, whose names are their own <Word> spans: matched
+// by its whole text, on the span the status region shows.
+function lockedMessage(text: string) {
+  return (_: string, element: Element | null) =>
+    element?.tagName === "SPAN" &&
+    element.parentElement?.getAttribute("role") === "status" &&
+    element.textContent === text;
+}
 
 const router = vi.hoisted(() => ({
   push: vi.fn(),
@@ -117,7 +126,9 @@ describe("MapHome", () => {
     expect(router.push).not.toHaveBeenCalled();
     expect(
       screen.getByText(
-        "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.",
+        lockedMessage(
+          "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.",
+        ),
       ),
     ).toBeVisible();
   });
@@ -146,7 +157,8 @@ describe("MapHome", () => {
       "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.";
     const northLocked =
       "Put za Sjever i planine još nije otvoren. Prvo završi Budvu.";
-    const regionNotice = MAP_NOTICES["region-locked"];
+    const regionNotice =
+      "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.";
 
     function link(name: string) {
       return within(theMap()).getByRole("link", { name });
@@ -183,10 +195,12 @@ describe("MapHome", () => {
 
       tap(link("Centralna Crna Gora, zaključano"));
       advanceTimers(MESSAGE_HIDE_DELAY_MS - 1);
-      expect(screen.getByText(centralLocked)).toBeVisible();
+      expect(screen.getByText(lockedMessage(centralLocked))).toBeVisible();
       advanceTimers(1);
 
-      expect(screen.queryByText(centralLocked)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(centralLocked)),
+      ).not.toBeInTheDocument();
       expect(mapStatus()).toBeEmptyDOMElement();
     });
 
@@ -196,7 +210,9 @@ describe("MapHome", () => {
       tap(link("Centralna Crna Gora, zaključano"));
       tap(link("Obala, otvoreno"));
 
-      expect(screen.queryByText(centralLocked)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(centralLocked)),
+      ).not.toBeInTheDocument();
       expect(router.push).not.toHaveBeenCalled();
       // The next tap is an ordinary one again.
       tap(link("Obala, otvoreno"));
@@ -209,7 +225,9 @@ describe("MapHome", () => {
       tap(link("Centralna Crna Gora, zaključano"));
       tap(theMap());
 
-      expect(screen.queryByText(centralLocked)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(centralLocked)),
+      ).not.toBeInTheDocument();
     });
 
     it("replaces it with another locked region's, which starts the delay again", () => {
@@ -219,12 +237,16 @@ describe("MapHome", () => {
       advanceTimers(MESSAGE_HIDE_DELAY_MS - 1000);
       tap(link("Sjever i planine, zaključano"));
 
-      expect(screen.queryByText(centralLocked)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(centralLocked)),
+      ).not.toBeInTheDocument();
       expect(mapStatus()).toHaveTextContent(northLocked);
       advanceTimers(MESSAGE_HIDE_DELAY_MS - 1);
-      expect(screen.getByText(northLocked)).toBeVisible();
+      expect(screen.getByText(lockedMessage(northLocked))).toBeVisible();
       advanceTimers(1);
-      expect(screen.queryByText(northLocked)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(northLocked)),
+      ).not.toBeInTheDocument();
     });
 
     it("says it anew when the same region is tapped again", () => {
@@ -232,10 +254,10 @@ describe("MapHome", () => {
       const central = link("Centralna Crna Gora, zaključano");
 
       tap(central);
-      const first = screen.getByText(centralLocked);
+      const first = screen.getByText(lockedMessage(centralLocked));
       tap(central);
 
-      expect(screen.getByText(centralLocked)).not.toBe(first);
+      expect(screen.getByText(lockedMessage(centralLocked))).not.toBe(first);
       expect(mapStatus().children).toHaveLength(1);
     });
 
@@ -247,7 +269,7 @@ describe("MapHome", () => {
       advanceTimers(MESSAGE_HIDE_DELAY_MS);
       tap(central);
 
-      expect(screen.getByText(centralLocked)).toBeVisible();
+      expect(screen.getByText(lockedMessage(centralLocked))).toBeVisible();
     });
 
     it("lets the keyboard through", () => {
@@ -276,7 +298,7 @@ describe("MapHome", () => {
 
       tap(link("Centralna Crna Gora, zaključano"));
 
-      expect(screen.getByText(centralLocked)).toBeVisible();
+      expect(screen.getByText(lockedMessage(centralLocked))).toBeVisible();
       expect(noticeText()).toBeVisible();
     });
 
@@ -291,11 +313,13 @@ describe("MapHome", () => {
       tap(retry);
 
       expect(router.refresh).toHaveBeenCalledTimes(1);
-      expect(screen.getByText(lockedCoast)).toBeVisible();
+      expect(screen.getByText(lockedMessage(lockedCoast))).toBeVisible();
       expect(noticeText()).toBeVisible();
 
       advanceTimers(MESSAGE_HIDE_DELAY_MS * 10);
-      expect(screen.queryByText(lockedCoast)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(lockedMessage(lockedCoast)),
+      ).not.toBeInTheDocument();
       expect(noticeText()).not.toBeInTheDocument();
       expect(retry).toBeVisible();
 
@@ -436,14 +460,20 @@ describe("MapHome", () => {
       screen.queryByRole("button", { name: "Try again" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(MAP_NOTICES["region-locked"]),
+      screen.queryByText(
+        "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
+      ),
     ).not.toBeInTheDocument();
   });
 
   it("says why the learner was sent back from a locked region", () => {
     renderHome(newAccount, "region-locked");
 
-    expect(screen.getByText(MAP_NOTICES["region-locked"])).toBeVisible();
+    expect(
+      screen.getByText(
+        "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
+      ),
+    ).toBeVisible();
   });
 
   it("offers a retry when progress could not be read, still showing the regions", () => {
@@ -474,5 +504,25 @@ describe("MapHome", () => {
     const { container } = renderHome(map, notice);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("MapHome, in English (ADR 0011)", () => {
+  it("names its menu, panel and counters in English", () => {
+    window.history.replaceState(null, "", "/play");
+    render(<MapHome {...newAccount} notice={null} />, { locale: "en" });
+
+    const menu = screen.getByRole("navigation", { name: "Main menu" });
+    expect(
+      within(menu)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Map", "Words", "Prizes", "Me"]);
+    expect(
+      screen.getByRole("complementary", { name: "Regions" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Still locked")).toHaveLength(2);
+    expect(screen.getByRole("group", { name: /^Stars: / })).toBeInTheDocument();
+    expect(screen.getAllByText("Next stop").length).toBeGreaterThan(0);
   });
 });

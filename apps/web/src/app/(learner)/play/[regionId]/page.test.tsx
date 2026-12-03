@@ -130,7 +130,7 @@ describe("RegionPage", () => {
 
     expect(
       screen.getByText(
-        "That place isn’t open yet. Keep exploring the open places to reach it.",
+        "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega.",
       ),
     ).toBeVisible();
   });

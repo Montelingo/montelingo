@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages --
    Plain links on purpose: the indicator listens for any link's click, and
    next/link would need the app router, which tests do not have. */
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -10,6 +10,8 @@ import {
   isNavigationPending,
   NAVIGATION_TIMEOUT_MS,
 } from "@/lib/navigation-progress";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import {
   NAVIGATION_PROGRESS_DELAY_MS,

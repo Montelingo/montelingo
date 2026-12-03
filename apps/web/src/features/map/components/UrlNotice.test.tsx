@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { MAP_NOTICES } from "../model/notices";
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { currentPath } from "../test-fixtures";
 import { UrlNotice } from "./UrlNotice";
 
@@ -12,7 +13,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
-const message = MAP_NOTICES["region-locked"];
+const message =
+  "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.";
 
 function visit(path: string) {
   window.history.replaceState(null, "", path);
@@ -69,7 +71,10 @@ describe("UrlNotice", () => {
       expect(currentPath()).toBe("/play/coast?from=map&q=a%20b#places");
     });
     expect(
-      screen.getByText(MAP_NOTICES["location-locked"], { selector: "p" }),
+      screen.getByText(
+        "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega.",
+        { selector: "p" },
+      ),
     ).toBeVisible();
   });
 

@@ -7,7 +7,7 @@ import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { ProgressResult } from "../model/progress";
 import { toMapData } from "../model/map-view";
-import { MAP_NOTICES, type MapNotice, withMapNotice } from "../model/notices";
+import { type MapNotice, withMapNotice } from "../model/notices";
 import { toRegionScreen } from "../model/screens";
 import {
   currentPath,
@@ -17,6 +17,15 @@ import {
   seedRegionDetails,
 } from "../test-fixtures";
 import { RegionScreen } from "./RegionScreen";
+
+// A locked place's message, whose names are their own <Word> spans: matched
+// by its whole text, on the span the status region shows.
+function lockedMessage(text: string) {
+  return (_: string, element: Element | null) =>
+    element?.tagName === "SPAN" &&
+    element.parentElement?.getAttribute("role") === "status" &&
+    element.textContent === text;
+}
 
 const router = vi.hoisted(() => ({
   push: vi.fn(),
@@ -46,6 +55,7 @@ const UNCOVERED: ProgressResult = {
 function renderCoast(
   progress: ProgressResult = newAccountProgress(),
   notice: MapNotice | null = null,
+  locale: "me" | "en" = "me",
 ) {
   const path = "/play/coast";
   window.history.replaceState(
@@ -60,6 +70,7 @@ function renderCoast(
       {...toMapData(seedRegionDetails(), progress)}
       notice={notice}
     />,
+    { locale },
   );
 }
 
@@ -120,7 +131,9 @@ describe("RegionScreen", () => {
 
     expect(router.push).not.toHaveBeenCalled();
     expect(
-      screen.getByText("Put za Kotor još nije otvoren. Prvo završi Budvu."),
+      screen.getByText(
+        lockedMessage("Put za Kotor još nije otvoren. Prvo završi Budvu."),
+      ),
     ).toBeVisible();
   });
 
@@ -154,7 +167,11 @@ describe("RegionScreen", () => {
   it("says why the learner was sent back from a locked place", () => {
     renderCoast(newAccountProgress(), "location-locked");
 
-    expect(screen.getByText(MAP_NOTICES["location-locked"])).toBeVisible();
+    expect(
+      screen.getByText(
+        "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega.",
+      ),
+    ).toBeVisible();
   });
 
   it("offers a retry when progress could not be read, still showing the places", () => {
@@ -187,4 +204,26 @@ describe("RegionScreen", () => {
       expect(await axe(container)).toHaveNoViolations();
     },
   );
+});
+
+describe("RegionScreen, in English (ADR 0011)", () => {
+  it("says why a locked place will not open in English, its names in Montenegrin", async () => {
+    const user = userEvent.setup();
+    renderCoast(newAccountProgress(), null, "en");
+    const map = screen.getByRole("group", { name: "Map of Montenegro, Obala" });
+
+    await user.click(within(map).getByRole("link", { name: "Kotor, locked" }));
+
+    const message = screen.getByText(
+      lockedMessage("The road to Kotor isn’t open yet. First finish Budva."),
+    );
+    expect(
+      [...message.querySelectorAll('[lang="sr-Latn-ME"]')].map(
+        (word) => word.textContent,
+      ),
+    ).toEqual(["Kotor", "Budva"]);
+    expect(
+      within(map).getByRole("link", { name: /^Budva, open, next place$/ }),
+    ).toBeInTheDocument();
+  });
 });

@@ -49,7 +49,6 @@
     "form": {
       "fixBelow": "{count, plural, one {Ispravi # stvar ispod} other {Ispravi # stvari ispod}}",
       "retryIn": "Pokušaj ponovo za {time}",
-      "loading": "Učitavam…",
       "back": "Nazad",
       "forGrownUps": "Za odrasle",
       "email": "E-pošta",
@@ -200,5 +199,53 @@
     "welcomeFrame": {
       "tagline": "Mali istraživači, velike riječi"
     }
+  },
+  "map": {
+    "states": {
+      "locked": "zaključano",
+      "available": "otvoreno",
+      "active": "odabrano",
+      "in-progress": "u toku",
+      "completed": "završeno",
+      "loading": "učitava se",
+      "error": "nije učitano"
+    },
+    "nextPlace": "sljedeće mjesto",
+    "neighbours": {
+      "bosnia-herzegovina": "BOSNA I HERCEGOVINA",
+      "serbia": "SRBIJA",
+      "kosovo": "KOSOVO",
+      "albania": "ALBANIJA",
+      "croatia": "HRVATSKA"
+    },
+    "label": "Mapa Crne Gore",
+    "labelRegion": "Mapa Crne Gore, regija {region}",
+    "places": "Mjesta",
+    "lockedRoad": "Put za <word>{id, select, budva {Budvu} podgorica {Podgoricu} coast {Obalu} central {Centralnu Crnu Goru} other {{name}}}</word> još nije otvoren.",
+    "finishFirst": "Prvo završi <word>{id, select, budva {Budvu} podgorica {Podgoricu} coast {Obalu} central {Centralnu Crnu Goru} other {{name}}}</word>.",
+    "regions": "Regije",
+    "placesDone": "{completed} od {total} mjesta",
+    "stillLocked": "Još zaključano",
+    "nextStop": "Sljedeće mjesto",
+    "open": "Otvori: {place}",
+    "back": "Nazad",
+    "stars": "Zvjezdice",
+    "hearts": "Srca",
+    "nav": {
+      "label": "Glavni meni",
+      "map": "Mapa",
+      "words": "Riječi",
+      "prizes": "Nagrade",
+      "me": "Ja"
+    },
+    "notices": {
+      "lockedRegion": "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
+      "lockedPlace": "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega."
+    }
+  },
+  "common": {
+    "loading": "Učitavam…",
+    "notLoaded": "nije učitano",
+    "pageLoading": "Učitava se…"
   }
 }

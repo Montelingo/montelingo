@@ -49,7 +49,6 @@
     "form": {
       "fixBelow": "{count, plural, one {Fix # thing below} other {Fix # things below}}",
       "retryIn": "Try again in {time}",
-      "loading": "Loading…",
       "back": "Back",
       "forGrownUps": "For grown-ups",
       "email": "Email",
@@ -200,5 +199,53 @@
     "welcomeFrame": {
       "tagline": "Little explorers, big words"
     }
+  },
+  "map": {
+    "states": {
+      "locked": "locked",
+      "available": "open",
+      "active": "selected",
+      "in-progress": "in progress",
+      "completed": "done",
+      "loading": "loading",
+      "error": "not loaded"
+    },
+    "nextPlace": "next place",
+    "neighbours": {
+      "bosnia-herzegovina": "BOSNIA AND HERZEGOVINA",
+      "serbia": "SERBIA",
+      "kosovo": "KOSOVO",
+      "albania": "ALBANIA",
+      "croatia": "CROATIA"
+    },
+    "label": "Map of Montenegro",
+    "labelRegion": "Map of Montenegro, {region}",
+    "places": "Places",
+    "lockedRoad": "The road to <word>{name}</word> isn’t open yet.",
+    "finishFirst": "First finish <word>{name}</word>.",
+    "regions": "Regions",
+    "placesDone": "{completed} of {total, plural, one {# place} other {# places}}",
+    "stillLocked": "Still locked",
+    "nextStop": "Next stop",
+    "open": "Open: {place}",
+    "back": "Back",
+    "stars": "Stars",
+    "hearts": "Hearts",
+    "nav": {
+      "label": "Main menu",
+      "map": "Map",
+      "words": "Words",
+      "prizes": "Prizes",
+      "me": "Me"
+    },
+    "notices": {
+      "lockedRegion": "That region isn’t open yet. Keep exploring the open places to reach it.",
+      "lockedPlace": "That place isn’t open yet. Keep exploring the open places to reach it."
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "notLoaded": "not loaded",
+    "pageLoading": "Loading the page…"
   }
 }

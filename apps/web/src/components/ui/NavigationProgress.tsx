@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 
 import {
@@ -29,6 +30,7 @@ export function NavigationProgress() {
 }
 
 function NavigationProgressBar() {
+  const t = useTranslations("common");
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const pendingId = useSyncExternalStore(
@@ -70,7 +72,7 @@ function NavigationProgressBar() {
     <>
       {/* Always mounted, so screen readers hear the text when it appears. */}
       <span role="status" className="sr-only">
-        {isShown ? "Učitava se…" : ""}
+        {isShown ? t("pageLoading") : ""}
       </span>
       {isShown ? (
         <div

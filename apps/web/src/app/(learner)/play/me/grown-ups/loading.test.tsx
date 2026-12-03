@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import GrownUpsLoading from "./loading";
 
@@ -8,7 +10,7 @@ describe("GrownUpsLoading", () => {
   it("announces that the page is loading", () => {
     render(<GrownUpsLoading />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toHaveTextContent("Učitavam…");
   });
 
   it("has no accessibility violations", async () => {

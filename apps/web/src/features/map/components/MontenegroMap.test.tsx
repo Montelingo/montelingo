@@ -1,5 +1,7 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { toMapData } from "../model/map-view";
 import { newAccountProgress, seedRegionDetails } from "../test-fixtures";
