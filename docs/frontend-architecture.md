@@ -13,7 +13,7 @@ apps/web/src/
   proxy.ts                          # runs before matched requests; protected-route fast path (§5.4)
   mdx-components.tsx                # required by @next/mdx; each .mdx gets its styles where it is rendered
   app/                              # routing only: pages, layouts, loading/error/not-found files
-    layout.tsx                      # <html>, <body>, and the skip link; no header (§5.4)
+    layout.tsx                      # <html lang>, <body>, the skip link and the messages; no header (§3.3, §5.4)
     globals.css
     error.tsx
     not-found.tsx                   # renders the site header itself (§5.4)
@@ -92,11 +92,13 @@ apps/web/src/
       server.ts                     # the feature's server-only public API (only if it has server-only code)
       edge.ts                       # the feature's side-effect-free API: pure functions and constants (only if needed)
       content/                      # long text kept as Markdown (.mdx), compiled into the build (features/privacy)
+  i18n/                             # the interface language and its catalogs (§3.3)
   components/
-    ui/                             # shared, domain-free primitives (TextField, SubmitButton, TileBadge)
+    ui/                             # shared, domain-free primitives (TextField, SubmitButton, TileBadge, Word)
   hooks/                            # shared, domain-free hooks (use-media-query)
-  lib/                              # shared utilities: API clients and proxy (§5.3), cn, fonts, kid colours (§8.1)
+  lib/                              # shared utilities: API clients and proxy (§5.3), cn, fonts, kid colours (§8.1), locale
     fonts/                          # the font files fonts.ts loads, and their licence
+apps/web/messages/                  # me.json and en.json, the message catalogs (§3.3)
 ```
 
 `lib/` holds domain-free utilities. Most are framework-agnostic, but the API modules are tied to where they run: `api.ts` and `api-config.ts` are server-only (`import "server-only"`, which fails the build if a Client Component imports them), and `browser-api.ts` is browser-only.
@@ -283,6 +285,16 @@ Rules:
 - Never put `"use client"` on `page.tsx` or `layout.tsx`. If a page needs interactivity, extract a client component. The one exception is `error.tsx`, which Next.js requires to be a client component.
 - Props that cross from server to client must be serializable: plain objects, arrays, strings, numbers, booleans, `null`. No class instances, functions, or `Date` objects (pass ISO strings).
 - Server-only values (`API_INTERNAL_BASE_URL`, secrets) are read only in server code. Modules that read them start with `import "server-only"`. Client-visible configuration must use the `NEXT_PUBLIC_` prefix.
+
+### 3.3 Text and languages
+
+The screens can be in Montenegrin or English. The app always teaches Montenegrin ([ADR 0011](adr/0011-interface-language.md)). The rule: **taught words and location names are never translated, and never in a catalog.** Everything else is a message in `apps/web/messages/me.json` and `en.json`.
+
+- **The language** is the `NEXT_LOCALE` cookie, `me` or `en` (`src/lib/locale.ts`). Anything else means `me`. There is no `/en/` prefix: [next-intl](https://next-intl.dev) runs without i18n routing, and `src/i18n/request.ts` reads the cookie through `getRequestLocale()` (`src/i18n/server.ts`). `me` and `en` are storage codes. Every `lang` attribute and every `Intl` call gets `languageTag(locale)`, which is `sr-Latn-ME` or `en`, because `Intl` reads `me` as English and Montenegrin plurals need `few`. next-intl's own locale is that tag.
+- **The root layout** sets `<html lang>` to the interface language and wraps the page in `NextIntlClientProvider`, so client components get the messages too. Until #318–#325 move all the text, `<html lang>` is wrong for any text still typed in the code in the other language: English strings in the learner area and the not-found page are unmarked, so in Montenegrin they are announced as Montenegrin. A section that is still only in Montenegrin keeps its own `lang="sr-Latn-ME"` (the welcome layout's `<main>`, the auth layout, the privacy page) until its ticket (#318–#325) moves its text, and a translated panel inside it says its language (`HomeScreen`'s `lang={useLocale()}`).
+- **Adding a message.** Put the text in both catalogs under the feature's namespace (`home.signedOut.title`), then read it with `useTranslations("home.signedOut")` in a server or client component, or `getTranslations()` in an async server function. Keys are typed (`src/i18n/next-intl.d.ts`), so a misspelt key, or one in `me.json` but missing from `en.json`, fails the type-check. A key only in `en.json` passes it: `src/i18n/catalogs.test.ts` catches that, an empty message, and one that does not parse as ICU. A message is a whole sentence: a variable part is a placeholder (`{place}`) or an ICU plural (`{count, plural, one {# riječ} few {# riječi} other {# riječi}}`), never text joined from pieces. English comes from the Figma copy, with British spelling and curly apostrophes ("I’m new"), as the English already in the app has. The welcome screen's English (#317) has not been checked against Figma yet.
+- **Montenegrin text on any screen** goes through `<Word>` (`components/ui/Word.tsx`), which marks it `lang="sr-Latn-ME"` so a screen reader on an English screen says it right: every taught word and every location name. `MONTENEGRIN` is for that text only, never for the interface. The `Intl.PluralRules(MONTENEGRIN)` helpers some features still have (hearts, Bravo, auth errors) are Montenegrin copy waiting for its ticket, which replaces them with ICU plurals.
+- **Tests** render a component that reads messages with `renderWithIntl()` (`src/i18n/testing.tsx`), in `me` by default or `{ locale: "en" }`, and check both languages where the text changes.
 
 ## 4. Hooks and state
 

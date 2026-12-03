@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { HomeScreen } from "./HomeScreen";
 
@@ -152,5 +154,87 @@ describe("HomeScreen, signed in", () => {
     );
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("HomeScreen, in English (ADR 0011)", () => {
+  it("welcomes a family in English, in an English panel", () => {
+    const { container } = render(
+      <HomeScreen
+        signOut={SIGN_OUT}
+        view={{ status: "visitor", canSignOut: false }}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Explore Montenegro, word by word",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "I’m new" })).toHaveAttribute(
+      "href",
+      "/sign-up",
+    );
+    expect(
+      screen.getByRole("link", { name: "I have an account" }),
+    ).toHaveAttribute("href", "/sign-in");
+    expect(
+      screen.getByRole("link", { name: "Privacy policy" }),
+    ).toHaveAttribute("href", "/privatnost");
+    expect(container.firstElementChild).toHaveAttribute("lang", "en");
+  });
+
+  it("welcomes a family back in English", () => {
+    render(
+      <HomeScreen
+        signOut={SIGN_OUT}
+        view={{ status: "family", explorer: MIA }}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Welcome back!" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Keep exploring" }),
+    ).toHaveAttribute("href", "/play");
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute(
+      "href",
+      "/account",
+    );
+    // The child's name is the grown-up's; it is never translated.
+    expect(screen.getByText("Mia")).toBeInTheDocument();
+  });
+
+  it("keeps auth's still Montenegrin notice and sign-out marked Montenegrin", () => {
+    render(
+      <HomeScreen
+        signOut={SIGN_OUT}
+        view={{ status: "visitor", canSignOut: true }}
+        notice="Tvoj nalog je obrisan."
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByText("Tvoj nalog je obrisan.").closest("[lang]"),
+    ).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(
+      screen.getByRole("button", { name: "Odjavi se" }).closest("[lang]"),
+    ).toHaveAttribute("lang", "sr-Latn-ME");
+  });
+
+  it("marks the Montenegrin panel as Montenegrin", () => {
+    const { container } = render(
+      <HomeScreen
+        signOut={SIGN_OUT}
+        view={{ status: "visitor", canSignOut: false }}
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveAttribute("lang", "sr-Latn-ME");
   });
 });

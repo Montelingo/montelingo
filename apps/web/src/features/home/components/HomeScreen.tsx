@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { FormNotice } from "@/components/ui/FormNotice";
@@ -17,6 +18,7 @@ import {
   PLACEHOLDER_EXPLORER,
 } from "@/features/profile/edge";
 import { cn } from "@/lib/cn";
+import { MONTENEGRIN } from "@/lib/locale";
 
 import type { HomeView } from "../model/home-view";
 
@@ -40,17 +42,26 @@ type HomeScreenProps = {
 // the way back to the map, with the grown-up's account and signing out. Back
 // on the map leads here, so a signed-in family is never sent on to /play. The
 // welcome frame around it is the (welcome) layout's. Its footer links to the
-// privacy policy (#255), for families to read before they sign up.
+// privacy policy (#255), for families to read before they sign up. Its text is
+// in the interface language (the catalogs' `home`); the (welcome) layout around
+// it is still Montenegrin, so the panel says which language it is in.
 export function HomeScreen({ view, signOut, notice = null }: HomeScreenProps) {
+  const t = useTranslations("home");
   return (
     // The heading sits about a quarter down, as in Figma, and the buttons at
     // the bottom of the panel.
-    <div className="flex flex-1 flex-col gap-6 pt-12 lg:pt-24">
+    <div
+      lang={useLocale()}
+      className="flex flex-1 flex-col gap-6 pt-12 lg:pt-24"
+    >
       {view.status === "visitor" ? (
-        <FormNotice
-          message={notice}
-          className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
-        />
+        // Auth's notice and sign-out are still Montenegrin only (#318).
+        <div lang={MONTENEGRIN} className="contents">
+          <FormNotice
+            message={notice}
+            className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
+          />
+        </div>
       ) : null}
       {view.status === "visitor" ? (
         <SignedOut signOut={view.canSignOut ? signOut : null} />
@@ -59,7 +70,7 @@ export function HomeScreen({ view, signOut, notice = null }: HomeScreenProps) {
       )}
       <footer className="flex justify-center">
         <Link href={PRIVACY_PATH} className={SMALL_LINK}>
-          Politika privatnosti
+          {t("privacyPolicy")}
         </Link>
       </footer>
     </div>
@@ -72,26 +83,24 @@ type SignedOutProps = {
 };
 
 function SignedOut({ signOut }: SignedOutProps) {
+  const t = useTranslations("home.signedOut");
   return (
     <>
       <div className="flex flex-col gap-3">
-        <h1 className="text-4xl font-semibold text-kid-ink">
-          Istraži Crnu Goru, riječ po riječ
-        </h1>
-        <p className="text-xl font-medium text-kid-muted">
-          Priče, zvuci i naljepnice za uzrast 3–7. Odrasla osoba prvo sve
-          podesi.
-        </p>
+        <h1 className="text-4xl font-semibold text-kid-ink">{t("title")}</h1>
+        <p className="text-xl font-medium text-kid-muted">{t("lead")}</p>
       </div>
       <div className="mt-auto flex flex-col gap-4">
         <Link href={SIGN_UP_PATH} className={cn(BIG_BUTTON, "bg-kid-yellow")}>
-          Nov sam
+          {t("signUp")}
         </Link>
         <Link href={SIGN_IN_PATH} className={cn(BIG_BUTTON, "bg-white")}>
-          Imam nalog
+          {t("signIn")}
         </Link>
         {signOut !== null ? (
-          <div className="flex justify-center">{signOut}</div>
+          <div lang={MONTENEGRIN} className="flex justify-center">
+            {signOut}
+          </div>
         ) : null}
       </div>
     </>
@@ -105,12 +114,11 @@ type SignedInProps = {
 };
 
 function SignedIn({ explorer, signOut }: SignedInProps) {
+  const t = useTranslations("home.signedIn");
   const shown = explorer ?? PLACEHOLDER_EXPLORER;
   return (
     <>
-      <h1 className="text-4xl font-semibold text-kid-ink">
-        Dobro došli nazad!
-      </h1>
+      <h1 className="text-4xl font-semibold text-kid-ink">{t("title")}</h1>
       <div className="flex items-center gap-4 rounded-kid-lg border-3 border-kid-ink bg-white p-4 shadow-raised-4">
         <Image
           src={avatarSrc(shown.avatar)}
@@ -133,13 +141,15 @@ function SignedIn({ explorer, signOut }: SignedInProps) {
       </div>
       <div className="mt-auto flex flex-col gap-4">
         <Link href={PLAY_PATH} className={cn(BIG_BUTTON, "bg-kid-yellow")}>
-          Nastavi istraživanje
+          {t("continue")}
         </Link>
         <div className="flex items-center justify-center gap-4">
           <Link href={ACCOUNT_PATH} className={SMALL_LINK}>
-            Nalog
+            {t("account")}
           </Link>
-          {signOut}
+          <span lang={MONTENEGRIN} className="contents">
+            {signOut}
+          </span>
         </div>
       </div>
     </>
