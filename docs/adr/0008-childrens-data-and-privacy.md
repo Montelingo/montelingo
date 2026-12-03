@@ -4,6 +4,7 @@
 - Date: 2026-11-26
 - Retention periods confirmed by: _pending (Product)_
 - Amended: 2026-11-28 (#214, ADR 0010: what offline play stores on the device)
+- Amended: 2026-12-03 (#313, ADR 0011: the language cookie, `locale` in the export, and one policy version in two languages)
 
 ## Context
 
@@ -26,7 +27,7 @@ Every table that holds a family's data already cascades from `users` (`ON DELETE
 ### Policy version
 
 - **A version is a date, `YYYY-MM-DD`,** the day that text takes effect (for example `2026-12-01`). Dates sort, read well in the policy's footer, and need no numbering scheme.
-- **The current version is one constant in the API**, `PRIVACY_POLICY_VERSION` in the users module. The API is the side that records consent, so it is the source of truth. The web reads it from `GET /api/v1/privacy-policy`, which needs no session and returns `{ version }`. The web keeps the policy text in a file named by its version. The sign-up check above makes any drift fail at once, and the E2E test (#260) catches it in CI.
+- **The current version is one constant in the API**, `PRIVACY_POLICY_VERSION` in the users module. The API is the side that records consent, so it is the source of truth. The web reads it from `GET /api/v1/privacy-policy`, which needs no session and returns `{ version }`. The web keeps the policy text in a file named by its version, one per language (amended by ADR 0011: Montenegrin and English texts of one version are the same policy, and consent records only the version). The sign-up check above makes any drift fail at once, and the E2E test (#260) catches it in CI.
 - **A material change is one that changes what we collect, why, who receives it, how long we keep it, or the family's rights.** It gets a new version, and grown-ups accept it again on their next sign-in (the follow-up screen). Wording, typos, layout and contact details are not material. They are edited in place, and the version stays the same.
 
 ### Deleting an account
@@ -47,7 +48,7 @@ Every table that holds a family's data already cascades from `users` (`ON DELETE
 {
   "format_version": 1,
   "exported_at": timestamp,
-  "account": { "email", "created_at", "consent_accepted_at", "privacy_policy_version" },
+  "account": { "email", "created_at", "locale", "consent_accepted_at", "privacy_policy_version" },
   "players": [
     { "id", "name", "age_band", "avatar", "created_at",
       "places":       [ { "location", "started_at", "completed_at" } ],
@@ -58,6 +59,7 @@ Every table that holds a family's data already cascades from `users` (`ON DELETE
 }
 ```
 
+- `locale` is the interface language the grown-up chose (amended by ADR 0011).
 - Places and chapters are named by their content slug, not by internal ids, so the file makes sense outside our database.
 - `format_version` lets the shape grow without breaking anyone who reads old files.
 - **Left out:** the password hash, sessions, reset tokens, the active player and `last_selected_at` (device state, not data about the family), rate-limiter keys and anything from `account_deletions`. The export is account data, so it requires the session but not the password again. It uses the API's normal Origin and session checks.
@@ -83,7 +85,7 @@ One nightly job runs all of these and logs counts only:
 
 - **A player's name can be a nickname.** The profile form says so (wording in #259, along the lines of "Može i nadimak"). The name only appears on screen to greet the child, so it does not need to be their real name.
 - **Nothing else about the child is collected:** no birth date (the age band is enough to pick content), no photo, no surname, no school, no location, no free text and no voice. Avatars are chosen from our set, not uploaded. Adding any of these needs a new decision, as does audio that records the child (playing audio to the child is fine).
-- **No analytics, trackers or third-party scripts.** The only cookie is the session cookie, which is strictly necessary, so there is no cookie banner. The web stores nothing else on the device, except what offline play needs (amended by ADR 0010): each opened place's content, its word images, each player's last known chapter states for it, and results not sent yet. None of it leaves the device except the results, to our own API. It is deleted at sign-out, when the account is deleted from that device, and when another account signs in there. After a session expires, or an account is deleted from another device, it stays on the tablet until someone next signs in on it.
+- **No analytics, trackers or third-party scripts.** The only cookies are the session cookie, which is strictly necessary, and the `NEXT_LOCALE` cookie, which keeps the interface language the grown-up chose and holds no personal data (amended by ADR 0011), so there is no cookie banner. The web stores nothing else on the device, except what offline play needs (amended by ADR 0010): each opened place's content, its word images, each player's last known chapter states for it, and results not sent yet. None of it leaves the device except the results, to our own API. It is deleted at sign-out, when the account is deleted from that device, and when another account signs in there. After a session expires, or an account is deleted from another device, it stays on the tablet until someone next signs in on it.
 
 ### Processors
 

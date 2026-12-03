@@ -24,6 +24,10 @@ Turborepo; root `package.json` scripts wrap each app's commands (see
   - [ADR 0005: Content model and map state](docs/adr/0005-content-model-and-map-state.md)
   - [ADR 0006: Lessons and games](docs/adr/0006-lessons-and-games.md)
   - [ADR 0007: More than one player per account](docs/adr/0007-more-than-one-player.md)
+  - [ADR 0008: Children's data, consent, deletion and retention](docs/adr/0008-childrens-data-and-privacy.md)
+  - [ADR 0009: Stars and hearts](docs/adr/0009-stars-and-hearts.md)
+  - [ADR 0010: Offline behaviour](docs/adr/0010-offline.md)
+  - [ADR 0011: Interface language and content language](docs/adr/0011-interface-language.md)
 
 All Markdown files are formatted with Prettier (`pnpm format:docs` to fix,
 `pnpm format:check:docs` to check; CI runs the check).

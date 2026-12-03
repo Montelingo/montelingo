@@ -4,6 +4,7 @@
 - Date: 2026-10-18
 - Amended: 2026-11-21 (#139: completing a place points to ADR 0006)
 - Amended: 2026-11-22 (#181: more than one player per account, see ADR 0007)
+- Amended: 2026-12-03 (#313: English names for chapters and regions, see ADR 0011)
 
 ## Context
 
@@ -17,7 +18,7 @@ The specification describes about five words per chapter and 45–60 words in to
 - **Hierarchy.** Region → Location → Chapter → Vocabulary item. A chapter is one word group of the recording list, and its `position` is the recording order (1–30). Towns and natural places (Skadar Lake, Durmitor) are both locations. A location can hold several chapters.
 - **Identifiers.** Every content row has a UUID primary key and a unique English kebab-case `slug` (`^[a-z][a-z0-9-]*$`, enforced by a check constraint). The API exposes the slug as `id`, so the final SVG map can use `region-coast` and `location-kotor` without renaming. Words have no slug: their API `id` is the row's UUID, and their recording `number` (1–300) is the identifier that is stable across environments. The number is also the future audio file name (word 27 is `0027.mp3`).
 - **Source of truth.** The recording list is committed as `app/modules/content/data/content.json` and validated by `load_content()`. An idempotent seed command (#62) writes it to the database. Content is never edited in the database by hand.
-- **Content and state are separate.** The three content endpoints return the same data for every account, so they can be cached. Per-account state comes from one separate `GET /progress` call, shaped as lists of `{id, state}` for regions and locations, matching the SVG map contract.
+- **Content and state are separate.** The three content endpoints return the same data for every account, so they can be cached. Content has one Montenegrin text. Amended by #313: chapters also have `title_en` and regions `name_en`, both always returned, and the web picks one by the interface language ([ADR 0011](0011-interface-language.md)). Locations and words have no English name. Per-account state comes from one separate `GET /progress` call, shaped as lists of `{id, state}` for regions and locations, matching the SVG map contract.
 - **The server decides unlocking.** One pure domain function in the progress module computes every state (#66). The frontend never computes a lock. The states are exactly `locked`, `available`, `in-progress` and `completed`. In phase 1 the starting location (Budva, the only `is_start` row, enforced by a partial unique index) is `available` and everything else is `locked`. Until #66, `GET /progress` returns that starting state from the data file.
 - **Progress is stored per location.** `location_progress` has one row per started location (`started_at`, nullable `completed_at`). No row means the location was never started. Nothing writes it in phase 1; lessons and games start a place and its last game completes it (ADR 0006).
 - **Media are placeholders.** Every word has `image_url` and `audio_url` in the contract, and both are `null` in phase 1. Media tables, storage and delivery arrive with the media ticket in phase 2 without a contract change.
