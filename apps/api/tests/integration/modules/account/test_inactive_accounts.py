@@ -69,7 +69,7 @@ async def test_an_account_inactive_for_700_days_is_warned_once(db_session: Async
     assert (counts.warned, counts.deleted) == (1, 0)
     [message] = sender.messages
     assert message.to == email
-    assert message.subject == INACTIVITY_WARNING_SUBJECT
+    assert message.subject == INACTIVITY_WARNING_SUBJECT["me"]
     # 700 days ago + 730 = 30 days from now: 31 Dec 2026, in Podgorica.
     assert "obrisani nakon 31. 12. 2026." in message.text_body
     assert "http://localhost:3000/sign-in" in message.text_body
@@ -97,6 +97,24 @@ async def test_a_failed_warning_is_not_recorded_so_it_is_tried_again(
     assert user is not None and user.inactivity_warning_sent_at is None
 
 
+async def test_the_warning_and_the_deletion_follow_the_account_language(
+    db_session: AsyncSession,
+) -> None:
+    warned_id, warned_email = await account(db_session, inactive_days=700)
+    gone_id, gone_email = await account(db_session, inactive_days=760, warned_days_ago=31)
+    await db_session.execute(
+        update(User).where(User.id.in_([warned_id, gone_id])).values(locale="en")
+    )
+    sender = InMemoryEmailSender()
+
+    await purge_script.handle_inactive(db_session, NOW, sender)
+
+    by_address = {message.to: message for message in sender.messages}
+    assert by_address[warned_email].subject == INACTIVITY_WARNING_SUBJECT["en"]
+    assert "deleted after 31 December 2026." in by_address[warned_email].text_body
+    assert by_address[gone_email].subject == ACCOUNT_DELETED_SUBJECT["en"]
+
+
 async def test_no_account_is_deleted_without_a_warning(db_session: AsyncSession) -> None:
     user_id, _ = await account(db_session, inactive_days=900)
     sender = InMemoryEmailSender()
@@ -105,7 +123,7 @@ async def test_no_account_is_deleted_without_a_warning(db_session: AsyncSession)
 
     # Past the deletion point, but never warned: it is warned tonight, and kept.
     assert (counts.warned, counts.deleted) == (1, 0)
-    assert [message.subject for message in sender.messages] == [INACTIVITY_WARNING_SUBJECT]
+    assert [message.subject for message in sender.messages] == [INACTIVITY_WARNING_SUBJECT["me"]]
     # It can go 30 days after the warning, not before.
     assert "obrisani nakon 31. 12. 2026." in sender.messages[0].text_body
     assert await fresh(db_session, user_id) is not None
@@ -128,7 +146,7 @@ async def test_an_account_is_deleted_30_days_after_its_warning(db_session: Async
     # The same path as self-service: recorded for restores, and confirmed by email.
     deletion = await db_session.get(AccountDeletion, user_id)
     assert deletion is not None and deletion.deleted_at == NOW
-    assert [(m.to, m.subject) for m in sender.messages] == [(email, ACCOUNT_DELETED_SUBJECT)]
+    assert [(m.to, m.subject) for m in sender.messages] == [(email, ACCOUNT_DELETED_SUBJECT["me"])]
     assert await fresh(db_session, too_soon_id) is not None
 
 

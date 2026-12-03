@@ -11,7 +11,7 @@ from app.core.errors import ApiError
 from app.core.security import SecureToken
 from app.infrastructure.email import EmailMessage, EmailSendError, InMemoryEmailSender
 from app.modules.auth.service import AuthService
-from app.modules.users.domain import UserAccount
+from app.modules.users.domain import Locale, UserAccount
 
 from .test_service import FakeHasher, FakeTransactions
 
@@ -70,7 +70,7 @@ class FakeResetRepository:
         self.sessions = {h: uid for h, uid in self.sessions.items() if uid != user_id}
 
 
-def make_user() -> UserAccount:
+def make_user(locale: Locale = "me") -> UserAccount:
     return UserAccount(
         id=uuid4(),
         email="user@example.com",
@@ -78,6 +78,7 @@ def make_user() -> UserAccount:
         password_changed_at=None,
         created_at=NOW,
         updated_at=NOW,
+        locale=locale,
     )
 
 
@@ -224,9 +225,22 @@ async def test_reset_email_links_to_the_web_reset_page_and_states_the_expiry() -
     [message] = sender.messages
     assert message.to == "user@example.com"
     assert f"https://app.example/reset-password?token={issued.token}" in message.text_body
-    assert "30 minutes" in message.text_body
+    assert "30 minuta" in message.text_body
     assert message.html_body is not None
     assert f"https://app.example/reset-password?token={issued.token}" in message.html_body
+
+
+async def test_an_english_account_gets_the_english_email() -> None:
+    sender = InMemoryEmailSender()
+    service = make_service(FakeResetRepository(make_user("en")), MutableClock(NOW), sender)
+    issued = await service.request_password_reset("user@example.com")
+    assert issued is not None and issued.locale == "en"
+
+    await service.send_password_reset_email(issued)
+
+    [message] = sender.messages
+    assert message.subject == "Reset your Montelingo password"
+    assert "30 minutes" in message.text_body
 
 
 async def test_unknown_email_sends_nothing() -> None:
@@ -248,7 +262,7 @@ async def test_reset_email_delivery_failure_is_not_raised() -> None:
 
 
 @pytest.mark.parametrize(
-    ("ttl", "copy"), [(30 * 60, "30 minutes"), (90, "2 minutes"), (45, "1 minute ")]
+    ("ttl", "copy"), [(30 * 60, "30 minuta"), (90, "2 minuta"), (45, "1 minut ")]
 )
 async def test_reset_email_rounds_the_expiry_up_to_whole_minutes(ttl: int, copy: str) -> None:
     sender = InMemoryEmailSender()

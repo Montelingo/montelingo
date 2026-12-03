@@ -11,6 +11,8 @@ from uuid import UUID
 Locale = Literal["me", "en"]
 LOCALES: tuple[Locale, ...] = get_args(Locale)
 DEFAULT_LOCALE: Locale = "me"
+# The BCP 47 tag for each, for `lang` in an email's HTML.
+LANGUAGE_TAGS: dict[Locale, str] = {"me": "sr-Latn-ME", "en": "en"}
 
 
 @dataclass(frozen=True, slots=True)
