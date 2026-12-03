@@ -2,7 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal, get_args
 from uuid import UUID
+
+# The interface language of a grown-up's screens and emails (ADR 0011). A
+# storage code, not a language tag: the web maps `me` to `sr-Latn-ME`. The
+# content taught is Montenegrin in both.
+Locale = Literal["me", "en"]
+LOCALES: tuple[Locale, ...] = get_args(Locale)
+DEFAULT_LOCALE: Locale = "me"
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,3 +28,4 @@ class UserAccount:
     # ADR 0008's inactivity clock. None only where a test builds an account by hand.
     last_active_at: datetime | None = None
     inactivity_warning_sent_at: datetime | None = None
+    locale: Locale = DEFAULT_LOCALE

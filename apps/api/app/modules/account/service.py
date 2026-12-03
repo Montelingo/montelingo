@@ -9,6 +9,7 @@ from app.core.security import Clock, PasswordHasher, in_hash_thread
 from app.db.transaction import TransactionManager
 from app.infrastructure.email import EmailSender, EmailSendError
 from app.modules.auth.service import ResolvedSession
+from app.modules.users.domain import Locale, UserAccount
 from app.modules.users.repository import UserRepository
 
 from .repository import AccountDeletionRepository
@@ -40,6 +41,17 @@ class AccountService:
         self.clock = clock
         self.transaction_manager = transaction_manager
         self.email_sender = email_sender
+
+    async def update_locale(self, session: ResolvedSession, locale: Locale) -> UserAccount:
+        """Sets the account's interface language (ADR 0011)."""
+        async with self.transaction_manager.transaction():
+            updated = await self.users.update_locale(session.user.id, locale)
+        # Deleted by another request since the session was resolved.
+        if updated is None:
+            raise ApiError(
+                ErrorCode.AUTHENTICATION_ERROR, "Authentication required.", status_code=401
+            )
+        return updated
 
     async def delete_account(self, session: ResolvedSession, password: str) -> DeletedAccount:
         """Deletes the account, and by cascade every player and all progress (ADR 0008).

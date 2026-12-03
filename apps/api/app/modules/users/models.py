@@ -3,10 +3,12 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Index, Text, Uuid, func
+from sqlalchemy import CheckConstraint, DateTime, Index, Text, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+
+from .domain import LOCALES
 
 
 class User(Base):
@@ -17,6 +19,9 @@ class User(Base):
     __table_args__ = (
         Index("uq_users_email_lower", func.lower(email), unique=True),
         Index("ix_users_last_active_at", "last_active_at"),
+        CheckConstraint(
+            f"locale IN ({', '.join(repr(locale) for locale in LOCALES)})", name="ck_users_locale"
+        ),
     )
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -36,3 +41,5 @@ class User(Base):
     )
     # Set when the inactivity warning email was sent. Any activity clears it.
     inactivity_warning_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The interface language, `me` or `en` (ADR 0011).
+    locale: Mapped[str] = mapped_column(Text, nullable=False, server_default="me")

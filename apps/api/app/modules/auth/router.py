@@ -43,8 +43,9 @@ async def sign_up(
         email=str(payload.email),
         password=payload.password,
         privacy_policy_version=payload.privacy_policy_version,
+        locale=payload.locale,
     )
-    return CurrentUser(id=str(user.id), email=user.email, created_at=user.created_at)
+    return CurrentUser.from_account(user)
 
 
 @router.post(
@@ -73,11 +74,7 @@ async def sign_in(
             rate_limit.record_failure()
         raise
     set_session_cookie(response, result.token, settings)
-    return CurrentUser(
-        id=str(result.user.id),
-        email=result.user.email,
-        created_at=result.user.created_at,
-    )
+    return CurrentUser.from_account(result.user)
 
 
 @router.post(

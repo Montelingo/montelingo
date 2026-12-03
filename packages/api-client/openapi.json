@@ -49,6 +49,23 @@
         "title": "AccountExport",
         "type": "object"
       },
+      "AccountUpdateRequest": {
+        "properties": {
+          "locale": {
+            "enum": [
+              "me",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "title": "AccountUpdateRequest",
+        "type": "object"
+      },
       "Chapter": {
         "properties": {
           "id": {
@@ -168,12 +185,21 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
             "title": "Id",
             "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "me",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "email",
-          "created_at"
+          "created_at",
+          "locale"
         ],
         "title": "CurrentUser",
         "type": "object"
@@ -283,6 +309,14 @@
             "title": "Email",
             "type": "string"
           },
+          "locale": {
+            "enum": [
+              "me",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
           "privacy_policy_version": {
             "anyOf": [
               {
@@ -298,6 +332,7 @@
         "required": [
           "email",
           "created_at",
+          "locale",
           "consent_accepted_at",
           "privacy_policy_version"
         ],
@@ -1239,6 +1274,15 @@
             "title": "Email",
             "type": "string"
           },
+          "locale": {
+            "default": "me",
+            "enum": [
+              "me",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
           "parental_consent": {
             "const": true,
             "title": "Parental Consent",
@@ -1350,6 +1394,68 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/account": {
+      "patch": {
+        "description": "Changes the account's settings: today only its interface language (ADR 0011).",
+        "operationId": "account_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          }
+        },
+        "summary": "Update Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/v1/account/delete": {
       "post": {
         "operationId": "account_delete",
