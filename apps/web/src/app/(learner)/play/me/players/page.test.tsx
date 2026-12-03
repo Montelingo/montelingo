@@ -1,5 +1,5 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -11,8 +11,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { errorResponse, serveApi } from "../../test-api";
-import PlayersPage, { metadata } from "./page";
+import PlayersPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -36,8 +43,8 @@ afterEach(() => {
 });
 
 describe("PlayersPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Ko igra?");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Ko igra?");
   });
 
   it("lists the account's players, with Back to the Ja tab", async () => {

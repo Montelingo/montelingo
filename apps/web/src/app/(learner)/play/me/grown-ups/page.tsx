@@ -41,7 +41,7 @@ export default async function GrownUpsPage() {
       <GrownUpsArea
         {...data}
         email={user.email}
-        // Montenegrin with the area until #319's second part and #322.
+        // Montenegrin with the rest of the area until #322 translates it.
         playersCard={
           players === null ? null : (
             <MontenegrinOnly>

@@ -88,7 +88,7 @@ describe("toGrownUpsData", () => {
       PLAYERS,
     );
 
-    expect(data.explorer).toEqual({ name: "Istraživač", avatar: "fox" });
+    expect(data.explorer).toEqual({ name: null, avatar: "fox" });
     expect(data.regions[0]?.completed).toBe(2);
     expect(data.needsRetry).toBe(true);
   });

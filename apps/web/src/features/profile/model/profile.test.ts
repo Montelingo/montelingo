@@ -41,17 +41,17 @@ describe("toProfile", () => {
 });
 
 describe("toExplorer", () => {
-  it.each([
-    ["3-4", "Mali istraživač · 3–4 godine"],
-    ["5-6", "Istraživač · 5–6 godina"],
-    ["7", "Veliki istraživač · 7 godina"],
-  ] as const)("titles a child aged %s", (ageBand, title) => {
-    expect(toExplorer({ ...MIA, ageBand })).toEqual({
-      name: "Mia",
-      avatar: "owl",
-      title,
-    });
-  });
+  // The title is the catalogs' profile.explorer.bands (ADR 0011).
+  it.each(["3-4", "5-6", "7"] as const)(
+    "carries the band of a child aged %s",
+    (ageBand) => {
+      expect(toExplorer({ ...MIA, ageBand })).toEqual({
+        name: "Mia",
+        avatar: "owl",
+        ageBand,
+      });
+    },
+  );
 
   it("has no explorer until the profile is complete", () => {
     expect(toExplorer({ ...MIA, isComplete: false })).toBeNull();

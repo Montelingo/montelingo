@@ -105,6 +105,7 @@ type SignedInProps = {
 
 function SignedIn({ explorer, signOut }: SignedInProps) {
   const t = useTranslations("home.signedIn");
+  const tExplorer = useTranslations("profile.explorer");
   const shown = explorer ?? PLACEHOLDER_EXPLORER;
   return (
     <>
@@ -120,11 +121,11 @@ function SignedIn({ explorer, signOut }: SignedInProps) {
         />
         <span className="flex min-w-0 flex-col">
           <span className="break-words text-3xl font-semibold text-kid-ink">
-            {shown.name}
+            {shown.name ?? tExplorer("placeholderName")}
           </span>
           {explorer !== null ? (
             <span className="text-base font-medium text-kid-muted">
-              {explorer.title}
+              {tExplorer(`bands.${explorer.ageBand}`)}
             </span>
           ) : null}
         </span>

@@ -39,9 +39,13 @@ export function canSwitchPlayer(players: readonly Player[]): boolean {
 
 /**
  * How the picker draws a player: their name and buddy, or the placeholder
- * explorer's for one whose setup is not finished yet.
+ * explorer's for one whose setup is not finished yet (no name: the screen
+ * shows the catalog's placeholder name).
  */
-export function playerLook(player: Player): { name: string; avatar: Avatar } {
+export function playerLook(player: Player): {
+  name: string | null;
+  avatar: Avatar;
+} {
   return {
     name: player.name ?? PLACEHOLDER_EXPLORER.name,
     avatar: player.avatar ?? PLACEHOLDER_EXPLORER.avatar,

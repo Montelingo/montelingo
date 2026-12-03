@@ -11,7 +11,7 @@ const SIGN_OUT = <button type="button">Odjavi se</button>;
 const MIA = {
   name: "Mia",
   avatar: "owl",
-  title: "Istraživač · 5–6 godina",
+  ageBand: "5-6",
 } as const;
 
 describe("HomeScreen, signed out", () => {

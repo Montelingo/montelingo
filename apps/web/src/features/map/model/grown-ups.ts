@@ -28,7 +28,7 @@ export type RegionProgress = {
 
 export type GrownUpsData = {
   /** The child, or the placeholder explorer (see `MeData`). */
-  explorer: Pick<Explorer, "name" | "avatar">;
+  explorer: { name: string | null; avatar: Explorer["avatar"] };
   /** Every region, in content order. */
   regions: RegionProgress[];
   /** The counts, or `null` when progress failed. */

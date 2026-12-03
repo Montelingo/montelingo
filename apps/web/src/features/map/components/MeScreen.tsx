@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { GrownUpsGateButton } from "@/features/grown-ups";
@@ -76,6 +77,7 @@ export function MeScreen({
   needsRetry,
   canSwitchPlayer,
 }: MeData) {
+  const t = useTranslations("profile.explorer");
   return (
     <div
       data-map-screen
@@ -101,11 +103,11 @@ export function MeScreen({
               />
             </div>
             <h1 className="break-words text-4xl font-bold leading-tight text-kid-ink">
-              {explorer.name}
+              {explorer.name ?? t("placeholderName")}
             </h1>
-            {explorer.title !== null ? (
+            {explorer.ageBand !== null ? (
               <p className="text-lg font-medium text-kid-muted">
-                {explorer.title}
+                {t(`bands.${explorer.ageBand}`)}
               </p>
             ) : null}
           </header>

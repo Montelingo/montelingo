@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { createTranslator } from "next-intl";
 import { type ReactNode, useId } from "react";
 
 import { GROWN_UPS_CARD, ICON_BUTTON } from "@/components/ui/kid-styles";
 import { avatarSrc } from "@/features/profile/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
+import { MESSAGES } from "@/i18n/messages";
+import { MONTENEGRIN } from "@/lib/locale";
 
 import { CONTENT_LANG } from "../model/content";
 import {
@@ -16,6 +19,14 @@ import {
 import { ME_PATH } from "../model/paths";
 import { ChromeIcon } from "./ChromeIcon";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
+
+// The area is still typed in Montenegrin (#322), so the placeholder child's
+// name is the Montenegrin one in any interface language.
+const MONTENEGRIN_EXPLORER = createTranslator({
+  locale: MONTENEGRIN,
+  messages: MESSAGES.me,
+  namespace: "profile.explorer",
+});
 
 type GrownUpsAreaProps = Omit<GrownUpsData, "players"> & {
   /** The account's email, from `auth/me`. */
@@ -89,7 +100,8 @@ export function GrownUpsArea({
               id={progressId}
               className="min-w-0 break-words text-2xl font-semibold leading-tight text-kid-ink"
             >
-              Napredak: {explorer.name}
+              Napredak:{" "}
+              {explorer.name ?? MONTENEGRIN_EXPLORER("placeholderName")}
             </h2>
           </div>
           <ul className="flex flex-col gap-2.5">

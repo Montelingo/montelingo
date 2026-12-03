@@ -176,6 +176,24 @@
       "title": "Ready to explore!",
       "firstStop": "First stop: <word>{place}</word>, <word>{region}</word>.",
       "start": "Let’s go!"
+    },
+    "explorer": {
+      "placeholderName": "Explorer",
+      "bands": {
+        "3-4": "Little explorer · ages 3–4",
+        "5-6": "Explorer · ages 5–6",
+        "7": "Big explorer · age 7"
+      }
+    },
+    "players": {
+      "pageTitle": "Who’s playing?",
+      "title": "Who’s playing?",
+      "nowPlaying": "playing now",
+      "back": "Back",
+      "switchFailed": "Couldn’t switch players. Try again.",
+      "cardTitle": "Players",
+      "add": "Add",
+      "addLabel": "Add a player"
     }
   },
   "learner": {
