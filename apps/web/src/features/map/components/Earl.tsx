@@ -20,6 +20,24 @@ const CHEEK = "#FF8FA3";
 const SHOULDERS = { left: [26, 77], right: [94, 77] } as const;
 
 /**
+ * Earl standing still, `height` px tall, for a screen of his own such as the
+ * offline screen. Decorative: the screen's words say what it means.
+ */
+export function EarlPicture({ height }: { height: number }) {
+  return (
+    <svg
+      viewBox={`0 0 ${EARL_ART_WIDTH} ${EARL_ART_HEIGHT}`}
+      width={(height * EARL_ART_WIDTH) / EARL_ART_HEIGHT}
+      height={height}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <EarlArt />
+    </svg>
+  );
+}
+
+/**
  * Earl's art, his wings raised by `wing` degrees from rest: the left one
  * turns clockwise about its shoulder, the right one the other way.
  */
