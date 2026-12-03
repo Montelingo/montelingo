@@ -125,7 +125,13 @@ export function EarlOnMap({ earl }: { earl: EarlState }) {
   const { frame, phase } = earl;
   const { cx, cy, height, tilt, shadow } = frame;
   return (
-    <g data-testid="earl" aria-hidden="true" className="pointer-events-none">
+    <g
+      data-testid="earl"
+      // For the E2E tests (#363), which wait for him to land.
+      data-phase={phase}
+      aria-hidden="true"
+      className="pointer-events-none"
+    >
       {phase === "flying" ? (
         <ellipse
           cx={shadow.cx}

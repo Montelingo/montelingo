@@ -22,7 +22,7 @@ const NA_PLAZI_WORDS = [
 // The happy path of phase 1: a new learner signs up, signs in, and reaches
 // the first words. Then a grown-up opens the Ja tab, passes the gate into
 // the grown-ups area (#180) and logs out from it (#185). Each run makes its own account, so runs never
-// share progress. Sign-up is rate limited per IP (10 an hour), so #180 and
+// share progress. Sign-up is rate limited per IP (tests/e2e/README.md), so #180 and
 // #185 share this test's account: README.md has how the suite shares them.
 test("a new learner reaches Budva's first words, and a grown-up opens the grown-ups area and logs out (#180, #185)", async ({
   page,

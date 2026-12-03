@@ -448,7 +448,7 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     expectLessonNextAndMemoryLocked(page));
 
   // The tablets are the projects; a phone is checked once, from portrait, so
-  // it costs no sign-up of its own (10 an hour an IP gets).
+  // it costs no sign-up of its own (see the budget in tests/e2e/README.md).
   await test.step("the same on a phone (#345)", async () => {
     // Not test.skip(): inside a step, it would skip the rest of the test.
     if (test.info().project.name !== "tablet-portrait") {
