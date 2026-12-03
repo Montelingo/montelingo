@@ -117,7 +117,9 @@ describe("RegionScreen", () => {
     );
 
     expect(router.push).not.toHaveBeenCalled();
-    expect(screen.getByText("Mjesto Kotor još nije otvoreno.")).toBeVisible();
+    expect(
+      screen.getByText("Put za Kotor još nije otvoren. Prvo završi Budvu."),
+    ).toBeVisible();
   });
 
   it("still shows the other regions, to go to", () => {

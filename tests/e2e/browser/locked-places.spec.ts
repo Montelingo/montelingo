@@ -6,7 +6,7 @@ import { setUpProfileAndOpenMap } from "./profile";
 
 // For local repeated runs, provide an existing account via E2E_EMAIL and
 // E2E_PASSWORD. CI without those variables still verifies new-account state.
-test("locked regions and places cannot be opened, including by URL (#104)", async ({
+test("locked regions and places cannot be opened, including by URL, and say why (#104, #373)", async ({
   page,
 }) => {
   const existingEmail = process.env.E2E_EMAIL;
@@ -82,6 +82,12 @@ test("locked regions and places cannot be opened, including by URL (#104)", asyn
     await expect(kotor).toHaveAttribute("aria-disabled", "true");
     await kotor.dispatchEvent("click");
     await expect(page).toHaveURL("/play/coast");
+    // It says why, and which place to finish first (#373).
+    await expect(
+      page.getByRole("status").filter({
+        hasText: "Put za Kotor još nije otvoren. Prvo završi Budvu.",
+      }),
+    ).toBeVisible();
   });
 
   await test.step("direct Kotor URL cannot reveal words", async () => {

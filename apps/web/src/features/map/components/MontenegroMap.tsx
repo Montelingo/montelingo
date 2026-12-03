@@ -15,6 +15,7 @@ import { useNavigate } from "@/lib/use-navigate";
 
 import { useEarlFlight } from "../hooks/use-earl-flight";
 import { CONTENT_LANG } from "../model/content";
+import { lockedMessage } from "../model/locked-message";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import {
   BASE_MARKER_RADIUS,
@@ -116,6 +117,8 @@ export function MontenegroMap({
   const openRegionIds = new Set(
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
+  // The place to finish first, for a locked place's or region's message.
+  const nextPlace = places.find(({ isNext }) => isNext) ?? null;
   function say(text: string) {
     setMessage((previous) => ({ text, key: (previous?.key ?? 0) + 1 }));
   }
@@ -220,7 +223,7 @@ export function MontenegroMap({
                 activate(
                   () => navigate.push(region.href),
                   isOpenState(region.state),
-                  `Regija ${region.name} još nije otvorena.`,
+                  lockedMessage(region, nextPlace),
                 )
               }
             />
@@ -242,7 +245,7 @@ export function MontenegroMap({
                       activate(
                         () => openLevelCard(levelCardHref(place), navigate),
                         isOpenState(place.state),
-                        `Mjesto ${place.name} još nije otvoreno.`,
+                        lockedMessage(place, nextPlace),
                       )
                     }
                   />

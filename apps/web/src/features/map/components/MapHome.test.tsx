@@ -114,13 +114,36 @@ describe("MapHome", () => {
 
     expect(router.push).not.toHaveBeenCalled();
     expect(
-      screen.getByText("Regija Centralna Crna Gora još nije otvorena."),
+      screen.getByText(
+        "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.",
+      ),
     ).toBeVisible();
   });
 
+  it("says it from the keyboard too, to screen readers, through its status region (#373)", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    within(theMap())
+      .getByRole("link", { name: "Sjever i planine, zaključano" })
+      .focus();
+
+    await user.keyboard("{Enter}");
+
+    expect(router.push).not.toHaveBeenCalled();
+    const frame = theMap().parentElement;
+    if (frame === null) {
+      throw new Error("Expected the map in its frame.");
+    }
+    expect(within(frame).getByRole("status")).toHaveTextContent(
+      "Put za Sjever i planine još nije otvoren. Prvo završi Budvu.",
+    );
+  });
+
   describe("hiding its messages", () => {
-    const centralLocked = "Regija Centralna Crna Gora još nije otvorena.";
-    const northLocked = "Regija Sjever i planine još nije otvorena.";
+    const centralLocked =
+      "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.";
+    const northLocked =
+      "Put za Sjever i planine još nije otvoren. Prvo završi Budvu.";
     const regionNotice = MAP_NOTICES["region-locked"];
 
     function link(name: string) {
@@ -258,7 +281,8 @@ describe("MapHome", () => {
     it("keeps the retry until it is tapped away, and lets it work while other messages show", () => {
       renderHome(failed, "region-locked");
       tap(link("Obala, nije učitano"));
-      const lockedCoast = "Regija Obala još nije otvorena.";
+      // Progress failed, so there is no next place to name.
+      const lockedCoast = "Put za Obalu još nije otvoren.";
       announceNotices();
       const retry = screen.getByRole("button", { name: "Try again" });
 
