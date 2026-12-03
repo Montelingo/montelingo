@@ -36,7 +36,7 @@ describe("the name step", () => {
 
   it.each(["", "   "])("stays and asks for a name when it is %j", (name) => {
     expect(run({ type: "name-changed", name }, { type: "next" })).toMatchObject(
-      { step: "who", error: "Dodaj ime" },
+      { step: "who", error: "noName" },
     );
   });
 
@@ -48,7 +48,7 @@ describe("the name step", () => {
 
     expect(state).toMatchObject({
       step: "who",
-      error: `Ime može imati najviše ${NAME_MAX_LENGTH} slova`,
+      error: "longName",
     });
   });
 
@@ -75,7 +75,7 @@ describe("the age step", () => {
   it("asks for a band when none is picked", () => {
     expect(run(...NAMED, { type: "next" })).toMatchObject({
       step: "age",
-      error: "Odaberi uzrast",
+      error: "noBand",
     });
   });
 
@@ -139,7 +139,7 @@ describe("saving", () => {
     expect(setupReducer(saving, { type: "save-failed" })).toMatchObject({
       step: "age",
       saving: false,
-      error: "Nije sačuvano. Pokušaj ponovo.",
+      error: "saveFailed",
     });
   });
 

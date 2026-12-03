@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { Dispatch, FormEvent, ReactNode, Ref } from "react";
 
 import type { SetupAction, SetupState } from "../model/setup";
@@ -29,6 +30,7 @@ export function SetupSteps({
   onCancel,
   art,
 }: SetupStepsProps) {
+  const t = useTranslations("profile.setup");
   return (
     <SetupFrame
       step={state.step === "who" ? 1 : 2}
@@ -60,7 +62,7 @@ export function SetupSteps({
           disabled={state.saving}
           className={`${PRIMARY_BUTTON} mt-auto`}
         >
-          {state.saving ? "Čuvam…" : "Dalje"}
+          {state.saving ? t("saving") : t("next")}
         </button>
       </form>
     </SetupFrame>

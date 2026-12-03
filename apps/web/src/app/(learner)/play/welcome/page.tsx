@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { PLAY_PATH } from "@/features/auth/edge";
 import { MapArt } from "@/features/map";
@@ -8,9 +9,10 @@ import { type FirstStop, ProfileSetup } from "@/features/profile";
 import { PROFILE_SETUP_PATH } from "@/features/profile/edge";
 import { getProfile } from "@/features/profile/server";
 
-export const metadata: Metadata = {
-  title: "Ko istražuje?",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("profile.setup");
+  return { title: t("pageTitle") };
+}
 
 // The child's profile setup (#118). The map (play/page.tsx) sends a profile
 // that is not set up here; one that is set up has nothing to do here and goes

@@ -132,5 +132,55 @@
     "title": "Stranica se nije otvorila.",
     "description": "Provjeri internet vezu i pokušaj ponovo.",
     "retry": "Pokušaj ponovo"
+  },
+  "profile": {
+    "setup": {
+      "pageTitle": "Ko istražuje?",
+      "back": "Nazad",
+      "next": "Dalje",
+      "saving": "Čuvam…",
+      "addPlayer": "Dodaj igrača"
+    },
+    "who": {
+      "title": "Ko istražuje?",
+      "nameLabel": "Ime djeteta",
+      "namePlaceholder": "Upiši ime",
+      "nickname": "Može i nadimak.",
+      "hint": "Ovo vidiš samo ti",
+      "buddy": "Izaberi drugara"
+    },
+    "avatars": {
+      "fox": "Lisica",
+      "bear": "Medo",
+      "bunny": "Zeko",
+      "frog": "Žaba",
+      "owl": "Sova",
+      "cat": "Maca"
+    },
+    "age": {
+      "title": "Koliko godina ima {name}?",
+      "lead": "Izabraćemo riječi i igre po mjeri.",
+      "bands": {
+        "3-4": "Mali istraživač · slike i zvuci",
+        "5-6": "Istraživač · prve riječi",
+        "7": "Veliki istraživač · kratke rečenice"
+      }
+    },
+    "errors": {
+      "noName": "Dodaj ime",
+      "longName": "Ime može imati najviše {max} slova",
+      "noBand": "Odaberi uzrast",
+      "saveFailed": "Nije sačuvano. Pokušaj ponovo."
+    },
+    "ready": {
+      "title": "Spremni za istraživanje!",
+      "firstStop": "Prva stanica: <word>{place}</word>, <word>{region}</word>.",
+      "start": "Krenimo!"
+    }
+  },
+  "learner": {
+    "welcomeFrame": {
+      "tagline": "Mali istraživači, velike riječi"
+    }
   }
 }
