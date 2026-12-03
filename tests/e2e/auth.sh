@@ -211,7 +211,7 @@ check_new_account_map() {
   check_page_redirect "Locked region leads back to the map" "/play/central" \
     "/play?notice=region-locked"
   check_contains "Map says why after a locked region" \
-    "$(signed_in_page "/play?notice=region-locked")" "That region isn’t open yet."
+    "$(signed_in_page "/play?notice=region-locked")" "Ta regija još nije otvorena."
   # Thrown inside the page's Suspense boundary, notFound() streams as a
   # not-found marker, and the browser renders (learner)/not-found.tsx from the
   # payload. The marker tells it apart from the error boundary.
