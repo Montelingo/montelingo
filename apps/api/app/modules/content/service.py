@@ -23,6 +23,7 @@ class ContentService:
         return domain.RegionDetailRead(
             slug=region.slug,
             name=region.name,
+            name_en=region.name_en,
             locations=tuple(locations),
         )
 

@@ -17,6 +17,7 @@ async def test_map_content_requires_starting_location(
     region = Region(
         slug="coast",
         name="Coast",
+        name_en="Coast",
         position=1,
     )
     db_session.add(region)
@@ -39,11 +40,27 @@ async def test_map_content_requires_starting_location(
         await read_map_content(db_session)
 
 
+async def test_map_content_has_both_region_names(db_session: AsyncSession) -> None:
+    region = Region(slug="coast", name="Obala", name_en="The Coast", position=1)
+    db_session.add(region)
+    await db_session.flush()
+    db_session.add(
+        Location(region_id=region.id, slug="budva", name="Budva", position=1, is_start=True)
+    )
+    await db_session.flush()
+
+    content, _ = await read_map_content(db_session)
+
+    assert [(r.slug, r.name, r.name_en) for r in content.regions] == [
+        ("coast", "Obala", "The Coast")
+    ]
+
+
 async def test_map_chapters_follow_the_map_order(
     db_session: AsyncSession,
 ) -> None:
-    north = Region(slug="north", name="North", position=2)
-    coast = Region(slug="coast", name="Coast", position=1)
+    north = Region(slug="north", name="North", name_en="North", position=2)
+    coast = Region(slug="coast", name="Coast", name_en="Coast", position=1)
     db_session.add_all([north, coast])
     await db_session.flush()
 
@@ -54,10 +71,22 @@ async def test_map_chapters_follow_the_map_order(
     await db_session.flush()
 
     # Recording order differs from the map order on purpose.
-    forest = Chapter(location_id=kolasin.id, slug="kolasin-forest", title="Šuma", position=1)
-    walls = Chapter(location_id=kotor.id, slug="kotor-walls", title="Zidine", position=2)
-    old_town = Chapter(location_id=budva.id, slug="budva-old-town", title="Stari grad", position=4)
-    beach = Chapter(location_id=budva.id, slug="budva-beach", title="Na plaži", position=3)
+    forest = Chapter(
+        location_id=kolasin.id, slug="kolasin-forest", title="Šuma", title_en="Šuma", position=1
+    )
+    walls = Chapter(
+        location_id=kotor.id, slug="kotor-walls", title="Zidine", title_en="Zidine", position=2
+    )
+    old_town = Chapter(
+        location_id=budva.id,
+        slug="budva-old-town",
+        title="Stari grad",
+        title_en="Stari grad",
+        position=4,
+    )
+    beach = Chapter(
+        location_id=budva.id, slug="budva-beach", title="Na plaži", title_en="Na plaži", position=3
+    )
     db_session.add_all([forest, walls, old_town, beach])
     await db_session.flush()
 
@@ -74,7 +103,7 @@ async def test_map_chapters_follow_the_map_order(
 async def test_map_chapters_count_their_words(
     db_session: AsyncSession,
 ) -> None:
-    coast = Region(slug="coast", name="Coast", position=1)
+    coast = Region(slug="coast", name="Coast", name_en="Coast", position=1)
     db_session.add(coast)
     await db_session.flush()
 
@@ -82,8 +111,16 @@ async def test_map_chapters_count_their_words(
     db_session.add(budva)
     await db_session.flush()
 
-    beach = Chapter(location_id=budva.id, slug="budva-beach", title="Na plaži", position=1)
-    old_town = Chapter(location_id=budva.id, slug="budva-old-town", title="Stari grad", position=2)
+    beach = Chapter(
+        location_id=budva.id, slug="budva-beach", title="Na plaži", title_en="Na plaži", position=1
+    )
+    old_town = Chapter(
+        location_id=budva.id,
+        slug="budva-old-town",
+        title="Stari grad",
+        title_en="Stari grad",
+        position=2,
+    )
     db_session.add_all([beach, old_town])
     await db_session.flush()
 

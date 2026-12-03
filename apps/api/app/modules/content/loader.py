@@ -82,7 +82,7 @@ def _parse_regions(
     for index, raw in enumerate(_list(data.get("regions"), "regions")):
         where = f"regions[{index}]"
         item = _obj(raw, where)
-        _check_keys(item, {"slug", "name"}, where)
+        _check_keys(item, {"slug", "name", "name_en"}, where)
         slug = _slug(item, "slug", where)
         _register_slug(slug, used_slugs, where)
 
@@ -90,6 +90,7 @@ def _parse_regions(
             Region(
                 slug=slug,
                 name=_string(item, "name", where),
+                name_en=_string(item, "name_en", where),
             )
         )
 
@@ -188,11 +189,12 @@ def _parse_chapters(
     for index, raw in enumerate(_list(data.get("chapters"), "chapters")):
         where = f"chapters[{index}]"
         item = _obj(raw, where)
-        _check_keys(item, {"slug", "title", "location_slug", "words"}, where)
+        _check_keys(item, {"slug", "title", "title_en", "location_slug", "words"}, where)
         slug = _slug(item, "slug", where)
         _register_slug(slug, used_slugs, where)
 
         title = _string(item, "title", where)
+        title_en = _string(item, "title_en", where)
         location_slug = _slug(item, "location_slug", where)
         if location_slug not in location_slugs:
             _fail(
@@ -214,6 +216,7 @@ def _parse_chapters(
             Chapter(
                 slug=slug,
                 title=title,
+                title_en=title_en,
                 location_slug=location_slug,
                 words=words,
             )

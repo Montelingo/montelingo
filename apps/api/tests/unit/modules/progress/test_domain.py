@@ -20,8 +20,8 @@ def example_content() -> Content:
     return Content(
         starting_location="budva",
         regions=(
-            Region(slug="coast", name="Coast"),
-            Region(slug="north", name="North"),
+            Region(slug="coast", name="Coast", name_en="Coast"),
+            Region(slug="north", name="North", name_en="North"),
         ),
         locations=(
             Location(
@@ -180,8 +180,8 @@ def test_empty_region_is_locked() -> None:
     content = Content(
         starting_location="budva",
         regions=(
-            Region(slug="coast", name="Coast"),
-            Region(slug="empty", name="Empty"),
+            Region(slug="coast", name="Coast", name_en="Coast"),
+            Region(slug="empty", name="Empty", name_en="Empty"),
         ),
         locations=(
             Location(

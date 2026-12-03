@@ -21,7 +21,10 @@ NOW = datetime(2026, 11, 25, tzinfo=UTC)
 
 CONTENT = Content(
     starting_location="budva",
-    regions=(Region(slug="coast", name="Primorje"), Region(slug="north", name="Sjever")),
+    regions=(
+        Region(slug="coast", name="Primorje", name_en="Primorje"),
+        Region(slug="north", name="Sjever", name_en="Sjever"),
+    ),
     locations=(
         Location(slug="budva", name="Budva", region_slug="coast", is_starting=True),
         Location(slug="kotor", name="Kotor", region_slug="coast", is_starting=False),

@@ -4,12 +4,13 @@ This is the approved list of regions, locations and chapters for phase 1. The vo
 
 ## Sign-off
 
-| Check                                            | Who    | Date   |
-| ------------------------------------------------ | ------ | ------ |
-| Language review (Montenegrin standard, spelling) | `TODO` | `TODO` |
-| Product                                          | `TODO` | `TODO` |
-| Frontend                                         | `TODO` | `TODO` |
-| Design                                           | `TODO` | `TODO` |
+| Check                                                        | Who    | Date   |
+| ------------------------------------------------------------ | ------ | ------ |
+| Language review (Montenegrin standard, spelling)             | `TODO` | `TODO` |
+| English titles (chapters and regions, Figma copy, team lead) | `TODO` | `TODO` |
+| Product                                                      | `TODO` | `TODO` |
+| Frontend                                                     | `TODO` | `TODO` |
+| Design                                                       | `TODO` | `TODO` |
 
 The language review changed `TODO: no words / the words listed in #NN`.
 
@@ -23,48 +24,50 @@ The starting location is **Budva** (`budva`). In phase 1 it is the only `availab
 
 IDs use English kebab-case, as the [SVG map contract](map-contract.md) requires.
 
-| Region              | ID        | Locations (ID)                                                                                                                                   | Chapters | Words   |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------- |
-| Obala               | `coast`   | Budva (`budva`), Kotor (`kotor`), Ulcinj (`ulcinj`), Herceg Novi (`herceg-novi`), Tivat (`tivat`), Bar (`bar`)                                   | 10       | 1–100   |
-| Centralna Crna Gora | `central` | Podgorica (`podgorica`), Cetinje (`cetinje`), Nikšić (`niksic`), Danilovgrad (`danilovgrad`), Skadarsko jezero (`skadar-lake`)                   | 10       | 101–200 |
-| Sjever i planine    | `north`   | Durmitor / Žabljak (`durmitor`), Kolašin (`kolasin`), Berane (`berane`), Bijelo Polje (`bijelo-polje`), Pljevlja (`pljevlja`), Rožaje (`rozaje`) | 10       | 201–300 |
+| Region              | English        | ID        | Locations (ID)                                                                                                                                   | Chapters | Words   |
+| ------------------- | -------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------- |
+| Obala               | The Coast      | `coast`   | Budva (`budva`), Kotor (`kotor`), Ulcinj (`ulcinj`), Herceg Novi (`herceg-novi`), Tivat (`tivat`), Bar (`bar`)                                   | 10       | 1–100   |
+| Centralna Crna Gora | The Heartland  | `central` | Podgorica (`podgorica`), Cetinje (`cetinje`), Nikšić (`niksic`), Danilovgrad (`danilovgrad`), Skadarsko jezero (`skadar-lake`)                   | 10       | 101–200 |
+| Sjever i planine    | The Wild North | `north`   | Durmitor / Žabljak (`durmitor`), Kolašin (`kolasin`), Berane (`berane`), Bijelo Polje (`bijelo-polje`), Pljevlja (`pljevlja`), Rožaje (`rozaje`) | 10       | 201–300 |
 
 ## Chapters
 
+Chapter titles and region names have an English text for English screens ([ADR 0011](../adr/0011-interface-language.md)). Location names and words are never translated. The English region names follow the Figma design.
+
 Chapters are listed in recording order. A word's number is also the name of its future audio file, so word 27 is `0027.mp3`.
 
-| #   | Location       | Chapter ID                    | Title                    | Words   |
-| --- | -------------- | ----------------------------- | ------------------------ | ------- |
-| 1   | `budva`        | `budva-beach`                 | Na plaži                 | 1–10    |
-| 2   | `kotor`        | `kotor-harbour`               | U luci                   | 11–20   |
-| 3   | `ulcinj`       | `ulcinj-sea-animals`          | Morske životinje         | 21–30   |
-| 4   | `herceg-novi`  | `herceg-novi-seaside-walk`    | Šetnja uz more           | 31–40   |
-| 5   | `tivat`        | `tivat-travel`                | Putujemo                 | 41–50   |
-| 6   | `bar`          | `bar-market-fruit`            | Voće na pijaci           | 51–60   |
-| 7   | `budva`        | `budva-summer-clothes`        | Ljeto i odjeća           | 61–70   |
-| 8   | `kotor`        | `kotor-colours`               | Boje oko nas             | 71–80   |
-| 9   | `ulcinj`       | `ulcinj-play`                 | Igramo se                | 81–90   |
-| 10  | `herceg-novi`  | `herceg-novi-seaside-actions` | Šta radimo na obali      | 91–100  |
-| 11  | `podgorica`    | `podgorica-home`              | Kod kuće                 | 101–110 |
-| 12  | `cetinje`      | `cetinje-family`              | Porodica                 | 111–120 |
-| 13  | `niksic`       | `niksic-at-the-table`         | Za stolom                | 121–130 |
-| 14  | `podgorica`    | `podgorica-vegetables`        | Povrće i ručak           | 131–140 |
-| 15  | `podgorica`    | `podgorica-kitchen`           | U kuhinji                | 141–150 |
-| 16  | `cetinje`      | `cetinje-body`                | Moje tijelo              | 151–160 |
-| 17  | `danilovgrad`  | `danilovgrad-getting-dressed` | Oblačimo se              | 161–170 |
-| 18  | `podgorica`    | `podgorica-kindergarten`      | U vrtiću                 | 171–180 |
-| 19  | `cetinje`      | `cetinje-music`               | Muzika i slavlje         | 181–190 |
-| 20  | `skadar-lake`  | `skadar-lake-lakeside`        | Pored jezera             | 191–200 |
-| 21  | `durmitor`     | `durmitor-mountain`           | Na planini               | 201–210 |
-| 22  | `kolasin`      | `kolasin-forest`              | U šumi                   | 211–220 |
-| 23  | `berane`       | `berane-forest-animals`       | Šumske životinje         | 221–230 |
-| 24  | `bijelo-polje` | `bijelo-polje-village`        | Na selu                  | 231–240 |
-| 25  | `pljevlja`     | `pljevlja-farmyard`           | Seosko dvorište          | 241–250 |
-| 26  | `kolasin`      | `kolasin-meadow`              | Livada i mali stanovnici | 251–260 |
-| 27  | `durmitor`     | `durmitor-weather`            | Vrijeme i priroda        | 261–270 |
-| 28  | `rozaje`       | `rozaje-winter`               | Zima i topla odjeća      | 271–280 |
-| 29  | `berane`       | `berane-counting`             | Brojimo                  | 281–290 |
-| 30  | `bijelo-polje` | `bijelo-polje-daily-actions`  | Svakodnevne radnje       | 291–300 |
+| #   | Location       | Chapter ID                    | Title                    | English                             | Words   |
+| --- | -------------- | ----------------------------- | ------------------------ | ----------------------------------- | ------- |
+| 1   | `budva`        | `budva-beach`                 | Na plaži                 | At the beach                        | 1–10    |
+| 2   | `kotor`        | `kotor-harbour`               | U luci                   | In the harbour                      | 11–20   |
+| 3   | `ulcinj`       | `ulcinj-sea-animals`          | Morske životinje         | Sea animals                         | 21–30   |
+| 4   | `herceg-novi`  | `herceg-novi-seaside-walk`    | Šetnja uz more           | A walk by the sea                   | 31–40   |
+| 5   | `tivat`        | `tivat-travel`                | Putujemo                 | Let’s travel                        | 41–50   |
+| 6   | `bar`          | `bar-market-fruit`            | Voće na pijaci           | Fruit at the market                 | 51–60   |
+| 7   | `budva`        | `budva-summer-clothes`        | Ljeto i odjeća           | Summer clothes                      | 61–70   |
+| 8   | `kotor`        | `kotor-colours`               | Boje oko nas             | Colours around us                   | 71–80   |
+| 9   | `ulcinj`       | `ulcinj-play`                 | Igramo se                | Let’s play                          | 81–90   |
+| 10  | `herceg-novi`  | `herceg-novi-seaside-actions` | Šta radimo na obali      | At the seaside                      | 91–100  |
+| 11  | `podgorica`    | `podgorica-home`              | Kod kuće                 | At home                             | 101–110 |
+| 12  | `cetinje`      | `cetinje-family`              | Porodica                 | Family                              | 111–120 |
+| 13  | `niksic`       | `niksic-at-the-table`         | Za stolom                | At the table                        | 121–130 |
+| 14  | `podgorica`    | `podgorica-vegetables`        | Povrće i ručak           | Vegetables and lunch                | 131–140 |
+| 15  | `podgorica`    | `podgorica-kitchen`           | U kuhinji                | In the kitchen                      | 141–150 |
+| 16  | `cetinje`      | `cetinje-body`                | Moje tijelo              | My body                             | 151–160 |
+| 17  | `danilovgrad`  | `danilovgrad-getting-dressed` | Oblačimo se              | Getting dressed                     | 161–170 |
+| 18  | `podgorica`    | `podgorica-kindergarten`      | U vrtiću                 | At kindergarten                     | 171–180 |
+| 19  | `cetinje`      | `cetinje-music`               | Muzika i slavlje         | Music and celebrations              | 181–190 |
+| 20  | `skadar-lake`  | `skadar-lake-lakeside`        | Pored jezera             | By the lake                         | 191–200 |
+| 21  | `durmitor`     | `durmitor-mountain`           | Na planini               | On the mountain                     | 201–210 |
+| 22  | `kolasin`      | `kolasin-forest`              | U šumi                   | In the forest                       | 211–220 |
+| 23  | `berane`       | `berane-forest-animals`       | Šumske životinje         | Forest animals                      | 221–230 |
+| 24  | `bijelo-polje` | `bijelo-polje-village`        | Na selu                  | In the village                      | 231–240 |
+| 25  | `pljevlja`     | `pljevlja-farmyard`           | Seosko dvorište          | The farmyard                        | 241–250 |
+| 26  | `kolasin`      | `kolasin-meadow`              | Livada i mali stanovnici | The meadow and its little creatures | 251–260 |
+| 27  | `durmitor`     | `durmitor-weather`            | Vrijeme i priroda        | Weather and nature                  | 261–270 |
+| 28  | `rozaje`       | `rozaje-winter`               | Zima i topla odjeća      | Winter and warm clothes             | 271–280 |
+| 29  | `berane`       | `berane-counting`             | Brojimo                  | Let’s count                         | 281–290 |
+| 30  | `bijelo-polje` | `bijelo-polje-daily-actions`  | Svakodnevne radnje       | Every day                           | 291–300 |
 
 ## Notes for the illustrator
 

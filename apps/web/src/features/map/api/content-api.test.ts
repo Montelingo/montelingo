@@ -99,7 +99,13 @@ function makeLocation(
     name: "Budva",
     region_id: "coast",
     chapters: [
-      { id: "the-sea", title: "The sea", position: 3, words: [makeWord()] },
+      {
+        id: "the-sea",
+        title: "The sea",
+        title_en: "The sea",
+        position: 3,
+        words: [makeWord()],
+      },
     ],
     ...overrides,
   };
@@ -148,8 +154,18 @@ describe("fetchRegions", () => {
     fetchMock.mockResolvedValue(
       jsonResponse(200, {
         items: [
-          { id: "coast", name: "Coast", location_count: 7 },
-          { id: "north", name: "North", location_count: 5 },
+          {
+            id: "coast",
+            name: "Coast",
+            name_en: "The Coast",
+            location_count: 7,
+          },
+          {
+            id: "north",
+            name: "North",
+            name_en: "The North",
+            location_count: 5,
+          },
         ],
         page: { has_more: false, next_cursor: null },
       }),
@@ -164,7 +180,14 @@ describe("fetchRegions", () => {
   it("throws when the response breaks the contract", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(200, {
-        items: [{ id: "Coast!", name: "Coast", location_count: 7 }],
+        items: [
+          {
+            id: "Coast!",
+            name: "Coast",
+            name_en: "The Coast",
+            location_count: 7,
+          },
+        ],
         page: { has_more: false, next_cursor: null },
       }),
     );
@@ -175,7 +198,14 @@ describe("fetchRegions", () => {
   it("throws when the regions do not fit on one page", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(200, {
-        items: [{ id: "coast", name: "Coast", location_count: 7 }],
+        items: [
+          {
+            id: "coast",
+            name: "Coast",
+            name_en: "The Coast",
+            location_count: 7,
+          },
+        ],
         page: { has_more: true, next_cursor: "next" },
       }),
     );
@@ -201,7 +231,12 @@ describe("fetchRegions", () => {
 describe("fetchRegion", () => {
   it("asks the API for one region with the incoming cookies", async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(200, { id: "coast", name: "Coast", locations: [] }),
+      jsonResponse(200, {
+        id: "coast",
+        name: "Coast",
+        name_en: "The Coast",
+        locations: [],
+      }),
     );
 
     await fetchRegion("coast");
@@ -215,6 +250,7 @@ describe("fetchRegion", () => {
       jsonResponse(200, {
         id: "coast",
         name: "Coast",
+        name_en: "The Coast",
         locations: [makeLocationSummary()],
       }),
     );
@@ -255,6 +291,7 @@ describe("fetchRegion", () => {
       jsonResponse(200, {
         id: "coast",
         name: "Coast",
+        name_en: "The Coast",
         locations: [makeLocationSummary({ word_count: -1 })],
       }),
     );
@@ -306,6 +343,7 @@ describe("fetchLocation", () => {
     const chapter = (position: number, numbers: readonly number[]) => ({
       id: `chapter-${position}`,
       title: `Chapter ${position}`,
+      title_en: `Chapter ${position}`,
       position,
       words: numbers.map((number) => makeWord({ number })),
     });
@@ -347,6 +385,7 @@ describe("fetchLocation", () => {
             {
               id: "the-sea",
               title: "The sea",
+              title_en: "The sea",
               position: 3,
               words: [makeWord({ id: "27" })],
             },
@@ -382,6 +421,7 @@ describe("fetchLocation", () => {
             {
               id: "the-sea",
               title: "The sea",
+              title_en: "The sea",
               position: 3,
               words: [makeWord({ number: 0 })],
             },

@@ -11,14 +11,16 @@ from app.modules.content.service import ContentService
 
 class FakeContentRepository:
     def __init__(self) -> None:
-        self.region = domain.RegionRecord(id=uuid4(), slug="north", name="North")
+        self.region = domain.RegionRecord(id=uuid4(), slug="north", name="North", name_en="North")
         self.location = domain.LocationRecord(
             id=uuid4(), slug="city", name="City", region_slug="north"
         )
         self.word = domain.WordRead(id=uuid4(), number=1, text="hello", note=None)
 
     async def list_regions(self) -> list[domain.RegionSummaryRead]:
-        return [domain.RegionSummaryRead(slug="north", name="North", location_count=1)]
+        return [
+            domain.RegionSummaryRead(slug="north", name="North", name_en="North", location_count=1)
+        ]
 
     async def get_region(self, slug: str) -> domain.RegionRecord | None:
         return self.region if slug == self.region.slug else None
@@ -44,7 +46,11 @@ class FakeContentRepository:
     async def list_location_chapters(self, location_id: UUID) -> list[domain.ChapterRead]:
         if location_id != self.location.id:
             return []
-        return [domain.ChapterRead(slug="basics", title="Basics", position=1, words=(self.word,))]
+        return [
+            domain.ChapterRead(
+                slug="basics", title="Basics", title_en="Basics", position=1, words=(self.word,)
+            )
+        ]
 
 
 async def test_list_regions() -> None:

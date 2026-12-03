@@ -26,10 +26,13 @@ async def read_map_content(
     """
 
     region_result = await session.execute(
-        select(Region.slug, Region.name).order_by(Region.position)
+        select(Region.slug, Region.name, Region.name_en).order_by(Region.position)
     )
 
-    regions = tuple(ContentRegion(slug=slug, name=name) for slug, name in region_result.all())
+    regions = tuple(
+        ContentRegion(slug=slug, name=name, name_en=name_en)
+        for slug, name, name_en in region_result.all()
+    )
 
     location_result = await session.execute(
         select(
