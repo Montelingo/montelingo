@@ -406,11 +406,12 @@ async function playMatch(page: Page) {
 // stars fill one step at a time, and replays earn hearts up to the daily cap
 // (#277, ADR 0009). On the way, a child's path through the new chapter: the
 // lesson marked next, a locked game answering a tap, the lesson's Bravo
-// leading on to Memory, and Memory next after it (#342–#345). The issues share
-// this test for its account, since sign-ups are limited (README.md). Each run signs
-// up a new one, so nothing is done yet. Sign-up, the lesson and three games
+// leading on to Memory, and Memory next after it (#342–#345); and Memory's
+// Bravo leading on to Match (#372). The issues share this test for its
+// account, since sign-ups are limited (README.md). Each run signs up a new
+// one, so nothing is done yet. Sign-up, the lesson and three games
 // take longer than the default 30 s.
-test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299, #342–#345)", async ({
+test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299, #342–#345, #372)", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -629,8 +630,12 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await expect(naPlaziCard(page)).toContainText("2 of 3 done");
   });
 
-  await test.step("play the memory game, opened by its URL: it saves", () =>
-    playMemory(page));
+  await test.step("play the memory game, opened by its URL: it saves, and its Bravo's yellow Spoji riječi leads to Match (#372)", async () => {
+    await playMemory(page);
+    const next = page.getByRole("link", { name: "Spoji riječi" });
+    await expect(next).toHaveAttribute("href", `${NA_PLAZI}/match`);
+    await expect(next).toHaveClass(/\bbg-kid-yellow\b/);
+  });
 
   // After a full reload, so what shows is the server's state, not the router's.
   await test.step("after a reload, the lesson is done and the game has a star", async () => {

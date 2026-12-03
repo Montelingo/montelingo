@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -51,16 +51,66 @@ async function renderPage(chapterId: string) {
   return render(await MemoryPage(pageProps("central", "podgorica", chapterId)));
 }
 
+/**
+ * Every pair of the board found, and "Bravo!" settled. Math.random just under
+ * 1 leaves the deal unshuffled, so cards 1 and 2 are a pair, 3 and 4, and so
+ * on. The timers are faked from here, so axe's stay real.
+ */
+function playToBravo() {
+  vi.useFakeTimers();
+  const cards = screen.getAllByRole("button", { name: /^karta \d+/ });
+  for (const card of cards) {
+    fireEvent.click(card);
+  }
+  act(() => {
+    vi.runAllTimers();
+  });
+}
+
+type ApiGame = { id: string; state: string };
+
+/** Progress with Match, in every chapter, as `match()` makes it, or left out. */
+function withMatch(match: () => ApiGame | null) {
+  const serve = fetchMock.getMockImplementation();
+  if (serve === undefined) {
+    throw new Error("serveApi() set no implementation");
+  }
+  fetchMock.mockImplementation(async (request) => {
+    const response = await serve(request);
+    if (new URL(request.url).pathname !== "/api/v1/progress") {
+      return response;
+    }
+    const body = (await response.json()) as {
+      chapters: { id: string; games: ApiGame[] }[];
+    };
+    return Response.json({
+      ...body,
+      chapters: body.chapters.map((chapter) => ({
+        ...chapter,
+        games: chapter.games.flatMap((game) => {
+          if (game.id !== "match") {
+            return [game];
+          }
+          const replaced = match();
+          return replaced === null ? [] : [replaced];
+        }),
+      })),
+    });
+  });
+}
+
 let consoleError: MockInstance<typeof console.error>;
 
 beforeEach(() => {
   vi.clearAllMocks();
   serveApi(fetchMock, "podgorica-open");
   consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
 });
 
 afterEach(() => {
-  consoleError.mockRestore();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("MemoryPage", () => {
@@ -77,6 +127,45 @@ describe("MemoryPage", () => {
     ).toHaveLength(12);
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
+  });
+
+  it("leads on from Bravo! to the chapter's Match, which the server opened (#372)", async () => {
+    await renderPage("podgorica-vegetables");
+
+    playToBravo();
+
+    expect(screen.getByRole("link", { name: "Spoji riječi" })).toHaveAttribute(
+      "href",
+      "/play/central/podgorica/podgorica-vegetables/match",
+    );
+  });
+
+  it("offers no Match from Bravo! while the server has Match locked", async () => {
+    withMatch(() => ({ id: "match", state: "locked" }));
+    await renderPage("podgorica-vegetables");
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Spoji riječi" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
+      "bg-kid-yellow",
+    );
+  });
+
+  it("offers no Match from Bravo! when the chapter's state does not list it", async () => {
+    withMatch(() => null);
+    await renderPage("podgorica-vegetables");
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Spoji riječi" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
+      "bg-kid-yellow",
+    );
   });
 
   it("marks the chapter's title as Montenegrin", async () => {

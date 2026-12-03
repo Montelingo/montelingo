@@ -40,6 +40,7 @@ function makeWords(): MemoryWord[] {
 const NO_SHUFFLE = () => 0.999;
 
 const PLACE_HREF = "/play/coast/kotor";
+const MATCH_HREF = "/play/coast/kotor/kotor-old-town/match";
 
 /**
  * A random source that keeps drawing, as `Math.random` does: the server's
@@ -426,6 +427,52 @@ describe("MemoryGame", () => {
     playToBravo();
 
     expect(screen.queryByText("Nova naljepnica")).not.toBeInTheDocument();
+  });
+
+  it("leads on to Match with a yellow Spoji riječi, the way back below in white (#372)", () => {
+    renderGame({ nextHref: MATCH_HREF });
+
+    playToBravo();
+
+    const next = screen.getByRole("link", { name: "Spoji riječi" });
+    expect(next).toHaveAttribute("href", MATCH_HREF);
+    expect(next).toHaveClass("bg-kid-yellow");
+    const back = screen.getByRole("link", { name: "Nazad na mjesto" });
+    expect(back).toHaveAttribute("href", PLACE_HREF);
+    expect(back).toHaveClass("bg-white");
+    expect(playAgain()).toHaveClass("bg-white");
+    // Spoji riječi first, then Igraj ponovo, then the way back.
+    expect(
+      Array.from(document.querySelectorAll("a, button"), (element) =>
+        element.textContent?.trim(),
+      ),
+    ).toEqual(["Spoji riječi", "Igraj ponovo", "Nazad na mjesto"]);
+  });
+
+  it("still leads on to Match after Igraj ponovo", () => {
+    renderGame({ nextHref: MATCH_HREF });
+    playToBravo();
+    fireEvent.click(playAgain());
+
+    playToBravo();
+
+    expect(screen.getByRole("link", { name: "Spoji riječi" })).toHaveAttribute(
+      "href",
+      MATCH_HREF,
+    );
+  });
+
+  it("keeps the way back yellow, and offers no Spoji riječi, without Match", () => {
+    renderGame();
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Spoji riječi" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
+      "bg-kid-yellow",
+    );
   });
 });
 

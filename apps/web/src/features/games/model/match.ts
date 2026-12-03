@@ -6,6 +6,9 @@
 
 import { type Random, shuffle } from "@/lib/random";
 
+/** The game's name in the app, as the child sees it on a button. */
+export const MATCH_TITLE = "Spoji riječi";
+
 /** How many words a round offers: the right one and two others. */
 export const OPTIONS = 3;
 
