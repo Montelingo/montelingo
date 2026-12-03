@@ -22,6 +22,8 @@ INVALID_PASSWORD = "The password is not correct."
 class DeletedAccount:
     user_id: UUID
     email: str
+    # Read before the row goes: the confirmation is in the account's language.
+    locale: Locale
 
 
 class AccountService:
@@ -65,7 +67,7 @@ class AccountService:
         if not verified:
             raise ApiError(ErrorCode.INVALID_PASSWORD, INVALID_PASSWORD, status_code=403)
 
-        deleted = await self.delete_user(user.id, user.email)
+        deleted = await self.delete_user(user.id, user.email, user.locale)
         # A second request for the same account finds nothing left to delete.
         if deleted is None:
             raise ApiError(
@@ -77,6 +79,7 @@ class AccountService:
         self,
         user_id: UUID,
         email: str,
+        locale: Locale,
         *,
         inactive_before: datetime | None = None,
         warned_before: datetime | None = None,
@@ -91,13 +94,15 @@ class AccountService:
             ):
                 return None
             await self.deletions.record(user_id, deleted_at=self.clock.now())
-        return DeletedAccount(user_id=user_id, email=email)
+        return DeletedAccount(user_id=user_id, email=email, locale=locale)
 
     async def send_deleted_email(self, deleted: DeletedAccount) -> None:
         """Sent after the commit. A delivery failure is logged by the sender, by
         recipient domain only, and the deletion stands.
         """
         try:
-            await self.email_sender.send(account_deleted_email(to=deleted.email))
+            await self.email_sender.send(
+                account_deleted_email(to=deleted.email, locale=deleted.locale)
+            )
         except EmailSendError:
             pass

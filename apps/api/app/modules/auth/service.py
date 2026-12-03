@@ -50,6 +50,8 @@ class ResolvedSession:
 class PasswordResetIssued:
     email: str
     token: str
+    # The email goes in the account's language (ADR 0011).
+    locale: Locale
 
 
 class AuthService:
@@ -251,7 +253,7 @@ class AuthService:
                 token_hash=self.token.hash(raw_token),
                 expires_at=self.clock.now() + timedelta(seconds=self.password_reset_ttl),
             )
-            return PasswordResetIssued(email=user.email, token=raw_token)
+            return PasswordResetIssued(email=user.email, token=raw_token, locale=user.locale)
 
     async def send_password_reset_email(self, issued: PasswordResetIssued) -> None:
         """Emails the reset link. A delivery failure is logged by the sender, not raised,
@@ -263,6 +265,7 @@ class AuthService:
             to=issued.email,
             reset_link=f"{self.web_base_url}/reset-password?token={issued.token}",
             expires_in_minutes=math.ceil(self.password_reset_ttl / 60),
+            locale=issued.locale,
         )
         try:
             await self.email_sender.send(message)

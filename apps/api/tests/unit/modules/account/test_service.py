@@ -117,7 +117,9 @@ async def test_deleting_removes_the_user_and_records_the_deletion() -> None:
 
     deleted = await service.delete_account(session, "password123")
 
-    assert deleted == DeletedAccount(user_id=session.user.id, email="family@example.com")
+    assert deleted == DeletedAccount(
+        user_id=session.user.id, email="family@example.com", locale="me"
+    )
     assert users.deleted == [session.user.id]
     assert deletions.recorded == [(session.user.id, NOW)]
     assert hasher.verified_hashes == ["stored-hash"]
@@ -161,16 +163,35 @@ async def test_the_confirmation_email_goes_to_the_address_and_names_no_child() -
     sender = InMemoryEmailSender()
     service, *_ = make_service(email_sender=sender)
 
-    await service.send_deleted_email(DeletedAccount(user_id=uuid4(), email="family@example.com"))
+    await service.send_deleted_email(
+        DeletedAccount(user_id=uuid4(), email="family@example.com", locale="me")
+    )
 
     [message] = sender.messages
     assert message.to == "family@example.com"
-    assert message.subject == ACCOUNT_DELETED_SUBJECT == "Tvoj Montelingo nalog je obrisan"
+    assert message.subject == ACCOUNT_DELETED_SUBJECT["me"] == "Tvoj Montelingo nalog je obrisan"
     assert "28 dana" in message.text_body
     assert message.html_body is not None and "28 dana" in message.html_body
+
+
+async def test_an_english_account_is_confirmed_in_english() -> None:
+    sender = InMemoryEmailSender()
+    service, *_ = make_service(email_sender=sender)
+    session = make_session()
+    english = ResolvedSession(
+        user=replace(session.user, locale="en"), session_id=session.session_id
+    )
+
+    deleted = await service.delete_account(english, "password123")
+    await service.send_deleted_email(deleted)
+
+    assert deleted.locale == "en"
+    assert [message.subject for message in sender.messages] == [ACCOUNT_DELETED_SUBJECT["en"]]
 
 
 async def test_a_failed_confirmation_email_does_not_raise() -> None:
     service, *_ = make_service(email_sender=FailingEmailSender())
 
-    await service.send_deleted_email(DeletedAccount(user_id=uuid4(), email="family@example.com"))
+    await service.send_deleted_email(
+        DeletedAccount(user_id=uuid4(), email="family@example.com", locale="me")
+    )

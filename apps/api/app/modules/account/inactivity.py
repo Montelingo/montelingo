@@ -10,7 +10,7 @@ the warning. Any activity restarts the clock and clears the warning.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 from zoneinfo import ZoneInfo
 
 from app.core.security import Clock
@@ -63,12 +63,11 @@ class InactiveAccounts:
         warned = await self._warn(now)
         return InactivityCounts(warned=warned, deleted=deleted)
 
-    def deletion_date(self, user: UserAccount, warned_at: datetime) -> str:
-        """The first day the account can be deleted, as the email says it."""
+    def deletion_date(self, user: UserAccount, warned_at: datetime) -> date:
+        """The first day the account can be deleted, in Podgorica."""
         last_active = user.last_active_at or user.created_at
         due = max(last_active + self.delete_after, warned_at + self.notice)
-        local = due.astimezone(LOCAL_TIME_ZONE).date()
-        return f"{local.day}. {local.month}. {local.year}."
+        return due.astimezone(LOCAL_TIME_ZONE).date()
 
     async def _warn(self, now: datetime) -> int:
         inactive_before = now - self.warn_after
@@ -78,6 +77,7 @@ class InactiveAccounts:
                 to=user.email,
                 deletion_date=self.deletion_date(user, now),
                 sign_in_link=self.sign_in_link,
+                locale=user.locale,
             )
             try:
                 await self.email_sender.send(message)
@@ -100,6 +100,7 @@ class InactiveAccounts:
             account = await self.accounts.delete_user(
                 user.id,
                 user.email,
+                user.locale,
                 inactive_before=inactive_before,
                 warned_before=warned_before,
             )
