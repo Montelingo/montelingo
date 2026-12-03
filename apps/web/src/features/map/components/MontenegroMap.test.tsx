@@ -29,6 +29,8 @@ describe("MontenegroMap's guide eagle, Earl", () => {
       const earl = await screen.findByTestId("earl");
       expect(earl).toHaveAttribute("aria-hidden", "true");
       expect(earl).toHaveClass("pointer-events-none");
+      // No place is remembered on a first visit, so he stands there.
+      expect(earl).toHaveAttribute("data-phase", "resting");
     },
   );
 

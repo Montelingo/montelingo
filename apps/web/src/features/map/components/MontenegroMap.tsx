@@ -369,7 +369,8 @@ function PlaceDot({ place }: { place: MapPlace }) {
     return null;
   }
   return (
-    <g aria-hidden="true" className="pointer-events-none">
+    // `data-place` is for the E2E tests (#363): the dot has no role.
+    <g data-place={place.id} aria-hidden="true" className="pointer-events-none">
       {place.isNext ? (
         <circle
           cx={dot.cx}

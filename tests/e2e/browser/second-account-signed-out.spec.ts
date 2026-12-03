@@ -58,7 +58,8 @@ async function createAndSignIn(
 test.describe("Issue #105: account isolation and signed-out access", () => {
   test("a second account has an independent starting state", async () => {
     // API only, so the screen's size cannot change it. Once is enough, and
-    // each run of it spends two of the 10 sign-ups an hour an IP gets.
+    // each run of it spends two of the sign-ups an IP gets an hour (see the
+    // budget in tests/e2e/README.md).
     test.skip(
       test.info().project.name !== "tablet-portrait",
       "API only: runs in tablet-portrait",

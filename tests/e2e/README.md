@@ -100,10 +100,21 @@ more reach the cap of 5 a day, and past it a replay and a lesson seen again
 still answer `200` with `heart_earned: false`, and `GET /progress` does not
 change.
 
-Sign-up is limited to 10 an hour per IP, and one CI run shares that: `auth.sh`
-uses 1 and the browser tests 8, which leaves 1 for a retry. A sign-up the request
-schema refuses (`422`, such as `auth.sh`'s one without consent) is not counted
-(ADR 0004).
+[`earl.spec.ts`](browser/earl.spec.ts) follows Earl, the guide eagle (#357),
+on one fresh account, completing places through the API in between. On a first
+visit he stands at Budva with no flight. With Budva completed he flies to Kotor
+and lands beside it. With reduced motion he is at Ulcinj at once, never flying.
+He never takes a tap: a tap where he stands reaches the map below him, and a
+tap on Herceg Novi opens its card.
+With the coast done he flies to Podgorica's dot in Obala's view, and stands at
+Podgorica in Centralna Crna Gora. The map marks his phase (`data-phase`), so the
+test waits for him to land and checks only where, never how long he takes.
+
+Sign-up is limited to 10 an hour per IP. CI raises that to 20 for the test
+stack only (`MONTELINGO_SIGN_UP_IP_LIMIT` in `.env`, written by `e2e.yml`);
+production keeps 10. One CI run shares it: `auth.sh` uses 1 and the browser
+tests 10, which leaves 9 for retries. A sign-up the request schema refuses
+(`422`, such as `auth.sh`'s one without consent) is not counted (ADR 0004).
 
 | Test                        | Sign-ups                                   |
 | --------------------------- | ------------------------------------------ |
@@ -112,10 +123,13 @@ schema refuses (`422`, such as `auth.sh`'s one without consent) is not counted
 | `chapter-results`           | 2 (one per project)                        |
 | `locked-places`             | 2 (one per project)                        |
 | `second-account-signed-out` | 2 (`tablet-portrait` only, it is API only) |
+| `earl`                      | 2 (one per project)                        |
 
 A new test that signs up must fit in that budget, or reuse an account another
-test made. If repeated local runs hit the limit, run `docker compose restart api`
-to reset the in-memory limiter.
+test made. Locally the limit is 10, so a full run (11 sign-ups) needs the same
+line in `.env` (`MONTELINGO_SIGN_UP_IP_LIMIT=20`) and the API restarted. If
+repeated local runs hit the limit, run `docker compose restart api` to reset the
+in-memory limiter.
 
 ```bash
 docker compose up --build -d --wait

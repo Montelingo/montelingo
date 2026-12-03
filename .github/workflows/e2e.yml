@@ -43,6 +43,12 @@ jobs:
           pnpm install --frozen-lockfile --filter @montelingo/e2e
           pnpm --filter @montelingo/e2e exec playwright install --with-deps chromium
 
+      - name: Raise the sign-up limit for the tests
+        # The API allows 10 sign-ups an hour per IP (production keeps that);
+        # the tests sign up 11 accounts, so CI allows 20, which leaves room for
+        # retries. The API reads .env (compose.yaml's env_file).
+        run: printf '\nMONTELINGO_SIGN_UP_IP_LIMIT=20\n' >> .env
+
       - name: Build and start the stack
         # --wait fails the step unless every service reports healthy.
         run: docker compose up --build -d --wait --wait-timeout 300
