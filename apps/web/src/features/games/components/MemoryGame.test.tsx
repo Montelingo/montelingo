@@ -462,6 +462,35 @@ describe("MemoryGame", () => {
     );
   });
 
+  it("leads to the map with Otvorio se put!, not to Match, when the game finished the place (#371)", () => {
+    renderGame({ nextHref: MATCH_HREF, roadOpenHref: "/play" });
+
+    playToBravo();
+
+    const road = screen.getByRole("link", { name: "Otvorio se put!" });
+    expect(road).toHaveAttribute("href", "/play");
+    expect(road).toHaveClass("bg-kid-yellow");
+    expect(
+      screen.queryByRole("link", { name: "Spoji riječi" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers Otvorio se put! on the first Bravo! only, then Match again", () => {
+    renderGame({ nextHref: MATCH_HREF, roadOpenHref: "/play" });
+    playToBravo();
+    fireEvent.click(playAgain());
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Spoji riječi" })).toHaveAttribute(
+      "href",
+      MATCH_HREF,
+    );
+  });
+
   it("keeps the way back yellow, and offers no Spoji riječi, without Match", () => {
     renderGame();
 

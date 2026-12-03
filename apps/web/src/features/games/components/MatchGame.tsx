@@ -35,6 +35,7 @@ import { useFocusOnNewButtons } from "../hooks/use-focus-on-new-buttons";
 import { useGameVisit } from "../hooks/use-game-visit";
 import {
   BACK_TO_PLACE,
+  bravoNext,
   BravoScreen,
   type GameReward,
   wordsLearnedText,
@@ -53,6 +54,12 @@ export type MatchGameProps = {
   placeHref: string;
   /** The way back's label: "Nazad na mjesto" unless given. */
   backLabel?: string;
+  /**
+   * The map, where the first "Bravo!" leads with a yellow "Otvorio se put!"
+   * when this game finished its place (#371), in place of any other step
+   * forward. A replay's "Bravo!" leaves it out, as it does the sticker.
+   */
+  roadOpenHref?: string;
   /**
    * Whether finishing teaches new words, as a chapter's game does. Practice
    * plays words the child already knows, so its "Bravo!" only praises.
@@ -119,6 +126,7 @@ export function MatchGame({
   words,
   placeHref,
   backLabel = BACK_TO_PLACE,
+  roadOpenHref,
   teachesWords = true,
   onCompleted,
   reportsEveryGame = false,
@@ -154,6 +162,7 @@ export function MatchGame({
         learnerName={learnerName}
         reward={isReplay ? null : (reward ?? null)}
         saveNotice={saveNotice}
+        next={bravoNext({ roadOpenHref, isReplay })}
         onPlayAgain={() => {
           playAgain();
           setRounds(null);

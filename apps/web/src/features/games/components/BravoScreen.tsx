@@ -29,6 +29,28 @@ export const PLAY_AGAIN = "Igraj ponovo";
 /** A step forward from "Bravo!", such as the lesson's "Igraj!" to Memory. */
 export type BravoNext = { label: string; href: string };
 
+/** The step forward from a game that finished its place: on to the map (#371). */
+export const ROAD_OPEN = "Otvorio se put!";
+
+/**
+ * A game's step forward from "Bravo!": "Otvorio se put!" to `roadOpenHref`
+ * when the game finished its place, on its first "Bravo!" only, as the
+ * sticker; otherwise the game's own `next`, if any.
+ */
+export function bravoNext({
+  roadOpenHref,
+  isReplay,
+  next,
+}: {
+  roadOpenHref: string | undefined;
+  isReplay: boolean;
+  next?: BravoNext;
+}): BravoNext | undefined {
+  return roadOpenHref !== undefined && !isReplay
+    ? { label: ROAD_OPEN, href: roadOpenHref }
+    : next;
+}
+
 export type BravoScreenProps = {
   /** What the child did: the words learned, or on a replay, plain praise. */
   message: string;

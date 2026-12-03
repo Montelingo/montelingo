@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -25,6 +25,11 @@ const fetchMock = vi.hoisted(() =>
 vi.mock("@/lib/api", () => ({
   getApiClient: (): ApiClient =>
     createApiClient({ baseUrl: "http://api.test", fetch: fetchMock }),
+}));
+// The game saves its result from the browser, to the same fake API.
+vi.mock("@/lib/browser-api", () => ({
+  getBrowserApiClient: (): ApiClient =>
+    createApiClient({ baseUrl: "http://web.test", fetch: fetchMock }),
 }));
 
 // Like Next.js, redirect() and notFound() throw, so nothing after them runs.
@@ -51,6 +56,24 @@ async function renderPage(chapterId: string) {
   return render(await MatchPage(pageProps("central", "podgorica", chapterId)));
 }
 
+/**
+ * Every round solved, by the word the picture is named for, the result saved,
+ * and "Bravo!" settled. The timers are faked from here, so axe's stay real.
+ */
+async function playToBravo() {
+  vi.useFakeTimers();
+  for (;;) {
+    const game = screen.queryByRole("group", { name: "Spoji riječ i sliku" });
+    if (game === null) {
+      break;
+    }
+    const word = within(game).getByRole("img").getAttribute("aria-label");
+    fireEvent.click(within(game).getByRole("button", { name: word ?? "" }));
+    await act(() => vi.runOnlyPendingTimersAsync());
+  }
+  await act(() => vi.runAllTimersAsync());
+}
+
 let consoleError: MockInstance<typeof console.error>;
 
 beforeEach(() => {
@@ -60,7 +83,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  consoleError.mockRestore();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("MatchPage", () => {
@@ -81,6 +105,28 @@ describe("MatchPage", () => {
     ).toHaveLength(3);
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
+  });
+
+  it("leads to the map with Otvorio se put! when the game finishes the place (#371)", async () => {
+    serveApi(fetchMock, "podgorica-last-game");
+    await renderPage("podgorica-vegetables");
+
+    await playToBravo();
+
+    expect(
+      screen.getByRole("link", { name: "Otvorio se put!" }),
+    ).toHaveAttribute("href", "/play");
+  });
+
+  it("offers no Otvorio se put! while the place has other activities left", async () => {
+    await renderPage("podgorica-vegetables");
+
+    await playToBravo();
+
+    expect(screen.getByRole("heading", { name: /^Bravo/ })).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
   });
 
   it("marks the chapter's title as Montenegrin", async () => {

@@ -343,6 +343,44 @@ describe("MatchGame", () => {
     expect(screen.getByText("Sve riječi su pronađene!")).toBeVisible();
   });
 
+  it("leads to the map with a yellow Otvorio se put! when the game finished the place (#371)", () => {
+    renderGame({ roadOpenHref: "/play" });
+
+    playToBravo();
+
+    const road = screen.getByRole("link", { name: "Otvorio se put!" });
+    expect(road).toHaveAttribute("href", "/play");
+    expect(road).toHaveClass("bg-kid-yellow");
+    expect(
+      screen.getByRole("link", { name: "Nazad na mjesto" }),
+    ).toHaveAttribute("href", PLACE_HREF);
+  });
+
+  it("offers Otvorio se put! on the first Bravo! only: a second game is a replay", () => {
+    renderGame({ roadOpenHref: "/play" });
+    playToBravo();
+    fireEvent.click(playAgain());
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
+      "bg-kid-yellow",
+    );
+  });
+
+  it("offers no Otvorio se put! when the game did not finish the place", () => {
+    renderGame();
+
+    playToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows nothing for words that deal no game", () => {
     const { container } = renderGame({ words: makeWords().slice(0, 2) });
 

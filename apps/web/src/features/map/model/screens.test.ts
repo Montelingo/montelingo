@@ -12,6 +12,7 @@ import { MAP_ELEMENT_STATES, type MapElementState } from "./map-state";
 import type { ProgressResult } from "./progress";
 import {
   closedLocationRedirect,
+  finishesPlace,
   gameStateOf,
   lockedRegionRedirect,
   needsProgressRetry,
@@ -337,5 +338,100 @@ describe("gameStateOf", () => {
     };
 
     expect(gameStateOf(chapter, "memory")).toBeNull();
+  });
+});
+
+describe("finishesPlace", () => {
+  const [first, ...others] = seedLocationDetail("podgorica").chapters;
+  if (first === undefined || others.length === 0) {
+    throw new Error("Podgorica has fewer than two chapters");
+  }
+  // Kod kuće: the chapter whose Match is left.
+  const home = first;
+  const ALL_DONE = {
+    lesson: "done",
+    memory: "completed",
+    match: "completed",
+  } as const;
+
+  // Podgorica in `state`: Kod kuće's lesson done and Memory completed, so
+  // only its Match is left, and every other chapter as `other` says.
+  function podgorica({
+    state = "in-progress",
+    other = ALL_DONE,
+  }: {
+    state?: MapElementState;
+    other?: Parameters<typeof makeChapterState>[1] | null;
+  } = {}) {
+    return {
+      state,
+      chapters: [
+        {
+          ...home,
+          chapterState: makeChapterState(home.id, {
+            lesson: "done",
+            memory: "completed",
+            match: "available",
+          }),
+        },
+        ...others.map((chapter) => ({
+          ...chapter,
+          chapterState:
+            other === null ? null : makeChapterState(chapter.id, other),
+        })),
+      ],
+    };
+  }
+
+  it("is true for the place's one activity left", () => {
+    expect(finishesPlace(podgorica(), home.id, "match")).toBe(true);
+  });
+
+  it("is false while another chapter still has an activity left", () => {
+    expect(
+      finishesPlace(
+        podgorica({ other: { ...ALL_DONE, match: "available" } }),
+        home.id,
+        "match",
+      ),
+    ).toBe(false);
+    expect(
+      finishesPlace(podgorica({ other: { lesson: "todo" } }), home.id, "match"),
+    ).toBe(false);
+  });
+
+  it("is false while the game's own chapter has another activity left", () => {
+    const place = podgorica();
+    const [own] = place.chapters;
+    if (own === undefined) {
+      throw new Error("Podgorica has no chapters");
+    }
+    own.chapterState = makeChapterState(home.id, {
+      lesson: "done",
+      memory: "available",
+      match: "available",
+    });
+
+    expect(finishesPlace(place, home.id, "match")).toBe(false);
+  });
+
+  it("is false for a game already completed, as on a replay", () => {
+    expect(finishesPlace(podgorica(), home.id, "memory")).toBe(false);
+  });
+
+  it("is false in a place already completed", () => {
+    expect(
+      finishesPlace(podgorica({ state: "completed" }), home.id, "match"),
+    ).toBe(false);
+  });
+
+  it("is false when progress has no state for a chapter", () => {
+    expect(finishesPlace(podgorica({ other: null }), home.id, "match")).toBe(
+      false,
+    );
+  });
+
+  it("is false for a chapter the place does not have", () => {
+    expect(finishesPlace(podgorica(), "atlantis", "match")).toBe(false);
   });
 });
