@@ -1,10 +1,24 @@
-import { currentUserId, sendQueuedResult } from "../api/offline-browser-api";
+import {
+  activePlayerId,
+  currentUserId,
+  sendQueuedResult,
+} from "../api/offline-browser-api";
+import {
+  type OpenedPlace,
+  packImageUrls,
+  toOfflinePack,
+  unusedImageUrls,
+  WORD_IMAGES_CACHE,
+} from "./offline-pack";
 import {
   addQueued,
   readOwner,
+  readPack,
+  readPacks,
   readQueue,
   removeQueued,
   resetStore,
+  writePack,
 } from "./offline-store";
 import { type FinishedOffline, toQueuedResult } from "./queued-result";
 import { sendQueue, type SendOutcome } from "./send-queue";
@@ -131,6 +145,49 @@ export async function countQueued(): Promise<number> {
 /** Queues a lesson or game finished offline (#216's screens call it). */
 export async function queueResult(finished: FinishedOffline): Promise<void> {
   await addQueued(toQueuedResult(finished));
+}
+
+/**
+ * Keeps a place opened online for playing offline (ADR 0010): stores its
+ * pack, caches both files of every word image it needs, deletes the images
+ * no pack needs any more, and asks the browser to keep it all. A picture that
+ * does not cache shows its placeholder offline. Never throws.
+ */
+export async function keepPlaceOffline(place: OpenedPlace): Promise<void> {
+  if (!hasStorage()) {
+    return;
+  }
+  try {
+    const [playerId, previous] = await Promise.all([
+      activePlayerId(),
+      readPack(place.location.id),
+    ]);
+    await writePack(toOfflinePack(place, playerId, previous, Date.now()));
+    await cacheWordImages(packImageUrls(place.location));
+    // Asked once: Firefox asks the grown-up each time it is not granted yet.
+    if (!(await navigator.storage?.persisted?.())) {
+      await navigator.storage?.persist?.();
+    }
+  } catch {
+    // Storage the browser refuses: the place works online only.
+  }
+}
+
+async function cacheWordImages(urls: readonly string[]): Promise<void> {
+  if (typeof caches === "undefined") {
+    return;
+  }
+  const cache = await caches.open(WORD_IMAGES_CACHE);
+  const cached = (await cache.keys()).map((request) => request.url);
+  const have = new Set(cached);
+  // Hashed URLs never go stale, so one that is cached is never fetched again.
+  await Promise.allSettled(
+    urls
+      .filter((url) => !have.has(new URL(url, location.origin).href))
+      .map((url) => cache.add(url)),
+  );
+  const unused = unusedImageUrls(cached, await readPacks(), location.origin);
+  await Promise.all(unused.map((url) => cache.delete(url)));
 }
 
 /** Forgets the last failure and any pending retry. For tests. */
