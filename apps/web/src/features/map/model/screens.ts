@@ -67,11 +67,13 @@ export type LessonScreenData = ChapterScreenData & {
 
 /**
  * A chapter's game screen: the chapter, the game's state as the server sent
- * it (`null` when it sent none), and the child's name, for "Bravo, Mia!".
+ * it (`null` when it sent none), the child's name, for "Bravo, Mia!", and
+ * whether completing the game finishes the place (#371, `finishesPlace()`).
  */
 export type GameScreenData = ChapterScreenData & {
   gameState: GameState | null;
   learnerName: string | null;
+  finishesPlace: boolean;
 };
 
 /**
@@ -115,6 +117,39 @@ export function gameStateOf(
   }
   const game = chapterState.games.find(({ id }) => id === gameId);
   return game === undefined ? null : { state: game.state };
+}
+
+/**
+ * Whether completing `gameId` in `chapterId` finishes its place (#371): the
+ * place is not completed yet, the game is the one activity of the place's
+ * chapters left, and it is open. Read from the server's state only, so a
+ * chapter with no state (`null`) never finishes anything. The lesson is
+ * never the last: a chapter's games open only once it is done (ADR 0006).
+ */
+export function finishesPlace(
+  location: {
+    state: MapElementState;
+    chapters: readonly WithChapterState<Pick<Chapter, "id">>[];
+  },
+  chapterId: string,
+  gameId: GameId,
+): boolean {
+  if (location.state === "completed") {
+    return false;
+  }
+  const isThisGame = (id: string, game: GameId) =>
+    id === chapterId && game === gameId;
+  return (
+    location.chapters.some(({ id }) => id === chapterId) &&
+    location.chapters.every(
+      ({ id, chapterState }) =>
+        chapterState !== null &&
+        chapterState.lesson === "done" &&
+        chapterState.games.every(({ id: game, state }) =>
+          isThisGame(id, game) ? state === "available" : state === "completed",
+        ),
+    )
+  );
 }
 
 /** A region and its locations, each with its state, the next place marked. */

@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import {
+  bravoNext,
   BravoScreen,
   type BravoScreenProps,
+  ROAD_OPEN,
   starsText,
   wordsLearnedText,
 } from "./BravoScreen";
@@ -153,6 +155,40 @@ describe("BravoScreen", () => {
     });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("has no axe violations leading on to the map (#371)", async () => {
+    const { container } = renderBravo({
+      learnerName: "Mia",
+      next: { label: ROAD_OPEN, href: "/play" },
+    });
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("bravoNext", () => {
+  const MATCH = { label: "Spoji riječi", href: "/play/coast/budva/x/match" };
+
+  it("leads to the map with Otvorio se put! when the game finished its place", () => {
+    expect(
+      bravoNext({ roadOpenHref: "/play", isReplay: false, next: MATCH }),
+    ).toEqual({ label: "Otvorio se put!", href: "/play" });
+  });
+
+  it("keeps the game's own step forward on a replay", () => {
+    expect(
+      bravoNext({ roadOpenHref: "/play", isReplay: true, next: MATCH }),
+    ).toEqual(MATCH);
+  });
+
+  it("keeps the game's own step forward, or none, when the place is not finished", () => {
+    expect(
+      bravoNext({ roadOpenHref: undefined, isReplay: false, next: MATCH }),
+    ).toEqual(MATCH);
+    expect(
+      bravoNext({ roadOpenHref: undefined, isReplay: false }),
+    ).toBeUndefined();
   });
 });
 

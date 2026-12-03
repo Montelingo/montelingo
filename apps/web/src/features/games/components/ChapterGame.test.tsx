@@ -97,13 +97,14 @@ function bravo() {
 }
 
 /** Every round solved, and "Bravo!" settled. */
-async function playMatchToBravo() {
+async function playMatchToBravo({ finishesPlace = false } = {}) {
   const view = render(
     <ChapterGame
       gameId="match"
       chapterId="na-plazi"
       words={WORDS}
       placeHref={PLACE_HREF}
+      finishesPlace={finishesPlace}
       random={NO_SHUFFLE}
     />,
   );
@@ -220,6 +221,40 @@ describe("ChapterGame", () => {
 
     expect(router.replace).toHaveBeenCalledWith(PLACE_HREF);
     expect(retryButton()).toBeNull();
+  });
+
+  it("leads to the map with Otvorio se put! once the game that finishes the place is saved (#371)", async () => {
+    await playMatchToBravo({ finishesPlace: true });
+
+    expect(
+      screen.getByRole("link", { name: "Otvorio se put!" }),
+    ).toHaveAttribute("href", "/play");
+  });
+
+  it("offers no Otvorio se put! until the save is in, then after the retry saves", async () => {
+    fetchMock.mockImplementationOnce(() =>
+      Promise.resolve(errorResponse(503, "service_unavailable")),
+    );
+    await playMatchToBravo({ finishesPlace: true });
+
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(getRetryButton());
+    await wait(0);
+
+    expect(
+      screen.getByRole("link", { name: "Otvorio se put!" }),
+    ).toHaveAttribute("href", "/play");
+  });
+
+  it("offers no Otvorio se put! for a game that does not finish the place", async () => {
+    await playMatchToBravo();
+
+    expect(
+      screen.queryByRole("link", { name: "Otvorio se put!" }),
+    ).not.toBeInTheDocument();
   });
 
   it("records the memory game under its own id", async () => {

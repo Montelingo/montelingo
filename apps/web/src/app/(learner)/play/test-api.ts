@@ -193,6 +193,25 @@ const PODGORICA_OPEN_PROGRESS: ProgressBody = {
   counts: { words_learned: 40, stickers: 1, stars: 3, hearts: 0 },
 };
 
+// Podgorica a game away from done: every activity of its chapters done but
+// Povrće i ručak's Match, so completing that finishes the place (#371).
+const PODGORICA_LAST_GAME_PROGRESS: ProgressBody = {
+  ...PODGORICA_OPEN_PROGRESS,
+  locations: PODGORICA_OPEN_PROGRESS.locations.map((location) =>
+    location.id === "podgorica"
+      ? { ...location, state: "in-progress" }
+      : location,
+  ),
+  chapters: [
+    apiChapterState("budva-beach", "done", "completed", "completed"),
+    apiChapterState("budva-summer-clothes", "done", "completed", "completed"),
+    apiChapterState("podgorica-home", "done", "completed", "completed"),
+    apiChapterState("podgorica-vegetables", "done", "completed", "available"),
+    apiChapterState("podgorica-kitchen", "done", "completed", "completed"),
+    apiChapterState("podgorica-kindergarten", "done", "completed", "completed"),
+  ],
+};
+
 /**
  * What the progress route answers: a new account's progress, Podgorica open
  * (with its chapters' states, or without any), a server error, no entries at
@@ -202,6 +221,7 @@ export type ProgressAnswer =
   | "new-account"
   | "podgorica-open"
   | "podgorica-open-without-chapters"
+  | "podgorica-last-game"
   | "failed"
   | "empty"
   | "signed-out";
@@ -214,6 +234,8 @@ function progressResponse(progress: ProgressAnswer): Response {
       return jsonResponse(200, PODGORICA_OPEN_PROGRESS);
     case "podgorica-open-without-chapters":
       return jsonResponse(200, { ...PODGORICA_OPEN_PROGRESS, chapters: [] });
+    case "podgorica-last-game":
+      return jsonResponse(200, PODGORICA_LAST_GAME_PROGRESS);
     case "failed":
       return errorResponse(500, "internal_server_error");
     case "empty":
@@ -245,7 +267,8 @@ function apiLearnedPlace(
 
 // What GET /words answers with each progress: a new account has no words yet
 // and Budva's to learn; with Podgorica open, Budva's two lessons and
-// Podgorica's first two, 40 words, as `counts.words_learned` says.
+// Podgorica's first two, 40 words, as `counts.words_learned` says. A game
+// away from Podgorica's end lists the same: only the counts would differ.
 function wordsResponse(progress: ProgressAnswer): Response {
   switch (progress) {
     case "new-account":
@@ -260,6 +283,7 @@ function wordsResponse(progress: ProgressAnswer): Response {
       });
     case "podgorica-open":
     case "podgorica-open-without-chapters":
+    case "podgorica-last-game":
       return jsonResponse(200, {
         places: [
           apiLearnedPlace("budva", "coast", "Budva", [
@@ -319,7 +343,7 @@ const PLAYERS: Schemas["Player"][] = [
  * `progress` says, the child profile as `profile` says (or `401` when signed
  * out), the account's one player or two (`players`), the list of regions, and
  * a region or place by its exact id, as the API does, or `404` for one it does
- * not have.
+ * not have. A chapter's game result, posted, is recorded.
  */
 export function serveApi(
   fetchMock: Mock<(request: Request) => Promise<Response>>,
@@ -358,6 +382,18 @@ export function serveApi(
                     is_complete: false,
                   },
             ),
+      );
+    }
+    // Recording a chapter's game: the chapter, its games completed.
+    const [, chapterId] =
+      /^\/api\/v1\/chapters\/([^/]+)\/games\/[^/]+\/result$/.exec(pathname) ??
+      [];
+    if (request.method === "POST" && chapterId !== undefined) {
+      return Promise.resolve(
+        jsonResponse(200, {
+          ...apiChapterState(chapterId, "done", "completed", "completed"),
+          heart_earned: false,
+        }),
       );
     }
     if (pathname === "/api/v1/progress") {

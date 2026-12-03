@@ -35,6 +35,7 @@ import { MATCH_TITLE } from "../model/match";
 import { useGameVisit } from "../hooks/use-game-visit";
 import {
   BACK_TO_PLACE,
+  bravoNext,
   BravoScreen,
   type GameReward,
   wordsLearnedText,
@@ -58,6 +59,12 @@ export type MemoryGameProps = {
    * leads (#372). Without it, the way back takes the yellow.
    */
   nextHref?: string;
+  /**
+   * The map, where the first "Bravo!" leads with a yellow "Otvorio se put!"
+   * when this game finished its place (#371), in place of any other step
+   * forward. A replay's "Bravo!" leaves it out, as it does the sticker.
+   */
+  roadOpenHref?: string;
   /**
    * Whether finishing teaches new words, as a chapter's game does. Practice
    * plays words the child already knows, so its "Bravo!" only praises.
@@ -142,6 +149,7 @@ export function MemoryGame({
   placeHref,
   backLabel = BACK_TO_PLACE,
   nextHref,
+  roadOpenHref,
   teachesWords = true,
   onCompleted,
   reportsEveryGame = false,
@@ -187,11 +195,14 @@ export function MemoryGame({
         learnerName={learnerName}
         reward={isReplay ? null : (reward ?? null)}
         saveNotice={saveNotice}
-        next={
-          nextHref === undefined
-            ? undefined
-            : { label: MATCH_TITLE, href: nextHref }
-        }
+        next={bravoNext({
+          roadOpenHref,
+          isReplay,
+          next:
+            nextHref === undefined
+              ? undefined
+              : { label: MATCH_TITLE, href: nextHref },
+        })}
         onPlayAgain={() => {
           playAgain();
           setPhase("playing");

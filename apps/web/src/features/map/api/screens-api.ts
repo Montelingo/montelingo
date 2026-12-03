@@ -28,6 +28,7 @@ import {
   type ChapterScreenData,
   closedLocationRedirect,
   type GameScreenData,
+  finishesPlace,
   gameStateOf,
   type LessonScreenData,
   type LocationScreenData,
@@ -310,7 +311,8 @@ export async function loadChapterScreen(
  * is set up, or when it cannot be read). Calls `notFound()` for a game the
  * chapter's state does not list. The page shows the game only when its state
  * is `available` or `completed`: a locked game, opened by URL, shows the lock
- * message instead, since only the server opens a game.
+ * message instead, since only the server opens a game. With whether
+ * completing the game finishes the place, for its "Bravo!" (#371).
  *
  * Call it outside any try/catch: `notFound()` and `redirect()` throw.
  */
@@ -327,10 +329,8 @@ export async function loadGameScreen(
     getProgress(),
     getProfile(),
   ]);
-  const screen = chapterOf(
-    openLocationScreen(region, location, progress),
-    chapterId,
-  );
+  const place = openLocationScreen(region, location, progress);
+  const screen = chapterOf(place, chapterId);
   const game = gameStateOf(screen.chapter, gameId);
   if (game === null) {
     notFound();
@@ -339,6 +339,7 @@ export async function loadGameScreen(
     ...screen,
     gameState: game.state,
     learnerName: profile?.name ?? null,
+    finishesPlace: finishesPlace(place.location, chapterId, gameId),
   };
 }
 

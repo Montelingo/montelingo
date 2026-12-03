@@ -226,6 +226,30 @@ async function backFromBravo(page: Page, label: string, url: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+type EarlWatch = { earlHasFlown?: boolean };
+
+/**
+ * Notes, from now on, whether Earl's shadow, drawn only while he flies, comes
+ * onto the page. The page stays the same through a link (a client-side
+ * navigation), so the watcher sees the next screen too.
+ */
+async function watchForEarlsFlight(page: Page) {
+  await page.evaluate(() => {
+    const watch = window as EarlWatch;
+    watch.earlHasFlown = false;
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid="earl"] > ellipse') !== null) {
+        watch.earlHasFlown = true;
+      }
+    }).observe(document.body, { subtree: true, childList: true });
+  });
+}
+
+/** Whether Earl has flown since `watchForEarlsFlight()`. */
+function earlHasFlown(page: Page): Promise<boolean | undefined> {
+  return page.evaluate(() => (window as EarlWatch).earlHasFlown);
+}
+
 /** A phone in portrait (an iPhone 14's CSS px), below the tablets. */
 const PHONE = { width: 390, height: 844 };
 
@@ -311,12 +335,15 @@ function wordCount(page: Page, count: number) {
   return page.getByRole("group", { name: `Riječi: ${count}`, exact: true });
 }
 
-/** The save's response: `kind` is "lesson" or "games/<id>/result". */
-function saved(page: Page, kind: string) {
+/**
+ * The save's response: `kind` is "lesson" or "games/<id>/result", of Na plaži
+ * unless `chapterId` says another chapter.
+ */
+function saved(page: Page, kind: string, chapterId = "budva-beach") {
   return page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
-      response.url().endsWith(`/api/v1/chapters/budva-beach/${kind}`),
+      response.url().endsWith(`/api/v1/chapters/${chapterId}/${kind}`),
   );
 }
 
@@ -383,6 +410,12 @@ async function playMatch(page: Page) {
   await expect(page).toHaveURL(`${BUDVA}/budva-beach/match`);
 
   const gameSaved = saved(page, "games/match/result");
+  await solveMatch(page);
+  await expectBravoAndSaved(page, gameSaved);
+}
+
+/** Every round of the match game on screen, until "Bravo!". */
+async function solveMatch(page: Page) {
   const game = page.getByRole("group", { name: "Spoji riječ i sliku" });
   const bravo = page.getByRole("heading", { name: /^Bravo/ });
   while (!(await bravo.isVisible())) {
@@ -397,7 +430,6 @@ async function playMatch(page: Page) {
     // The next round, or "Bravo!", follows the right word.
     await expect.poll(() => pictureName(page)).not.toBe(word);
   }
-  await expectBravoAndSaved(page, gameSaved);
 }
 
 // The lesson opens the games (#138), and the lesson and games save their
@@ -406,12 +438,13 @@ async function playMatch(page: Page) {
 // stars fill one step at a time, and replays earn hearts up to the daily cap
 // (#277, ADR 0009). On the way, a child's path through the new chapter: the
 // lesson marked next, a locked game answering a tap, the lesson's Bravo
-// leading on to Memory, and Memory next after it (#342–#345); and Memory's
-// Bravo leading on to Match (#372). The issues share this test for its
-// account, since sign-ups are limited (README.md). Each run signs up a new
+// leading on to Memory, and Memory next after it (#342–#345); Memory's Bravo
+// leading on to Match (#372); and the place's last game leading on to the
+// map, where Earl flies to the next place (#371). The issues share this test
+// for its account, since sign-ups are limited (README.md). Each run signs up a new
 // one, so nothing is done yet. Sign-up, the lesson and three games
 // take longer than the default 30 s.
-test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299, #342–#345, #372)", async ({
+test("the lesson opens the games, both games are saved, Riječi lists and practises the words, and stars and hearts add up (#136, #138, #225, #236, #277, #299, #342–#345, #371, #372)", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -635,6 +668,10 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     const next = page.getByRole("link", { name: "Spoji riječi" });
     await expect(next).toHaveAttribute("href", `${NA_PLAZI}/match`);
     await expect(next).toHaveClass(/\bbg-kid-yellow\b/);
+    // Budva's other chapter is still to do: the place is not finished (#371).
+    await expect(
+      page.getByRole("link", { name: "Otvorio se put!" }),
+    ).toHaveCount(0);
   });
 
   // After a full reload, so what shows is the server's state, not the router's.
@@ -663,7 +700,8 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     ).toBeVisible();
   });
 
-  // Through the API from here: the screens above already showed each save.
+  // Through the API from here, but for Budva's last game: the screens above
+  // already showed each save.
   await test.step("Budva's stars fill one step at a time, and a first time earns no heart (#277)", async () => {
     // Na plaži is done, but a star needs its step in every chapter of the place.
     // Practice earned the account's two hearts so far: Memory and Sastavi riječi.
@@ -678,9 +716,33 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     expect((await budvaStars(page)).budva).toBe(1);
     firstTimes.push(await recordResult(page, `${LJETO}/games/memory/result`));
     expect((await budvaStars(page)).budva).toBe(2);
-    firstTimes.push(await recordResult(page, `${LJETO}/games/match/result`));
+    expect(firstTimes).toEqual([false, false]);
+  });
 
-    expect(firstTimes).toEqual([false, false, false]);
+  // Budva's last activity, played on screen: its Bravo leads to the map, where
+  // Earl flies from Budva, completed, to the next place. He stood at Budva on
+  // the coast's map above, so this device remembers it.
+  await test.step("Ljetna odjeća's Match finishes Budva: Otvorio se put! leads to the map, and Earl flies on (#371)", async () => {
+    const lastGame = `${BUDVA}/${LJETO}/match`;
+    await page.goto(lastGame);
+    const gameSaved = saved(page, "games/match/result", LJETO);
+    await solveMatch(page);
+    await expectBravoAndSaved(page, gameSaved);
+
+    const road = page.getByRole("link", { name: "Otvorio se put!" });
+    await expect(road).toHaveAttribute("href", "/play");
+    await expect(road).toHaveClass(/\bbg-kid-yellow\b/);
+    // His shadow is on the map only while he flies, which takes about a
+    // second: a watcher set before the link sees it come, however briefly.
+    await watchForEarlsFlight(page);
+    await backFromBravo(page, "Otvorio se put!", "/play");
+    await expect.poll(() => earlHasFlown(page)).toBe(true);
+    await expect(
+      page.getByTestId("earl").locator(":scope > ellipse"),
+    ).toHaveCount(0);
+  });
+
+  await test.step("Budva is done: three stars and its sticker, and no heart for a first time (#277)", async () => {
     expect(await budvaStars(page)).toMatchObject({
       budva: 3,
       stars: 3,
