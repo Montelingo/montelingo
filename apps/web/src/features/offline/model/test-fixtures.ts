@@ -1,5 +1,7 @@
 import { ApiClientError } from "@app/api-client";
 
+import type { LocationDetail, Word } from "@/features/map";
+
 import type { QueuedResult } from "./queued-result";
 
 export const ACCOUNT = "11111111-1111-4111-8111-111111111111";
@@ -35,4 +37,35 @@ export function apiError(status: number, code: string): ApiClientError {
   return new ApiClientError(status, {
     error: { code, message: "API message", request_id: "req-1", details: null },
   });
+}
+
+/** Word `number`, with both picture files unless `withImage` is false. */
+export function word(number: number, withImage = true): Word {
+  const file = String(number).padStart(4, "0");
+  return {
+    id: `word-${number}`,
+    number,
+    text: `riječ ${number}`,
+    note: null,
+    imageUrl: withImage ? `/media/words/${file}.webp?v=aa${number}` : null,
+    imageUrl512: withImage
+      ? `/media/words/${file}-512.webp?v=bb${number}`
+      : null,
+    audioUrl: null,
+  };
+}
+
+/** A place in `coast` with a chapter per list of words. */
+export function place(id: string, ...chapters: Word[][]): LocationDetail {
+  return {
+    id,
+    name: id,
+    regionId: "coast",
+    chapters: chapters.map((words, index) => ({
+      id: `${id}-${index + 1}`,
+      title: `Poglavlje ${index + 1}`,
+      position: index + 1,
+      words,
+    })),
+  };
 }
