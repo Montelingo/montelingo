@@ -240,3 +240,16 @@ describe("PlayersCard", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("PlayersCard, in English (ADR 0011)", () => {
+  it("lists the players under an English heading", () => {
+    render(<PlayersCard players={[MIA, LEO]} art={null} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { name: "Players" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add a player" }),
+    ).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { errorResponse, serveApi } from "../test-api";
 import RegionPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loaders and the map's notFound() mapping run, over the fake API
 // in ../test-api.ts.

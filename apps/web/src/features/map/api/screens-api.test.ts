@@ -136,7 +136,7 @@ describe("loadMap", () => {
       explorer: {
         name: "Mia",
         avatar: "owl",
-        title: "Istraživač · 5–6 godina",
+        ageBand: "5-6",
       },
     });
   });

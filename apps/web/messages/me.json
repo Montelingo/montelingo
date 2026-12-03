@@ -176,6 +176,24 @@
       "title": "Spremni za istraživanje!",
       "firstStop": "Prva stanica: <word>{place}</word>, <word>{region}</word>.",
       "start": "Krenimo!"
+    },
+    "explorer": {
+      "placeholderName": "Istraživač",
+      "bands": {
+        "3-4": "Mali istraživač · 3–4 godine",
+        "5-6": "Istraživač · 5–6 godina",
+        "7": "Veliki istraživač · 7 godina"
+      }
+    },
+    "players": {
+      "pageTitle": "Ko igra?",
+      "title": "Ko igra?",
+      "nowPlaying": "sada igra",
+      "back": "Nazad",
+      "switchFailed": "Promjena nije uspjela. Pokušaj ponovo.",
+      "cardTitle": "Igrači",
+      "add": "Dodaj",
+      "addLabel": "Dodaj igrača"
     }
   },
   "learner": {

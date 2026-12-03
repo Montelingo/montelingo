@@ -17,7 +17,13 @@ export type MeData = {
    * The child, or before the profile is set up (or when it cannot be read)
    * the placeholder explorer, which has no title.
    */
-  explorer: Pick<Explorer, "name" | "avatar"> & { title: string | null };
+  explorer: {
+    /** `null` for the placeholder explorer, who has no name yet. */
+    name: string | null;
+    avatar: Explorer["avatar"];
+    /** `null` for the placeholder explorer, who has no band yet. */
+    ageBand: Explorer["ageBand"] | null;
+  };
   /** The counts, or `null` when progress failed: then they are not known. */
   counts: ProgressCounts | null;
   /** Whether progress or the profile failed, which offers a retry. */
@@ -40,7 +46,7 @@ export function toMeData(
 ): MeData {
   const explorer = profile === null ? null : toExplorer(profile);
   return {
-    explorer: explorer ?? { ...PLACEHOLDER_EXPLORER, title: null },
+    explorer: explorer ?? { ...PLACEHOLDER_EXPLORER, ageBand: null },
     counts: progress.status === "ready" ? progress.progress.counts : null,
     needsRetry: progress.status === "error" || profile === null,
     canSwitchPlayer: players !== null && canSwitchPlayer(players),

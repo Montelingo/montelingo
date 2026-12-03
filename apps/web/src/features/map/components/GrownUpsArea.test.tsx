@@ -1,6 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { GrownUpsData } from "../model/grown-ups";
 import { GrownUpsArea } from "./GrownUpsArea";
@@ -117,5 +119,21 @@ describe("GrownUpsArea", () => {
     const { container } = renderArea();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("GrownUpsArea, still Montenegrin (#322)", () => {
+  it("names the placeholder child in Montenegrin on an English page too", () => {
+    render(
+      <GrownUpsArea
+        {...MIA}
+        explorer={{ name: null, avatar: "fox" }}
+        email="sam@family.com"
+        signOut={null}
+      />,
+      { locale: "en" },
+    );
+
+    expect(screen.getByText("Napredak: Istraživač")).toBeInTheDocument();
   });
 });

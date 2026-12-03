@@ -1,7 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { type MapData, toMapData } from "../model/map-view";
 import { MAP_NOTICES, type MapNotice, withMapNotice } from "../model/notices";
@@ -390,7 +392,7 @@ describe("MapHome", () => {
       explorer: {
         name: "Mia",
         avatar: "owl",
-        title: "Istraživač · 5–6 godina",
+        ageBand: "5-6",
       },
     });
 

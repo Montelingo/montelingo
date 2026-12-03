@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING, ICON_BUTTON } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
@@ -17,14 +18,13 @@ type PlayersScreenProps = {
   backHref: string;
 };
 
-const FAILED_MESSAGE = "Promjena nije uspjela. Pokušaj ponovo.";
-
 // "Ko igra?" (Figma TB2 "Who's playing?", #184): a card per player, with
 // their buddy and name, on the sky page. Choosing one makes them the active
 // player and opens the map with their progress. Adding a player is the
 // grown-ups' (#183), so the picker has no Add card. `data-full-screen` drops
 // LearnerShell's Back and Home bar: Back is here, and goes to the Ja tab.
 export function PlayersScreen({ players, backHref }: PlayersScreenProps) {
+  const t = useTranslations("profile");
   const { status, switchTo } = useSwitchPlayer();
   const isSwitching = status === "switching";
 
@@ -38,7 +38,11 @@ export function PlayersScreen({ players, backHref }: PlayersScreenProps) {
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 pb-safe-b pt-safe-t sm:px-gutter">
         <div className="flex w-full">
-          <Link href={backHref} aria-label="Nazad" className={ICON_BUTTON}>
+          <Link
+            href={backHref}
+            aria-label={t("players.back")}
+            className={ICON_BUTTON}
+          >
             <Image
               src="/learner/icon-back.svg"
               alt=""
@@ -49,7 +53,7 @@ export function PlayersScreen({ players, backHref }: PlayersScreenProps) {
           </Link>
         </div>
         <h1 className="mt-6 text-center text-4xl font-bold leading-tight text-kid-ink sm:mt-16 sm:text-5xl">
-          Ko igra?
+          {t("players.title")}
         </h1>
         <ul className="flex flex-wrap justify-center gap-x-7 gap-y-5">
           {players.map((player) => {
@@ -75,11 +79,11 @@ export function PlayersScreen({ players, backHref }: PlayersScreenProps) {
                     unoptimized
                   />
                   <span className="max-w-full truncate text-3xl font-semibold leading-tight">
-                    {name}
+                    {name ?? t("explorer.placeholderName")}
                   </span>
                   {player.isActive ? (
                     <span className="text-base font-semibold text-kid-muted">
-                      sada igra
+                      {t("players.nowPlaying")}
                     </span>
                   ) : null}
                 </button>
@@ -92,7 +96,7 @@ export function PlayersScreen({ players, backHref }: PlayersScreenProps) {
           role="status"
           className="min-h-touch text-center text-lg font-semibold text-kid-ink"
         >
-          {status === "failed" ? FAILED_MESSAGE : ""}
+          {status === "failed" ? t("players.switchFailed") : ""}
         </p>
       </div>
     </div>

@@ -1,11 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
-import {
-  avatarSrc,
-  type Explorer,
-  PLACEHOLDER_EXPLORER_NAME,
-} from "@/features/profile/edge";
+import { avatarSrc, type Explorer } from "@/features/profile/edge";
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
@@ -60,12 +57,13 @@ export function MapSidePanel({
 }
 
 function ExplorerBadge({ explorer }: { explorer: Explorer | null }) {
+  const t = useTranslations("profile.explorer");
   if (explorer === null) {
     return (
       <div className="flex items-center gap-3">
         <ChromeIcon name="avatar" size={58} />
         <span className="text-3xl font-semibold leading-tight text-kid-ink">
-          {PLACEHOLDER_EXPLORER_NAME}
+          {t("placeholderName")}
         </span>
       </div>
     );
@@ -87,7 +85,7 @@ function ExplorerBadge({ explorer }: { explorer: Explorer | null }) {
           {explorer.name}
         </span>
         <span className="text-sm font-medium text-kid-muted">
-          {explorer.title}
+          {t(`bands.${explorer.ageBand}`)}
         </span>
       </span>
     </div>

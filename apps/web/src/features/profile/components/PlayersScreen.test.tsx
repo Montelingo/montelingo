@@ -1,11 +1,12 @@
 import { ApiClientError } from "@app/api-client";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { signInHref } from "@/features/auth/edge";
 
+import { renderWithIntl as render } from "@/i18n/testing";
 import type { Player } from "../model/players";
 import { PlayersScreen } from "./PlayersScreen";
 
@@ -164,5 +165,32 @@ describe("PlayersScreen", () => {
     const { container } = renderPlayers([MIA, LEO, NEW_PLAYER]);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("PlayersScreen, in English (ADR 0011)", () => {
+  it("asks who is playing in English, a player not set up as Explorer", () => {
+    render(<PlayersScreen players={[MIA, NEW_PLAYER]} backHref="/play/me" />, {
+      locale: "en",
+    });
+
+    expect(
+      screen.getByRole("heading", { name: "Who’s playing?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+      "href",
+      "/play/me",
+    );
+    expect(screen.getByText("Explorer")).toBeInTheDocument();
+  });
+});
+
+describe("PlayersScreen, who is playing now, in English", () => {
+  it("marks the active player as playing now", () => {
+    render(<PlayersScreen players={[MIA, LEO]} backHref="/play/me" />, {
+      locale: "en",
+    });
+
+    expect(screen.getByText("playing now")).toBeInTheDocument();
   });
 });
