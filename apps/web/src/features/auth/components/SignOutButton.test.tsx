@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 import { SignOutButton } from "./SignOutButton";
 
 const { signOut } = vi.hoisted(() => ({
@@ -107,7 +107,7 @@ describe("SignOutButton", () => {
       await user.click(signOutButton());
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        authErrorMessages.signOutFailedEnglish,
+        signOutMessages.signOutFailedEnglish,
       );
       expect(replaceDocument).not.toHaveBeenCalled();
       const button = screen.getByRole("button", { name: "Sign out" });
@@ -124,9 +124,9 @@ describe("SignOutButton", () => {
     await user.click(screen.getByRole("button", { name: "Odjavi se" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      authErrorMessages.signOutFailed,
+      signOutMessages.signOutFailed,
     );
-    expect(authErrorMessages.signOutFailed).toBe(
+    expect(signOutMessages.signOutFailed).toBe(
       "Odjava nije potvrđena. Pokušaj ponovo.",
     );
   });

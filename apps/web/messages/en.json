@@ -15,5 +15,80 @@
       "continue": "Keep exploring",
       "account": "Account"
     }
+  },
+  "auth": {
+    "messages": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Your password must have at least {min} characters.",
+      "passwordTooLong": "Your password can have at most {max} characters.",
+      "passwordLength": "Your password must have {min} to {max} characters.",
+      "signInPassword": "Enter your password (at most {max} characters).",
+      "confirmPasswordRequired": "Enter your password again.",
+      "passwordsDiffer": "The passwords don’t match.",
+      "parentalConsentRequired": "Confirm that you are a parent or guardian, and accept the privacy policy.",
+      "invalidCredentials": "Wrong email or password.",
+      "invalidPassword": "That password isn’t right.",
+      "emailTaken": "An account with this email already exists.",
+      "invalidResetToken": "This link for a new password isn’t valid or has expired. Ask for a new one.",
+      "privacyPolicyOutdated": "The privacy policy has changed. Reload the page and try again.",
+      "rateLimited": "Too many tries. Wait a little, then try again.",
+      "rateLimitedSeconds": "Too many tries. Try again in {count, plural, one {# second} other {# seconds}}.",
+      "rateLimitedMinutes": "Too many tries. Try again in {count, plural, one {# minute} other {# minutes}}.",
+      "rateLimitedHours": "Too many tries. Try again in {count, plural, one {# hour} other {# hours}}.",
+      "invalidInput": "Check what you entered and try again.",
+      "unreachable": "Montelingo isn’t available right now. Check your internet connection and try again.",
+      "signInAfterSignUp": "Your account was created, but signing in didn’t work. Sign in to continue.",
+      "generic": "Something went wrong. Try again."
+    },
+    "notices": {
+      "passwordUpdated": "Your password has been changed. Sign in again.",
+      "accountDeleted": "Your account has been deleted."
+    },
+    "form": {
+      "fixBelow": "{count, plural, one {Fix # thing below} other {Fix # things below}}",
+      "retryIn": "Try again in {time}",
+      "loading": "Loading…",
+      "back": "Back",
+      "forGrownUps": "For grown-ups",
+      "email": "Email",
+      "password": "Password",
+      "showPassword": "Show password"
+    },
+    "signIn": {
+      "pageTitle": "Sign in",
+      "title": "Welcome back",
+      "lead": "Sign in to keep exploring.",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "noAccount": "No account yet?",
+      "signUp": "Create an account"
+    },
+    "signUp": {
+      "pageTitle": "Create an account",
+      "title": "Create your family account",
+      "lead": "It saves progress, so your explorer picks up where they left off.",
+      "email": "Grown-up’s email",
+      "emailHint": "We never share it.",
+      "passwordHint": "At least {min} characters.",
+      "confirmPassword": "Confirm password",
+      "showConfirmPassword": "Show confirmed password",
+      "consent": "I am the child’s parent or guardian and I accept the <link>Privacy policy</link>.",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "goToSignIn": "Go to sign in",
+      "signInWithThisAccount": "Sign in with this account"
+    }
+  },
+  "welcome": {
+    "error": {
+      "title": "This page didn’t open.",
+      "description": "Check your internet connection and try again.",
+      "retry": "Try again"
+    }
   }
 }

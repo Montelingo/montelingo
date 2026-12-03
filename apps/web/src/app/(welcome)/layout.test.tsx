@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import WelcomeLayout from "./layout";
 
 describe("WelcomeLayout", () => {
-  it("wraps the page in the Montenegrin main landmark the skip link targets", () => {
+  // In the interface language: <main> inherits <html lang> (ADR 0011).
+  it("wraps the page in the main landmark the skip link targets", () => {
     render(
       <WelcomeLayout>
         <h1>Page</h1>
@@ -13,7 +14,7 @@ describe("WelcomeLayout", () => {
 
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("id", "main-content");
-    expect(main).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(main).not.toHaveAttribute("lang");
     expect(main).toContainElement(
       screen.getByRole("heading", { name: "Page" }),
     );

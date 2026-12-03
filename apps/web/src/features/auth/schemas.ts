@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  validationMessages,
+  type AuthMessageKey,
 } from "./model/messages";
 
 // Form-input schemas mirroring the API's request rules
@@ -51,32 +51,38 @@ function isPlausibleEmail(email: string): boolean {
   );
 }
 
+// Each rule's message is a key of the `auth.messages` catalog namespace,
+// typed so a misspelt key fails the type-check. validate() translates it.
+function message(key: AuthMessageKey): AuthMessageKey {
+  return key;
+}
+
 // The email is trimmed, and the trimmed value is what gets sent. Passwords are
 // never trimmed or normalized: every character is part of the secret.
 const emailSchema = z
   .string()
   .trim()
-  .min(1, validationMessages.emailRequired)
-  .refine(isPlausibleEmail, validationMessages.emailInvalid);
+  .min(1, message("emailRequired"))
+  .refine(isPlausibleEmail, message("emailInvalid"));
 
 // Sign-in only caps the length, so a short wrong password still reaches the API
 // and gets invalid_credentials (ADR 0004).
 const passwordSchema = z
   .string()
-  .min(1, validationMessages.passwordRequired)
+  .min(1, message("passwordRequired"))
   .refine(
     (value) => characterCount(value) <= PASSWORD_MAX_LENGTH,
-    validationMessages.passwordTooLong,
+    message("passwordTooLong"),
   );
 
 const newPasswordSchema = passwordSchema.refine(
   (value) => characterCount(value) >= PASSWORD_MIN_LENGTH,
-  validationMessages.passwordTooShort,
+  message("passwordTooShort"),
 );
 
 const confirmPasswordSchema = z
   .string()
-  .min(1, validationMessages.confirmPasswordRequired);
+  .min(1, message("confirmPasswordRequired"));
 
 // Zod skips object-level refinements once any field has failed. Running the
 // match check whenever the confirmation is filled in shows every problem at once.
@@ -96,7 +102,7 @@ export const signInSchema = z.object({
 // policy (ADR 0008). The API takes only `true`, so an unticked box never leaves.
 const parentalConsentSchema = z
   .boolean()
-  .refine((value) => value, validationMessages.parentalConsentRequired);
+  .refine((value) => value, message("parentalConsentRequired"));
 
 export const signUpSchema = z
   .object({
@@ -106,7 +112,7 @@ export const signUpSchema = z
     parentalConsent: parentalConsentSchema,
   })
   .refine((form) => form.password === form.confirmPassword, {
-    error: validationMessages.passwordsDiffer,
+    error: message("passwordsDiffer"),
     path: ["confirmPassword"],
     when: (payload) => hasNoIssueOn(payload.issues, "confirmPassword"),
   });
@@ -119,7 +125,7 @@ export const passwordResetConfirmSchema = z
     confirmPassword: confirmPasswordSchema,
   })
   .refine((form) => form.newPassword === form.confirmPassword, {
-    error: validationMessages.passwordsDiffer,
+    error: message("passwordsDiffer"),
     path: ["confirmPassword"],
     when: (payload) => hasNoIssueOn(payload.issues, "confirmPassword"),
   });

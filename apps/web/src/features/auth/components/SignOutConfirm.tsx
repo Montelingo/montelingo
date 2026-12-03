@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { replaceDocument } from "@/lib/navigation";
 
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 import { useSignOut } from "../hooks/use-sign-out";
 import { HOME_PATH } from "../model/routes";
 import { PendingLabel } from "./PendingLabel";
@@ -172,7 +172,7 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
           </p>
         ) : null}
         <FormAlert
-          message={error === null ? null : authErrorMessages.signOutFailed}
+          message={error === null ? null : signOutMessages.signOutFailed}
           className="w-full text-left"
         />
         <div className="flex w-full flex-col gap-3 pt-1">

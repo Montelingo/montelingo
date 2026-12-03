@@ -158,8 +158,8 @@ describe("HomeScreen, signed in", () => {
 });
 
 describe("HomeScreen, in English (ADR 0011)", () => {
-  it("welcomes a family in English, in an English panel", () => {
-    const { container } = render(
+  it("welcomes a family in English", () => {
+    render(
       <HomeScreen
         signOut={SIGN_OUT}
         view={{ status: "visitor", canSignOut: false }}
@@ -183,7 +183,6 @@ describe("HomeScreen, in English (ADR 0011)", () => {
     expect(
       screen.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privatnost");
-    expect(container.firstElementChild).toHaveAttribute("lang", "en");
   });
 
   it("welcomes a family back in English", () => {
@@ -209,32 +208,17 @@ describe("HomeScreen, in English (ADR 0011)", () => {
     expect(screen.getByText("Mia")).toBeInTheDocument();
   });
 
-  it("keeps auth's still Montenegrin notice and sign-out marked Montenegrin", () => {
+  it("keeps sign-out, still Montenegrin only, marked Montenegrin", () => {
     render(
       <HomeScreen
         signOut={SIGN_OUT}
         view={{ status: "visitor", canSignOut: true }}
-        notice="Tvoj nalog je obrisan."
       />,
       { locale: "en" },
     );
 
     expect(
-      screen.getByText("Tvoj nalog je obrisan.").closest("[lang]"),
-    ).toHaveAttribute("lang", "sr-Latn-ME");
-    expect(
       screen.getByRole("button", { name: "Odjavi se" }).closest("[lang]"),
     ).toHaveAttribute("lang", "sr-Latn-ME");
-  });
-
-  it("marks the Montenegrin panel as Montenegrin", () => {
-    const { container } = render(
-      <HomeScreen
-        signOut={SIGN_OUT}
-        view={{ status: "visitor", canSignOut: false }}
-      />,
-    );
-
-    expect(container.firstElementChild).toHaveAttribute("lang", "sr-Latn-ME");
   });
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ErrorFallback } from "@/components/ui/ErrorFallback";
 
 type WelcomeErrorProps = {
@@ -9,11 +11,12 @@ type WelcomeErrorProps = {
 
 // Inside the welcome frame, so a failed page keeps the art and the panel.
 export default function WelcomeError({ reset }: WelcomeErrorProps) {
+  const t = useTranslations("welcome.error");
   return (
     <ErrorFallback
-      title="Stranica se nije otvorila."
-      description="Provjeri internet vezu i pokušaj ponovo."
-      retryLabel="Pokušaj ponovo"
+      title={t("title")}
+      description={t("description")}
+      retryLabel={t("retry")}
       size="large"
       reset={reset}
     />

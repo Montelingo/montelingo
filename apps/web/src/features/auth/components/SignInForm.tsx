@@ -2,6 +2,7 @@
 
 import { EnvelopeIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { FormNotice } from "@/components/ui/FormNotice";
@@ -39,6 +40,7 @@ type SignInFormProps = {
 // The sign-in panel (#153, Figma "1 · Welcome & Auth"), inside the welcome
 // frame of the (welcome) layout.
 export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
+  const t = useTranslations("auth");
   const router = useNavigate();
   const titleId = useId();
   // The value comes from the URL, so it is checked here too; a safe path is unchanged.
@@ -74,8 +76,8 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
     <div className="flex flex-1 flex-col gap-4">
       <WelcomeFormHeader
         titleId={titleId}
-        title="Dobro došli nazad"
-        lead="Prijavi se da nastaviš istraživanje."
+        title={t("signIn.title")}
+        lead={t("signIn.lead")}
       />
       {/* The submit button stays disabled until hydration. method="post" only
           guarantees the credentials never land in a URL. */}
@@ -90,7 +92,7 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
         {/* Shown until the first submit, so it never sits beside an error. */}
         {notice !== null && attempt === 0 ? (
           <FormNotice
-            message={SIGN_IN_NOTICES[notice]}
+            message={t(`notices.${SIGN_IN_NOTICES[notice]}`)}
             className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
           />
         ) : null}
@@ -104,7 +106,7 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
           {...fieldProps("email")}
           appearance="kid"
           icon={EnvelopeIcon}
-          label="E-pošta"
+          label={t("form.email")}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -116,8 +118,8 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
             {...fieldProps("password")}
             appearance="kid"
             icon={LockClosedIcon}
-            label="Lozinka"
-            toggleLabel="Prikaži lozinku"
+            label={t("form.password")}
+            toggleLabel={t("form.showPassword")}
             autoComplete="current-password"
             required
           />
@@ -125,25 +127,25 @@ export function SignInForm({ redirectTo, notice = null }: SignInFormProps) {
             href={FORGOT_PASSWORD_PATH}
             className={cn(SMALL_LINK, "-mr-3 self-end text-base")}
           >
-            Zaboravili ste lozinku?
+            {t("signIn.forgotPassword")}
           </Link>
         </div>
         <div className="mt-auto flex flex-col gap-3 pt-1">
           <AuthSubmitButton
             appearance="kid"
             isPending={isPending}
-            pendingLabel="Prijavljujem…"
+            pendingLabel={t("signIn.pending")}
             retryAfterSeconds={retryAfterSeconds}
           >
-            Prijavi se
+            {t("signIn.submit")}
           </AuthSubmitButton>
           <p className="text-center text-lg font-medium text-kid-muted">
-            Nemaš nalog?{" "}
+            {t("signIn.noAccount")}{" "}
             <Link
               href={authPageHref(SIGN_UP_PATH, destination)}
               className={kidLinkClassName}
             >
-              Napravi nalog
+              {t("signIn.signUp")}
             </Link>
           </p>
         </div>

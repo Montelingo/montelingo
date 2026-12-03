@@ -2,6 +2,7 @@
 
 import { EnvelopeIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { CheckboxField } from "@/components/ui/CheckboxField";
@@ -42,6 +43,7 @@ export function SignUpForm({
   redirectTo,
   privacyPolicyVersion,
 }: SignUpFormProps) {
+  const t = useTranslations("auth");
   const router = useNavigate();
   const titleId = useId();
   // The value comes from the URL, so it is checked here too; a safe path is unchanged.
@@ -98,8 +100,8 @@ export function SignUpForm({
     <div className="flex flex-1 flex-col gap-4">
       <WelcomeFormHeader
         titleId={titleId}
-        title="Napravi porodični nalog"
-        lead="Čuva napredak, da tvoj istraživač nastavi tamo gdje je stao."
+        title={t("signUp.title")}
+        lead={t("signUp.lead")}
         forGrownUps
       />
       {/* The submit button stays disabled until hydration. method="post" only
@@ -121,7 +123,7 @@ export function SignUpForm({
               <>
                 {failure.formError}{" "}
                 <Link href={signInHref} className={kidLinkClassName}>
-                  Idi na prijavu
+                  {t("signUp.goToSignIn")}
                 </Link>
               </>
             ) : (
@@ -136,7 +138,7 @@ export function SignUpForm({
               <>
                 {emailField.error}{" "}
                 <Link href={signInHref} className={kidLinkClassName}>
-                  Prijavi se ovim nalogom
+                  {t("signUp.signInWithThisAccount")}
                 </Link>
               </>
             ) : (
@@ -145,8 +147,8 @@ export function SignUpForm({
           }
           appearance="kid"
           icon={EnvelopeIcon}
-          label="E-pošta odrasle osobe"
-          description="Nikad je ne dijelimo."
+          label={t("signUp.email")}
+          description={t("signUp.emailHint")}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -157,9 +159,9 @@ export function SignUpForm({
           {...fieldProps("password")}
           appearance="kid"
           icon={LockClosedIcon}
-          label="Lozinka"
-          toggleLabel="Prikaži lozinku"
-          description={`Najmanje ${PASSWORD_MIN_LENGTH} znakova.`}
+          label={t("form.password")}
+          toggleLabel={t("form.showPassword")}
+          description={t("signUp.passwordHint", { min: PASSWORD_MIN_LENGTH })}
           autoComplete="new-password"
           required
         />
@@ -167,43 +169,41 @@ export function SignUpForm({
           {...fieldProps("confirmPassword")}
           appearance="kid"
           icon={LockClosedIcon}
-          label="Potvrdi lozinku"
-          toggleLabel="Prikaži potvrđenu lozinku"
+          label={t("signUp.confirmPassword")}
+          toggleLabel={t("signUp.showConfirmPassword")}
           autoComplete="new-password"
           required
         />
         <CheckboxField
           {...checkboxProps("parentalConsent")}
-          label={
-            <>
-              Ja sam roditelj ili staratelj djeteta i prihvatam{" "}
-              {/* A new tab, so nothing typed here is lost. */}
+          label={t.rich("signUp.consent", {
+            // A new tab, so nothing typed here is lost.
+            link: (text) => (
               <a
                 href={PRIVACY_PATH}
                 target="_blank"
                 rel="noopener"
                 className={kidLinkClassName}
               >
-                Politiku privatnosti
+                {text}
               </a>
-              .
-            </>
-          }
+            ),
+          })}
           required
         />
         <div className="mt-auto flex flex-col gap-3 pt-1">
           <AuthSubmitButton
             appearance="kid"
             isPending={isPending}
-            pendingLabel="Pravim nalog…"
+            pendingLabel={t("signUp.pending")}
             retryAfterSeconds={retryAfterSeconds}
           >
-            Napravi nalog
+            {t("signUp.submit")}
           </AuthSubmitButton>
           <p className="text-center text-lg font-medium text-kid-muted">
-            Već imaš nalog?{" "}
+            {t("signUp.haveAccount")}{" "}
             <Link href={signInHref} className={kidLinkClassName}>
-              Prijavi se
+              {t("signUp.signIn")}
             </Link>
           </p>
         </div>

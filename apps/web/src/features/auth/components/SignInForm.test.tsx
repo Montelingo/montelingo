@@ -1,16 +1,17 @@
 import { ApiClientError, ApiNetworkError, type Schemas } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
+
 import type { Credentials } from "../api/auth-api";
-import { authErrorMessages } from "../errors";
-import { validationMessages } from "../model/messages";
 import type { SignInNotice } from "../model/routes";
 import type { CurrentUser } from "../model/user";
 import { SignInForm } from "./SignInForm";
+import { authErrorMessages, validationMessages } from "../testing";
 
 const { signIn } = vi.hoisted(() => ({
   signIn: vi.fn<(credentials: Credentials) => Promise<CurrentUser>>(),
@@ -124,7 +125,9 @@ describe("SignInForm", () => {
   it("keeps the submit button disabled in the server HTML, until hydration", () => {
     const container = document.createElement("div");
     container.innerHTML = renderToString(
-      <SignInForm redirectTo="/play" notice={null} />,
+      <IntlTestProvider>
+        <SignInForm redirectTo="/play" notice={null} />
+      </IntlTestProvider>,
     );
 
     expect(
@@ -735,5 +738,35 @@ describe("SignInForm", () => {
 
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("SignInForm, in English (ADR 0011)", () => {
+  it("is in English, its errors and the password notice too", async () => {
+    const user = userEvent.setup();
+    render(<SignInForm redirectTo="/play" notice="password-updated" />, {
+      locale: "en",
+    });
+
+    expect(
+      screen.getByRole("form", { name: "Welcome back" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Your password has been changed. Sign in again."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Forgot your password?" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Create an account" }),
+    ).toHaveAttribute("href", "/sign-up");
+
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByText("Fix 2 things below")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+      "Enter your email address.",
+    );
+    expect(signIn).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,11 @@ import { renderWithIntl as render } from "@/i18n/testing";
 
 import HomePage, { metadata } from "./page";
 
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
+
 const { getAuthState } = vi.hoisted(() => ({
   getAuthState: vi.fn<() => Promise<AuthState>>(),
 }));

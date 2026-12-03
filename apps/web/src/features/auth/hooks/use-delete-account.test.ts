@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
 import { createApiClient } from "@app/api-client";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import {
+  act,
+  waitFor,
+  renderHook as renderHookWithoutIntl,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authErrorMessages } from "../errors";
+import { IntlTestProvider } from "@/i18n/testing";
+
 import { useDeleteAccount } from "./use-delete-account";
+import { authErrorMessages } from "../testing";
+
+// The hook reads its messages from the catalogs.
+const renderHook: typeof renderHookWithoutIntl = (callback, options) =>
+  renderHookWithoutIntl(callback, { wrapper: IntlTestProvider, ...options });
 
 // Mocked at the generated-client boundary, so the real deleteAccount()
 // adapter and error mapping run.

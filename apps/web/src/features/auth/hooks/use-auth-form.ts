@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type FormEvent,
@@ -15,6 +16,7 @@ import {
   initialAuthFormState,
   visibleFieldErrors,
 } from "../model/form-state";
+import { type AuthTranslate, authTranslate } from "../model/messages";
 import type { ValidationResult } from "../model/validation";
 
 type FormValues = Readonly<Record<string, FieldValue>>;
@@ -34,7 +36,10 @@ type CheckboxFieldOf<Values extends FormValues> = {
 type UseAuthFormOptions<Values extends FormValues, Data> = {
   /** The form's fields, in the order they appear, with their starting values. */
   initialValues: Values;
-  validate: (values: Values) => ValidationResult<Data, FieldOf<Values>>;
+  validate: (
+    values: Values,
+    t: AuthTranslate,
+  ) => ValidationResult<Data, FieldOf<Values>>;
   /**
    * Maps the API's `validation_error` fields onto this form's fields. It may
    * cover only some of them, so the fields are inferred from `initialValues`.
@@ -81,6 +86,8 @@ export function useAuthForm<Values extends FormValues, Data>({
     initialValues,
     initialAuthFormState<Field>,
   );
+  // Messages in the interface language (the catalogs' `auth.messages`).
+  const t = authTranslate(useTranslations("auth.messages"));
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   // A response that arrives after the user has left (for example through the
@@ -90,7 +97,7 @@ export function useAuthForm<Values extends FormValues, Data>({
   // The reducer only knows each value is text or a checkbox's state. Each field
   // keeps the kind it started with, because fieldProps() writes only text
   // fields and checkboxProps() only checkboxes.
-  const validation = validate(state.values as Values);
+  const validation = validate(state.values as Values, t);
   const fieldErrors = visibleFieldErrors(
     state,
     validation.ok ? {} : validation.fieldErrors,
@@ -198,7 +205,11 @@ export function useAuthForm<Values extends FormValues, Data>({
       }
       const failedAt = now();
       const { code, formError, fieldErrors, retryAfterSeconds } =
-        toAuthFormError(error, { fields: apiFields, now: new Date(failedAt) });
+        toAuthFormError(error, {
+          t,
+          fields: apiFields,
+          now: new Date(failedAt),
+        });
       dispatch({
         type: "failed",
         code,

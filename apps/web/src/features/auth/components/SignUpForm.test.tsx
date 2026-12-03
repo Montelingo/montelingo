@@ -1,15 +1,17 @@
 import { ApiClientError, ApiNetworkError, type Schemas } from "@app/api-client";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
+
 import type { SignUpDetails } from "../api/auth-api";
-import { authErrorMessages, SignInAfterSignUpError } from "../errors";
-import { validationMessages } from "../model/messages";
+import { SignInAfterSignUpError } from "../errors";
 import type { CurrentUser } from "../model/user";
 import { SignUpForm } from "./SignUpForm";
+import { authErrorMessages, validationMessages } from "../testing";
 
 const { signUpAndSignIn } = vi.hoisted(() => ({
   signUpAndSignIn: vi.fn<(details: SignUpDetails) => Promise<CurrentUser>>(),
@@ -152,7 +154,9 @@ describe("SignUpForm", () => {
   it("keeps the submit button disabled in the server HTML, until hydration", () => {
     const container = document.createElement("div");
     container.innerHTML = renderToString(
-      <SignUpForm redirectTo="/play" privacyPolicyVersion={POLICY_VERSION} />,
+      <IntlTestProvider>
+        <SignUpForm redirectTo="/play" privacyPolicyVersion={POLICY_VERSION} />
+      </IntlTestProvider>,
     );
 
     expect(
@@ -716,5 +720,55 @@ describe("SignUpForm", () => {
 
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("SignUpForm, in English (ADR 0011)", () => {
+  it("is in English, the consent and its link too", () => {
+    render(
+      <SignUpForm redirectTo="/play" privacyPolicyVersion={POLICY_VERSION} />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("form", { name: "Create your family account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("For grown-ups")).toBeInTheDocument();
+    expect(screen.getByLabelText("Grown-up’s email")).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", {
+        name: /^I am the child’s parent or guardian and I accept the Privacy policy ?\.$/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy policy" }),
+    ).toHaveAttribute("href", "/privatnost");
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the English rate-limit wait from the API", async () => {
+    signUpAndSignIn.mockRejectedValue(
+      makeApiError(429, "rate_limited", { headers: { "Retry-After": "120" } }),
+    );
+    const user = userEvent.setup();
+    render(
+      <SignUpForm redirectTo="/play" privacyPolicyVersion={POLICY_VERSION} />,
+      { locale: "en" },
+    );
+
+    await user.type(
+      screen.getByLabelText("Grown-up’s email"),
+      "ana@example.com",
+    );
+    await user.type(screen.getByLabelText("Password"), "correct horse");
+    await user.type(screen.getByLabelText("Confirm password"), "correct horse");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(
+      await screen.findByText("Too many tries. Try again in 2 minutes."),
+    ).toBeInTheDocument();
   });
 });

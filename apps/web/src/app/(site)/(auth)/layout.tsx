@@ -1,3 +1,4 @@
+import { MontenegrinOnly } from "@/i18n/MontenegrinOnly";
 import { MONTENEGRIN } from "@/lib/locale";
 
 type AuthLayoutProps = Readonly<{
@@ -15,7 +16,9 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       className="grid flex-1 place-items-center px-4 py-12 sm:px-8"
     >
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-lg shadow-slate-900/5 sm:p-8">
-        {children}
+        {/* Their forms share the auth messages: Montenegrin here until
+            #318's follow-up translates these pages. */}
+        <MontenegrinOnly>{children}</MontenegrinOnly>
       </div>
     </main>
   );

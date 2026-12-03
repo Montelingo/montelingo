@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { FormNotice } from "@/components/ui/FormNotice";
@@ -43,25 +43,18 @@ type HomeScreenProps = {
 // on the map leads here, so a signed-in family is never sent on to /play. The
 // welcome frame around it is the (welcome) layout's. Its footer links to the
 // privacy policy (#255), for families to read before they sign up. Its text is
-// in the interface language (the catalogs' `home`); the (welcome) layout around
-// it is still Montenegrin, so the panel says which language it is in.
+// in the interface language (the catalogs' `home`).
 export function HomeScreen({ view, signOut, notice = null }: HomeScreenProps) {
   const t = useTranslations("home");
   return (
     // The heading sits about a quarter down, as in Figma, and the buttons at
     // the bottom of the panel.
-    <div
-      lang={useLocale()}
-      className="flex flex-1 flex-col gap-6 pt-12 lg:pt-24"
-    >
+    <div className="flex flex-1 flex-col gap-6 pt-12 lg:pt-24">
       {view.status === "visitor" ? (
-        // Auth's notice and sign-out are still Montenegrin only (#318).
-        <div lang={MONTENEGRIN} className="contents">
-          <FormNotice
-            message={notice}
-            className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
-          />
-        </div>
+        <FormNotice
+          message={notice}
+          className="rounded-kid-lg border-3 border-green-700 text-lg font-semibold"
+        />
       ) : null}
       {view.status === "visitor" ? (
         <SignedOut signOut={view.canSignOut ? signOut : null} />
@@ -97,6 +90,7 @@ function SignedOut({ signOut }: SignedOutProps) {
         <Link href={SIGN_IN_PATH} className={cn(BIG_BUTTON, "bg-white")}>
           {t("signIn")}
         </Link>
+        {/* Sign-out is still Montenegrin only (#318's follow-up). */}
         {signOut !== null ? (
           <div lang={MONTENEGRIN} className="flex justify-center">
             {signOut}

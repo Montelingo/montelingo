@@ -1,10 +1,9 @@
+import { useTranslations } from "next-intl";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 import type { ReactNode, Ref } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
-
-import { fixBelow } from "../model/messages";
 
 type ErrorSummaryProps = {
   /** From `useAuthForm()`: focus moves here after a rejected submit. */
@@ -27,6 +26,7 @@ export function ErrorSummary({
   rejectedFieldCount,
   formError,
 }: ErrorSummaryProps) {
+  const t = useTranslations("auth.form");
   if (rejectedFieldCount === 0 && !formError) {
     return null;
   }
@@ -44,7 +44,9 @@ export function ErrorSummary({
         className="mt-0.5 size-6 shrink-0 text-red-700"
       />
       <div role="alert" className="flex flex-col gap-1">
-        {rejectedFieldCount > 0 ? <p>{fixBelow(rejectedFieldCount)}</p> : null}
+        {rejectedFieldCount > 0 ? (
+          <p>{t("fixBelow", { count: rejectedFieldCount })}</p>
+        ) : null}
         {formError ? <p>{formError}</p> : null}
       </div>
     </div>

@@ -1,12 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { AuthState, CurrentUser } from "@/features/auth";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import WelcomeLayout from "../layout";
-import SignUpPage, { metadata } from "./page";
+
+import SignUpPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 const { getAuthState } = vi.hoisted(() => ({
   getAuthState: vi.fn<() => Promise<AuthState>>(),
@@ -50,8 +58,8 @@ beforeEach(() => {
 });
 
 describe("SignUpPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Napravi nalog");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Napravi nalog");
   });
 
   it("shows the form to a signed-out visitor, keeping the destination", async () => {

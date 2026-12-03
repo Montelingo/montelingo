@@ -3,7 +3,7 @@ import { createApiClient } from "@app/api-client";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 import { useSignOut } from "./use-sign-out";
 
 // Mocked at the generated-client boundary, so the real signOut() adapter runs,
@@ -179,7 +179,7 @@ describe("useSignOut", () => {
       });
 
       await waitFor(() => {
-        expect(result.current.error).toBe(authErrorMessages.signOutFailed);
+        expect(result.current.error).toBe(signOutMessages.signOutFailed);
       });
       expect(result.current.isPending).toBe(false);
       expect(onSignedOut).not.toHaveBeenCalled();
@@ -195,7 +195,7 @@ describe("useSignOut", () => {
     });
 
     await waitFor(() => {
-      expect(result.current.error).toBe(authErrorMessages.signOutFailed);
+      expect(result.current.error).toBe(signOutMessages.signOutFailed);
     });
     expect(onSignedOut).not.toHaveBeenCalled();
   });
