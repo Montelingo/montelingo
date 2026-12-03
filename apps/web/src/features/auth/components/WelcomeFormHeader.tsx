@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -23,12 +24,13 @@ export function WelcomeFormHeader({
   lead,
   forGrownUps = false,
 }: WelcomeFormHeaderProps) {
+  const t = useTranslations("auth.form");
   return (
     <div className="flex flex-col gap-2">
       {/* Back and the chip share a row, so the form fits a landscape tablet
           even with every field in error. */}
       <div className="flex items-center gap-4">
-        <Link href={HOME_PATH} aria-label="Nazad" className={ICON_BUTTON}>
+        <Link href={HOME_PATH} aria-label={t("back")} className={ICON_BUTTON}>
           <Image
             src="/learner/icon-back.svg"
             alt=""
@@ -39,7 +41,7 @@ export function WelcomeFormHeader({
         </Link>
         {forGrownUps ? (
           <p className="rounded-full border-3 border-kid-ink bg-kid-yellow-soft px-3 py-0.5 text-base font-semibold text-kid-ink">
-            Za odrasle
+            {t("forGrownUps")}
           </p>
         ) : null}
       </div>

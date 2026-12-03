@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import ForgotPasswordPage, { metadata } from "./page";
 

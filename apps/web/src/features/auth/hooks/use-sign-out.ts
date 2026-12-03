@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { sendQueueThenClear } from "@/features/offline";
 
 import { signOut } from "../api/auth-api";
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 
 type SignOutState =
   | { status: "idle" }
@@ -50,7 +50,7 @@ export function useSignOut({ onSignedOut }: UseSignOutOptions) {
       await signOut();
     } catch {
       isInFlightRef.current = false;
-      setState({ status: "error", message: authErrorMessages.signOutFailed });
+      setState({ status: "error", message: signOutMessages.signOutFailed });
       return;
     }
     onSignedOut();

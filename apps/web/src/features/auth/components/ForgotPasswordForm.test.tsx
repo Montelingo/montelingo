@@ -1,13 +1,14 @@
 import { ApiClientError, ApiNetworkError, type Schemas } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { authErrorMessages } from "../errors";
-import { validationMessages } from "../model/messages";
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
+
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
+import { authErrorMessages, validationMessages } from "../testing";
 
 const { requestPasswordReset } = vi.hoisted(() => ({
   requestPasswordReset: vi.fn<(input: { email: string }) => Promise<void>>(),
@@ -102,7 +103,11 @@ describe("ForgotPasswordForm", () => {
 
   it("keeps the submit button disabled in the server HTML, until hydration", () => {
     const container = document.createElement("div");
-    container.innerHTML = renderToString(<ForgotPasswordForm />);
+    container.innerHTML = renderToString(
+      <IntlTestProvider>
+        <ForgotPasswordForm />
+      </IntlTestProvider>,
+    );
 
     expect(
       within(container).getByRole("button", { name: "Pošalji link" }),

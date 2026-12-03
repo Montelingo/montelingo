@@ -6,7 +6,7 @@ import { axe } from "vitest-axe";
 
 import type * as Offline from "@/features/offline";
 
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 import { SignOutConfirm } from "./SignOutConfirm";
 
 const { signOut } = vi.hoisted(() => ({
@@ -214,7 +214,7 @@ describe("SignOutConfirm", () => {
       fail(new ApiNetworkError({ cause: new TypeError("fetch failed") }));
     });
     expect(await within(dialog()).findByRole("alert")).toHaveTextContent(
-      authErrorMessages.signOutFailed,
+      signOutMessages.signOutFailed,
     );
   });
 
@@ -245,7 +245,7 @@ describe("SignOutConfirm", () => {
       await user.click(confirmButton());
 
       expect(await within(dialog()).findByRole("alert")).toHaveTextContent(
-        authErrorMessages.signOutFailed,
+        signOutMessages.signOutFailed,
       );
       expect(replaceDocument).not.toHaveBeenCalled();
       expect(confirmButton()).not.toHaveAttribute("aria-disabled");

@@ -1,11 +1,13 @@
 "use client";
 
 import { ApiClientError } from "@app/api-client";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { clearDeviceData } from "@/features/offline";
 
 import { deleteAccount } from "../api/auth-api";
+import { authTranslate } from "../model/messages";
 import {
   type AuthFormError,
   deleteAccountFields,
@@ -36,6 +38,7 @@ export function useDeleteAccount({
   onDeleted,
   onSignedOut,
 }: UseDeleteAccountOptions) {
+  const t = authTranslate(useTranslations("auth.messages"));
   const [state, setState] = useState<DeleteAccountState>({ status: "idle" });
   // State updates land on the next render, so a quick second submit could
   // still see "idle". The ref blocks it at once.
@@ -63,7 +66,7 @@ export function useDeleteAccount({
       isInFlightRef.current = false;
       setState({
         status: "error",
-        failure: toAuthFormError(error, { fields: deleteAccountFields }),
+        failure: toAuthFormError(error, { t, fields: deleteAccountFields }),
       });
       return;
     }

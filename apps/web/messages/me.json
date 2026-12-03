@@ -15,5 +15,80 @@
       "continue": "Nastavi istraživanje",
       "account": "Nalog"
     }
+  },
+  "auth": {
+    "messages": {
+      "emailRequired": "Upiši adresu e-pošte.",
+      "emailInvalid": "Upiši ispravnu adresu e-pošte, na primjer ime@primjer.com.",
+      "passwordRequired": "Upiši lozinku.",
+      "passwordTooShort": "Lozinka mora imati najmanje {min} znakova.",
+      "passwordTooLong": "Lozinka može imati najviše {max} znakova.",
+      "passwordLength": "Lozinka mora imati od {min} do {max} znakova.",
+      "signInPassword": "Upiši lozinku (najviše {max} znakova).",
+      "confirmPasswordRequired": "Upiši lozinku još jednom.",
+      "passwordsDiffer": "Lozinke se ne poklapaju.",
+      "parentalConsentRequired": "Potvrdi da si roditelj ili staratelj i prihvati politiku privatnosti.",
+      "invalidCredentials": "Pogrešna e-pošta ili lozinka.",
+      "invalidPassword": "Lozinka nije tačna.",
+      "emailTaken": "Nalog s ovom e-poštom već postoji.",
+      "invalidResetToken": "Ovaj link za novu lozinku nije ispravan ili je istekao. Zatraži novi.",
+      "privacyPolicyOutdated": "Politika privatnosti je promijenjena. Osvježi stranicu i pokušaj ponovo.",
+      "rateLimited": "Previše pokušaja. Sačekaj malo pa pokušaj ponovo.",
+      "rateLimitedSeconds": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# sekundu} few {# sekunde} other {# sekundi}}.",
+      "rateLimitedMinutes": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# minut} other {# minuta}}.",
+      "rateLimitedHours": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# sat} few {# sata} other {# sati}}.",
+      "invalidInput": "Provjeri unesene podatke i pokušaj ponovo.",
+      "unreachable": "Montelingo trenutno nije dostupan. Provjeri internet vezu i pokušaj ponovo.",
+      "signInAfterSignUp": "Nalog je napravljen, ali prijava nije uspjela. Prijavi se da nastaviš.",
+      "generic": "Nešto nije u redu. Pokušaj ponovo."
+    },
+    "notices": {
+      "passwordUpdated": "Lozinka je promijenjena. Prijavi se ponovo.",
+      "accountDeleted": "Tvoj nalog je obrisan."
+    },
+    "form": {
+      "fixBelow": "{count, plural, one {Ispravi # stvar ispod} other {Ispravi # stvari ispod}}",
+      "retryIn": "Pokušaj ponovo za {time}",
+      "loading": "Učitavam…",
+      "back": "Nazad",
+      "forGrownUps": "Za odrasle",
+      "email": "E-pošta",
+      "password": "Lozinka",
+      "showPassword": "Prikaži lozinku"
+    },
+    "signIn": {
+      "pageTitle": "Prijava",
+      "title": "Dobro došli nazad",
+      "lead": "Prijavi se da nastaviš istraživanje.",
+      "forgotPassword": "Zaboravili ste lozinku?",
+      "submit": "Prijavi se",
+      "pending": "Prijavljujem…",
+      "noAccount": "Nemaš nalog?",
+      "signUp": "Napravi nalog"
+    },
+    "signUp": {
+      "pageTitle": "Napravi nalog",
+      "title": "Napravi porodični nalog",
+      "lead": "Čuva napredak, da tvoj istraživač nastavi tamo gdje je stao.",
+      "email": "E-pošta odrasle osobe",
+      "emailHint": "Nikad je ne dijelimo.",
+      "passwordHint": "Najmanje {min} znakova.",
+      "confirmPassword": "Potvrdi lozinku",
+      "showConfirmPassword": "Prikaži potvrđenu lozinku",
+      "consent": "Ja sam roditelj ili staratelj djeteta i prihvatam <link>Politiku privatnosti</link>.",
+      "submit": "Napravi nalog",
+      "pending": "Pravim nalog…",
+      "haveAccount": "Već imaš nalog?",
+      "signIn": "Prijavi se",
+      "goToSignIn": "Idi na prijavu",
+      "signInWithThisAccount": "Prijavi se ovim nalogom"
+    }
+  },
+  "welcome": {
+    "error": {
+      "title": "Stranica se nije otvorila.",
+      "description": "Provjeri internet vezu i pokušaj ponovo.",
+      "retry": "Pokušaj ponovo"
+    }
   }
 }

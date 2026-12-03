@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import {
   parseSignInNotice,
@@ -8,9 +9,10 @@ import {
 } from "@/features/auth";
 import { getAuthState } from "@/features/auth/server";
 
-export const metadata: Metadata = {
-  title: "Prijava",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.signIn");
+  return { title: t("pageTitle") };
+}
 
 type SignInPageProps = {
   searchParams: Promise<{

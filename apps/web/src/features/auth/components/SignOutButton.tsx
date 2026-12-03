@@ -5,7 +5,7 @@ import { SMALL_LINK } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 import { replaceDocument } from "@/lib/navigation";
 
-import { authErrorMessages } from "../errors";
+import { signOutMessages } from "../errors";
 import { useSignOut } from "../hooks/use-sign-out";
 import { HOME_PATH } from "../model/routes";
 import { PendingLabel } from "./PendingLabel";
@@ -17,7 +17,7 @@ const APPEARANCES = {
   site: {
     label: "Sign out",
     pendingLabel: "Signing out…",
-    failure: authErrorMessages.signOutFailedEnglish,
+    failure: signOutMessages.signOutFailedEnglish,
     button: cn(
       "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 hover:bg-slate-100",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
@@ -29,7 +29,7 @@ const APPEARANCES = {
   welcome: {
     label: "Odjavi se",
     pendingLabel: "Odjavljujem…",
-    failure: authErrorMessages.signOutFailed,
+    failure: signOutMessages.signOutFailed,
     button: SMALL_LINK,
     pendingButton: undefined,
     alert: "mt-2",

@@ -7,11 +7,13 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  authErrorMessages,
   SignInAfterSignUpError,
   signInFields,
   toAuthFormError,
 } from "../errors";
+import { authErrorMessages, testAuthTranslate } from "../testing";
+
+const t = testAuthTranslate();
 import {
   confirmPasswordReset,
   deleteAccount,
@@ -283,7 +285,7 @@ describe("auth API adapters", () => {
         (reason: unknown) => reason,
       );
 
-      expect(toAuthFormError(error, { fields: signInFields, now })).toEqual({
+      expect(toAuthFormError(error, { t, fields: signInFields, now })).toEqual({
         code: "rate_limited",
         formError: "Previše pokušaja. Pokušaj ponovo za 2 minuta.",
         fieldErrors: {},
@@ -302,7 +304,7 @@ describe("auth API adapters", () => {
 
       expect(error).toBeInstanceOf(ApiNetworkError);
       expect(error).toHaveProperty("cause", networkError);
-      expect(toAuthFormError(error)).toMatchObject({
+      expect(toAuthFormError(error, { t })).toMatchObject({
         code: "network_error",
         formError: authErrorMessages.unreachable,
       });
@@ -326,7 +328,7 @@ describe("auth API adapters", () => {
       );
 
       expect(error).toBeInstanceOf(TypeError);
-      expect(toAuthFormError(error)).toMatchObject({
+      expect(toAuthFormError(error, { t })).toMatchObject({
         code: "unexpected_error",
       });
     });
@@ -389,7 +391,7 @@ describe("auth API adapters", () => {
         status: 429,
         error: { error: { code: "rate_limited" } },
       });
-      expect(toAuthFormError(error)).toMatchObject({
+      expect(toAuthFormError(error, { t })).toMatchObject({
         code: "sign_in_after_sign_up_failed",
         formError: authErrorMessages.signInAfterSignUp,
         retryAfterSeconds: 30,

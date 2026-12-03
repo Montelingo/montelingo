@@ -15,6 +15,7 @@ import { GROWN_UPS_PATH, GrownUpsArea, MapArt, ME_PATH } from "@/features/map";
 import { loadGrownUps } from "@/features/map/server";
 import { PRIVACY_PATH } from "@/features/privacy/edge";
 import { PlayersCard } from "@/features/profile";
+import { MontenegrinOnly } from "@/i18n/MontenegrinOnly";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
@@ -47,7 +48,12 @@ export default async function GrownUpsPage() {
         }
         downloadData={<DownloadAccountData />}
         signOut={<SignOutConfirm email={user.email} />}
-        deleteAccount={<DeleteAccountConfirm />}
+        // Montenegrin until #322 translates it; its errors are shared auth ones.
+        deleteAccount={
+          <MontenegrinOnly>
+            <DeleteAccountConfirm />
+          </MontenegrinOnly>
+        }
       >
         <Link href={PRIVACY_PATH} className={cn(SMALL_LINK, "self-start")}>
           Politika privatnosti

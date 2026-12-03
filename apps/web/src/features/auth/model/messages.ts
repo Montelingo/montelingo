@@ -1,37 +1,34 @@
-// Form copy and limits, kept free of zod so that error mapping (errors.ts) can
-// use them without pulling the schemas into every bundle that shows an error.
+// Form limits and the typed message keys, kept free of zod so that error
+// mapping (errors.ts) can use them without pulling the schemas into every
+// bundle that shows an error. The text itself is in the catalogs, under
+// `auth.messages` (ADR 0011).
 
-import { MONTENEGRIN } from "@/lib/locale";
+import type { Messages } from "@/i18n/messages";
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
-/** "Try again in 2:00" or "… in 2 minuta": the rate-limit wait, after "za". */
-export function retryIn(wait: string): string {
-  return `Pokušaj ponovo za ${wait}`;
-}
+/** A message of the `auth.messages` catalog namespace. */
+export type AuthMessageKey = keyof Messages["auth"]["messages"];
 
-const countRules = new Intl.PluralRules(MONTENEGRIN);
+type MessageValues = Record<string, string | number>;
 
 /**
- * The error summary's line, "Ispravi 2 stvari ispod", with the noun in
- * Montenegrin's forms: 1 (and 21, 31, …) stvar, the rest stvari.
+ * Turns a message key into the text in the interface language. Validation
+ * and error mapping take one, so a form's state holds text ready to show.
  */
-export function fixBelow(count: number): string {
-  const noun = countRules.select(count) === "one" ? "stvar" : "stvari";
-  return `Ispravi ${count} ${noun} ispod`;
-}
+export type AuthTranslate = (
+  key: AuthMessageKey,
+  values?: MessageValues,
+) => string;
 
-export const validationMessages = {
-  emailRequired: "Upiši adresu e-pošte.",
-  emailInvalid: "Upiši ispravnu adresu e-pošte, na primjer ime@primjer.com.",
-  passwordRequired: "Upiši lozinku.",
-  passwordTooShort: `Lozinka mora imati najmanje ${PASSWORD_MIN_LENGTH} znakova.`,
-  passwordTooLong: `Lozinka može imati najviše ${PASSWORD_MAX_LENGTH} znakova.`,
-  passwordLength: `Lozinka mora imati od ${PASSWORD_MIN_LENGTH} do ${PASSWORD_MAX_LENGTH} znakova.`,
-  signInPassword: `Upiši lozinku (najviše ${PASSWORD_MAX_LENGTH} znakova).`,
-  confirmPasswordRequired: "Upiši lozinku još jednom.",
-  passwordsDiffer: "Lozinke se ne poklapaju.",
-  parentalConsentRequired:
-    "Potvrdi da si roditelj ili staratelj i prihvati politiku privatnosti.",
-};
+/**
+ * Wraps next-intl's translator for `auth.messages` (`useTranslations` or
+ * `createTranslator`), adding the password limits every rule may quote.
+ */
+export function authTranslate(
+  t: (key: AuthMessageKey, values?: MessageValues) => string,
+): AuthTranslate {
+  return (key, values) =>
+    t(key, { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH, ...values });
+}

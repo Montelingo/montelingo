@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-import { homeNoticeMessage, SignOutButton } from "@/features/auth";
+import { homeNoticeKey, SignOutButton } from "@/features/auth";
 import { HomeScreen } from "@/features/home";
 import { loadHomeView } from "@/features/home/server";
 
@@ -18,10 +19,12 @@ type HomePageProps = {
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const { notice } = await searchParams;
+  const noticeKey = homeNoticeKey(notice);
+  const t = await getTranslations("auth.notices");
   return (
     <HomeScreen
       view={await loadHomeView()}
-      notice={homeNoticeMessage(notice)}
+      notice={noticeKey === null ? null : t(noticeKey)}
       signOut={<SignOutButton appearance="welcome" />}
     />
   );

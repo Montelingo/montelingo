@@ -26,7 +26,7 @@ export { SignOutConfirm } from "./components/SignOutConfirm";
 export { SignUpForm } from "./components/SignUpForm";
 export { SignUpFormSkeleton } from "./components/SignUpFormSkeleton";
 export {
-  authErrorMessages,
+  signOutMessages,
   deleteAccountFields,
   passwordResetConfirmFields,
   passwordResetRequestFields,
@@ -45,7 +45,7 @@ export {
 export { parseResetToken } from "./model/reset-token";
 export {
   ACCOUNT_PATH,
-  homeNoticeMessage,
+  homeNoticeKey,
   parseSignInNotice,
   PLAY_PATH,
   postAuthRedirectPath,

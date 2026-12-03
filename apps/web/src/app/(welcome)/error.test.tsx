@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import WelcomeError from "./error";
 
@@ -49,5 +51,18 @@ describe("WelcomeError", () => {
     const { container } = renderError();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("WelcomeError, in English (ADR 0011)", () => {
+  it("explains the failure in English", () => {
+    render(<WelcomeError error={new Error("detail")} reset={vi.fn()} />, {
+      locale: "en",
+    });
+
+    expect(screen.getByText("This page didn’t open.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
   });
 });
