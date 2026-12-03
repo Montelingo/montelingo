@@ -19,7 +19,7 @@ export function AuthFormSkeleton({
   children,
   hasChip = false,
 }: AuthFormSkeletonProps) {
-  const t = useTranslations("auth.form");
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className="flex flex-1 flex-col gap-6">
       <span role="status" className="sr-only">

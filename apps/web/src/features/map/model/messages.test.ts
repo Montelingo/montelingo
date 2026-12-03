@@ -1,0 +1,68 @@
+import { createTranslator } from "next-intl";
+import { describe, expect, it } from "vitest";
+
+import { MESSAGES } from "@/i18n/messages";
+import { type Locale, languageTag } from "@/lib/locale";
+
+// The map's catalog messages, as text (the names' <word> tags dropped).
+function mapT(locale: Locale) {
+  const t = createTranslator({
+    locale: languageTag(locale),
+    messages: MESSAGES[locale],
+    namespace: "map",
+  });
+  const word = (text: string) => text;
+  return {
+    road: (id: string, name: string) =>
+      t.markup("lockedRoad", { id, name, word }),
+    finish: (id: string, name: string) =>
+      t.markup("finishFirst", { id, name, word }),
+    placesDone: (completed: number, total: number) =>
+      t("placesDone", { completed, total }),
+  };
+}
+
+describe("a locked place's message (#373)", () => {
+  const me = mapT("me");
+
+  it("says the road is not open, and which place to finish first", () => {
+    expect(me.road("kotor", "Kotor")).toBe("Put za Kotor još nije otvoren.");
+    expect(me.finish("budva", "Budva")).toBe("Prvo završi Budvu.");
+  });
+
+  // An ICU select on the content id: Montenegrin grammar, not the name.
+  it("puts a name in the accusative, as after “za” and “završi”", () => {
+    expect(me.road("central", "Centralna Crna Gora")).toBe(
+      "Put za Centralnu Crnu Goru još nije otvoren.",
+    );
+    expect(me.road("coast", "Obala")).toBe("Put za Obalu još nije otvoren.");
+    expect(me.road("podgorica", "Podgorica")).toBe(
+      "Put za Podgoricu još nije otvoren.",
+    );
+  });
+
+  it("keeps a name whose accusative is the same, or that it does not know", () => {
+    expect(me.road("pljevlja", "Pljevlja")).toBe(
+      "Put za Pljevlja još nije otvoren.",
+    );
+    expect(me.road("atlantis", "Atlantida")).toBe(
+      "Put za Atlantida još nije otvoren.",
+    );
+  });
+
+  it("keeps the name as it is in English", () => {
+    const en = mapT("en");
+    expect(en.road("central", "Centralna Crna Gora")).toBe(
+      "The road to Centralna Crna Gora isn’t open yet.",
+    );
+    expect(en.finish("budva", "Budva")).toBe("First finish Budva.");
+  });
+});
+
+describe("a region's places done", () => {
+  it("counts them in each language", () => {
+    expect(mapT("me").placesDone(2, 6)).toBe("2 od 6 mjesta");
+    expect(mapT("en").placesDone(2, 6)).toBe("2 of 6 places");
+    expect(mapT("en").placesDone(0, 1)).toBe("0 of 1 place");
+  });
+});

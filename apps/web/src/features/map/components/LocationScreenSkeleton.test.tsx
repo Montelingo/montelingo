@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { LocationScreenSkeleton } from "./LocationScreenSkeleton";
 
@@ -9,7 +11,7 @@ describe("LocationScreenSkeleton", () => {
   it("announces that the place is loading", () => {
     render(<LocationScreenSkeleton />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toHaveTextContent("Učitavam…");
   });
 
   it("has nothing to focus or press, unlike the region link it stands in for", async () => {

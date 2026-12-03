@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { PLAY_PATH } from "@/features/auth/edge";
@@ -12,16 +13,15 @@ export type NavTab = "map" | "words" | "prizes" | "me";
 
 type Tab = {
   id: NavTab;
-  label: string;
   icon: ChromeIconName;
   href: string;
 };
 
 const TABS: readonly Tab[] = [
-  { id: "map", label: "Mapa", icon: "map", href: PLAY_PATH },
-  { id: "words", label: "Riječi", icon: "words", href: WORDS_PATH },
-  { id: "prizes", label: "Nagrade", icon: "prizes", href: PRIZES_PATH },
-  { id: "me", label: "Ja", icon: "me", href: ME_PATH },
+  { id: "map", icon: "map", href: PLAY_PATH },
+  { id: "words", icon: "words", href: WORDS_PATH },
+  { id: "prizes", icon: "prizes", href: PRIZES_PATH },
+  { id: "me", icon: "me", href: ME_PATH },
 ];
 
 type MapBottomNavProps = {
@@ -33,9 +33,10 @@ type MapBottomNavProps = {
 // and portrait tablets, floating in the bottom middle from 1024px wide. The
 // current tab sits on a yellow chip.
 export function MapBottomNav({ current }: MapBottomNavProps) {
+  const t = useTranslations("map.nav");
   return (
     <nav
-      aria-label="Glavni meni"
+      aria-label={t("label")}
       className="pointer-events-auto flex items-center justify-between rounded-t-kid-lg border-t-3 border-kid-ink bg-white px-3.5 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] pt-2.5 lg:w-bottom-nav lg:rounded-kid-lg lg:pb-2.5"
     >
       {TABS.map((tab) => (
@@ -52,7 +53,7 @@ export function MapBottomNav({ current }: MapBottomNavProps) {
           )}
         >
           <ChromeIcon name={tab.icon} size={30} />
-          {tab.label}
+          {t(tab.id)}
         </Link>
       ))}
     </nav>

@@ -6,7 +6,7 @@ import { MontenegrinOnly } from "./MontenegrinOnly";
 import { renderWithIntl } from "./testing";
 
 function Loading() {
-  return <p>{useTranslations("auth.form")("loading")}</p>;
+  return <p>{useTranslations("common")("loading")}</p>;
 }
 
 describe("MontenegrinOnly", () => {
@@ -21,7 +21,7 @@ describe("MontenegrinOnly", () => {
       { locale: "en" },
     );
 
-    expect(screen.getByText("Loading…")).not.toHaveAttribute("lang");
+    expect(screen.getByText("Učitavam…")).not.toHaveAttribute("lang");
     expect(screen.getByText("Učitavam…").closest("[lang]")).toHaveAttribute(
       "lang",
       "sr-Latn-ME",

@@ -1,12 +1,10 @@
 // Messages a map screen shows from its `?notice=`, after sending the learner
-// back from a place that is not open yet. Calm, and never blaming: the place
-// simply opens later. Only these keys are accepted, so a link can never put
-// its own text on the page.
+// back from a place that is not open yet, as keys of the catalogs'
+// `map.notices`. Calm, and never blaming: the place simply opens later. Only
+// these keys are accepted, so a link can never put its own text on the page.
 export const MAP_NOTICES = {
-  "region-locked":
-    "That region isn’t open yet. Keep exploring the open places to reach it.",
-  "location-locked":
-    "That place isn’t open yet. Keep exploring the open places to reach it.",
+  "region-locked": "lockedRegion",
+  "location-locked": "lockedPlace",
 } as const;
 
 export type MapNotice = keyof typeof MAP_NOTICES;

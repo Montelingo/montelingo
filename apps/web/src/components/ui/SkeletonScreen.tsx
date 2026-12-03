@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 type SkeletonScreenProps = {
@@ -10,10 +11,11 @@ type SkeletonScreenProps = {
 // The blocks are plain and hidden, so there is nothing to focus or read while
 // the page loads.
 export function SkeletonScreen({ children }: SkeletonScreenProps) {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className="flex flex-col gap-6">
       <span role="status" className="sr-only">
-        Loading…
+        {t("loading")}
       </span>
       {children}
     </div>

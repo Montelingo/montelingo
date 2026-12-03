@@ -101,7 +101,7 @@ describe("PlayPage", () => {
 
     expect(
       screen.getByText(
-        "That region isn’t open yet. Keep exploring the open places to reach it.",
+        "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
       ),
     ).toBeVisible();
   });
