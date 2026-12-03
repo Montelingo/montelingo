@@ -1,6 +1,8 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { AuthState, CurrentUser } from "../model/user";
 import { SiteHeader } from "./SiteHeader";
@@ -35,7 +37,8 @@ function deferred<T>() {
 // act() around a render that suspends. It resolves to render()'s result once
 // the work it can do (including a settled lookup) is done.
 function renderSuspending() {
-  return act(() => Promise.resolve(render(<SiteHeader />)));
+  // In English: the header follows the interface language (ADR 0011).
+  return act(() => Promise.resolve(render(<SiteHeader />, { locale: "en" })));
 }
 
 // Renders the header and waits for the account controls to stream in.

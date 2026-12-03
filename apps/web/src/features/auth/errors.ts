@@ -82,14 +82,6 @@ export class SignInAfterSignUpError extends Error {
   }
 }
 
-// Sign-out's messages, until its screens move to the catalogs (#318's
-// follow-up). Every other message is in the catalogs' `auth.messages`.
-export const signOutMessages = {
-  signOutFailed: "Odjava nije potvrđena. Pokušaj ponovo.",
-  /** The site header's, which is still in English (#153 leaves it). */
-  signOutFailedEnglish: "We couldn’t confirm you were signed out. Try again.",
-};
-
 type ToAuthFormErrorOptions<Field extends string> = {
   /** Turns a message key into text in the interface language. */
   t: AuthTranslate;

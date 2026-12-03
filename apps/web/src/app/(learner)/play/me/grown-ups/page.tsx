@@ -47,7 +47,13 @@ export default async function GrownUpsPage() {
           )
         }
         downloadData={<DownloadAccountData />}
-        signOut={<SignOutConfirm email={user.email} />}
+        // The area is Montenegrin until #322, so its account controls stay
+        // Montenegrin with it.
+        signOut={
+          <MontenegrinOnly>
+            <SignOutConfirm email={user.email} />
+          </MontenegrinOnly>
+        }
         // Montenegrin until #322 translates it; its errors are shared auth ones.
         deleteAccount={
           <MontenegrinOnly>

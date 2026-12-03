@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import {
   InvalidResetLink,
@@ -9,11 +10,14 @@ import {
 // The URL carries the reset token, so it must never leave in a Referer header
 // or reach a search index. next.config.ts also sends both policies as response
 // headers, which apply before the browser reaches these tags.
-export const metadata: Metadata = {
-  title: "Izaberi novu lozinku",
-  referrer: "no-referrer",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.resetPassword");
+  return {
+    title: t("pageTitle"),
+    referrer: "no-referrer",
+    robots: { index: false, follow: false },
+  };
+}
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string | string[] }>;

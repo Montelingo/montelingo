@@ -58,3 +58,12 @@ export const authErrorMessages = montenegrin([
   "signInAfterSignUp",
   "generic",
 ]);
+
+const signOutT = createTranslator({
+  locale: languageTag("me"),
+  messages: MESSAGES.me,
+  namespace: "auth.signOut",
+});
+
+/** Sign-out's failure, as the Montenegrin screens show it. */
+export const signOutMessages = { signOutFailed: signOutT("failed") };

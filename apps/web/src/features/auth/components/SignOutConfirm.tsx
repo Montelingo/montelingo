@@ -1,20 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { FormAlert } from "@/components/ui/FormAlert";
 import { BIG_BUTTON, FOCUS_RING } from "@/components/ui/kid-styles";
-import {
-  countQueued,
-  sendQueueNow,
-  unsentResultsMessage,
-} from "@/features/offline";
+import { countQueued, sendQueueNow } from "@/features/offline";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { replaceDocument } from "@/lib/navigation";
 
-import { signOutMessages } from "../errors";
 import { useSignOut } from "../hooks/use-sign-out";
 import { HOME_PATH } from "../model/routes";
 import { PendingLabel } from "./PendingLabel";
@@ -34,6 +30,7 @@ type SignOutConfirmProps = {
 // focus back on the row. Signing out loads the welcome screen afresh, as
 // SignOutButton does.
 export function SignOutConfirm({ email }: SignOutConfirmProps) {
+  const t = useTranslations("auth.signOut");
   const [isOpen, setIsOpen] = useState(false);
   const rowRef = useRef<HTMLButtonElement>(null);
 
@@ -56,7 +53,7 @@ export function SignOutConfirm({ email }: SignOutConfirmProps) {
           unoptimized
           className="shrink-0"
         />
-        Odjavi se
+        {t("label")}
       </button>
       {isOpen ? (
         <SignOutDialog
@@ -78,6 +75,7 @@ type SignOutDialogProps = {
 };
 
 function SignOutDialog({ email, onClose }: SignOutDialogProps) {
+  const t = useTranslations("auth.signOut");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stayRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -156,7 +154,7 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
           id={titleId}
           className="text-3xl font-semibold leading-tight text-kid-ink"
         >
-          Odjaviti se iz Montelinga?
+          {t("confirmTitle")}
         </h2>
         {/* One text node, so a screen reader reads "…{email}." with no gap
             before the full stop; a long email wraps anywhere. */}
@@ -164,17 +162,14 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
           id={textId}
           className="text-lg font-medium text-kid-muted [overflow-wrap:anywhere]"
         >
-          {`Napredak je sačuvan na nalogu ${email}. Trebaće ti ponovna prijava.`}
+          {t("confirmBody", { email })}
         </p>
         {unsent > 0 ? (
           <p id={unsentId} className="text-lg font-semibold text-kid-red">
-            {unsentResultsMessage(unsent)}
+            {t("unsent", { count: unsent })}
           </p>
         ) : null}
-        <FormAlert
-          message={error === null ? null : signOutMessages.signOutFailed}
-          className="w-full text-left"
-        />
+        <FormAlert message={error} className="w-full text-left" />
         <div className="flex w-full flex-col gap-3 pt-1">
           {/* aria-disabled keeps the buttons focusable while pending, so
               focus is not lost; the hook ignores clicks until it is done. */}
@@ -189,8 +184,8 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
             )}
           >
             <PendingLabel
-              label="Odjavi se"
-              pendingLabel="Odjavljujem…"
+              label={t("label")}
+              pendingLabel={t("pending")}
               isPending={isPending}
             />
           </button>
@@ -206,7 +201,7 @@ function SignOutDialog({ email, onClose }: SignOutDialogProps) {
               isPending ? "cursor-wait opacity-60" : undefined,
             )}
           >
-            Ostani prijavljen
+            {t("stay")}
           </button>
         </div>
       </div>

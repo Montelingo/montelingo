@@ -15,5 +15,4 @@ export {
   sendQueueNow,
   sendQueueThenClear,
 } from "./model/device-data";
-export { unsentResultsMessage } from "./model/unsent-message";
 export type { FinishedOffline } from "./model/queued-result";

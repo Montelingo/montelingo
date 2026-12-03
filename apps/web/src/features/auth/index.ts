@@ -26,7 +26,6 @@ export { SignOutConfirm } from "./components/SignOutConfirm";
 export { SignUpForm } from "./components/SignUpForm";
 export { SignUpFormSkeleton } from "./components/SignUpFormSkeleton";
 export {
-  signOutMessages,
   deleteAccountFields,
   passwordResetConfirmFields,
   passwordResetRequestFields,

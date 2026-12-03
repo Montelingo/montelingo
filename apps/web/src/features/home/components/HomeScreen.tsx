@@ -18,7 +18,6 @@ import {
   PLACEHOLDER_EXPLORER,
 } from "@/features/profile/edge";
 import { cn } from "@/lib/cn";
-import { MONTENEGRIN } from "@/lib/locale";
 
 import type { HomeView } from "../model/home-view";
 
@@ -90,11 +89,8 @@ function SignedOut({ signOut }: SignedOutProps) {
         <Link href={SIGN_IN_PATH} className={cn(BIG_BUTTON, "bg-white")}>
           {t("signIn")}
         </Link>
-        {/* Sign-out is still Montenegrin only (#318's follow-up). */}
         {signOut !== null ? (
-          <div lang={MONTENEGRIN} className="flex justify-center">
-            {signOut}
-          </div>
+          <div className="flex justify-center">{signOut}</div>
         ) : null}
       </div>
     </>
@@ -141,9 +137,7 @@ function SignedIn({ explorer, signOut }: SignedInProps) {
           <Link href={ACCOUNT_PATH} className={SMALL_LINK}>
             {t("account")}
           </Link>
-          <span lang={MONTENEGRIN} className="contents">
-            {signOut}
-          </span>
+          {signOut}
         </div>
       </div>
     </>

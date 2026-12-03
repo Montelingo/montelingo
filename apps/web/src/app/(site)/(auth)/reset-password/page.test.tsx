@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl as render } from "@/i18n/testing";
 
-import ResetPasswordPage, { metadata } from "./page";
+import ResetPasswordPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 const { getCurrentUser } = vi.hoisted(() => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/features/auth/server", () => ({ getCurrentUser }));
@@ -20,15 +25,18 @@ function invalidLinkHeading() {
 }
 
 describe("ResetPasswordPage", () => {
-  it("is titled", () => {
+  it("is titled", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("Izaberi novu lozinku");
   });
 
-  it("keeps the token in its URL out of Referer headers", () => {
+  it("keeps the token in its URL out of Referer headers", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.referrer).toBe("no-referrer");
   });
 
-  it("is never indexed", () => {
+  it("is never indexed", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 

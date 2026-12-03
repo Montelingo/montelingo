@@ -1,23 +1,21 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { FormAlert } from "@/components/ui/FormAlert";
 import { SMALL_LINK } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 import { replaceDocument } from "@/lib/navigation";
 
-import { signOutMessages } from "../errors";
 import { useSignOut } from "../hooks/use-sign-out";
 import { HOME_PATH } from "../model/routes";
 import { PendingLabel } from "./PendingLabel";
 
-// The places that sign out at once, each with its own look and language: the
-// site header (still in English, #153 leaves it) and the welcome screens'
-// small links, in Montenegrin. The grown-ups area asks first: SignOutConfirm.
+// The places that sign out at once, each with its own look: the site header
+// and the welcome screens' small links. The grown-ups area asks first:
+// SignOutConfirm.
 const APPEARANCES = {
   site: {
-    label: "Sign out",
-    pendingLabel: "Signing out…",
-    failure: signOutMessages.signOutFailedEnglish,
     button: cn(
       "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 hover:bg-slate-100",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
@@ -27,9 +25,6 @@ const APPEARANCES = {
     alert: "absolute right-0 top-full z-10 mt-2 w-64",
   },
   welcome: {
-    label: "Odjavi se",
-    pendingLabel: "Odjavljujem…",
-    failure: signOutMessages.signOutFailed,
     button: SMALL_LINK,
     pendingButton: undefined,
     alert: "mt-2",
@@ -42,7 +37,8 @@ type SignOutButtonProps = {
 };
 
 export function SignOutButton({ appearance = "site" }: SignOutButtonProps) {
-  const copy = APPEARANCES[appearance];
+  const t = useTranslations("auth.signOut");
+  const look = APPEARANCES[appearance];
   const { isPending, error, signOut } = useSignOut({
     // A full load of the home page, not router.replace() + refresh(): it drops
     // every bit of the signed-in user's client state (including the router
@@ -61,20 +57,17 @@ export function SignOutButton({ appearance = "site" }: SignOutButtonProps) {
         aria-disabled={isPending || undefined}
         onClick={signOut}
         className={cn(
-          copy.button,
-          isPending ? ["cursor-wait", copy.pendingButton] : undefined,
+          look.button,
+          isPending ? ["cursor-wait", look.pendingButton] : undefined,
         )}
       >
         <PendingLabel
-          label={copy.label}
-          pendingLabel={copy.pendingLabel}
+          label={t("label")}
+          pendingLabel={t("pending")}
           isPending={isPending}
         />
       </button>
-      <FormAlert
-        message={error === null ? null : copy.failure}
-        className={copy.alert}
-      />
+      <FormAlert message={error} className={look.alert} />
     </div>
   );
 }

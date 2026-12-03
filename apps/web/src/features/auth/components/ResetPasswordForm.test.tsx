@@ -580,3 +580,20 @@ describe("ResetPasswordForm", () => {
     });
   });
 });
+
+describe("ResetPasswordForm, in English (ADR 0011)", () => {
+  it("is in English, its password rule too", () => {
+    render(<ResetPasswordForm token={TOKEN} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("form", { name: "Choose a new password" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("New password")).toHaveAccessibleDescription(
+      "At least 8 characters.",
+    );
+    expect(screen.getByLabelText("Confirm new password")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change password" }),
+    ).toBeInTheDocument();
+  });
+});

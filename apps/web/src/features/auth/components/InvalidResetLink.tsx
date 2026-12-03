@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH } from "../model/routes";
@@ -20,6 +21,7 @@ type InvalidResetLinkProps = {
 export function InvalidResetLink({
   focusOnMount = false,
 }: InvalidResetLinkProps) {
+  const t = useTranslations("auth.invalidLink");
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -36,22 +38,19 @@ export function InvalidResetLink({
           tabIndex={focusOnMount ? -1 : undefined}
           className="text-2xl font-bold text-slate-900 focus:outline-none"
         >
-          Ovaj link ne radi
+          {t("title")}
         </h1>
-        <p className="text-slate-700">
-          Linkovi za novu lozinku rade samo jednom i brzo ističu. Zatraži novi
-          link da izabereš novu lozinku.
-        </p>
+        <p className="text-slate-700">{t("body")}</p>
       </div>
       <Link
         href={FORGOT_PASSWORD_PATH}
         className="inline-flex items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
       >
-        Zatraži novi link
+        {t("requestNew")}
       </Link>
       <p className="text-center text-sm text-slate-700">
         <Link href={SIGN_IN_PATH} className={linkClassName}>
-          Nazad na prijavu
+          {t("backToSignIn")}
         </Link>
       </p>
     </div>
