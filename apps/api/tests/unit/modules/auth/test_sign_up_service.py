@@ -10,7 +10,7 @@ from app.core.errors import ApiError
 from app.core.security import SecureToken
 from app.modules.auth.service import AuthService
 from app.modules.progress.models import LearningProfile
-from app.modules.users.domain import UserAccount
+from app.modules.users.domain import DEFAULT_LOCALE, Locale, UserAccount
 from app.modules.users.privacy import PRIVACY_POLICY_VERSION
 
 from .test_service import FakeClock, FakeHasher, FakeRepository, FakeTransactions
@@ -25,6 +25,7 @@ class FakeUsersService:
         self.created_hash: str | None = None
         self.created_consent_at: datetime | None = None
         self.created_policy_version: str | None = None
+        self.created_locale: Locale | None = None
 
     async def get_by_email(self, email: str) -> UserAccount | None:
         return self.existing
@@ -39,7 +40,9 @@ class FakeUsersService:
         password_hash: str,
         consent_accepted_at: datetime,
         privacy_policy_version: str,
+        locale: Locale = DEFAULT_LOCALE,
     ) -> UserAccount:
+        self.created_locale = locale
         self.created_email = email
         self.created_hash = password_hash
         self.created_consent_at = consent_accepted_at
@@ -53,6 +56,7 @@ class FakeUsersService:
             updated_at=NOW,
             consent_accepted_at=consent_accepted_at,
             privacy_policy_version=privacy_policy_version,
+            locale=locale,
         )
 
 
@@ -99,6 +103,35 @@ async def test_sign_up_hashes_off_the_event_loop() -> None:
 
 
 @pytest.mark.asyncio
+async def test_sign_up_stores_the_locale_it_is_given() -> None:
+    users = FakeUsersService()
+    service, _ = make_sign_up_service(users)
+
+    user = await service.sign_up(
+        email="user@example.com",
+        password="password123",
+        privacy_policy_version=PRIVACY_POLICY_VERSION,
+        locale="en",
+    )
+
+    assert users.created_locale == "en"
+    assert user.locale == "en"
+
+
+async def test_sign_up_without_a_locale_is_montenegrin() -> None:
+    users = FakeUsersService()
+    service, _ = make_sign_up_service(users)
+
+    user = await service.sign_up(
+        email="user@example.com",
+        password="password123",
+        privacy_policy_version=PRIVACY_POLICY_VERSION,
+    )
+
+    assert users.created_locale == "me"
+    assert user.locale == "me"
+
+
 async def test_sign_up_success() -> None:
     users = FakeUsersService()
     profiles = FakeLearningProfileRepository()

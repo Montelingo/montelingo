@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Protocol
+from typing import Protocol, cast
 from uuid import UUID
 
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .domain import UserAccount
+from .domain import Locale, UserAccount
 from .models import User
 
 
@@ -19,6 +19,7 @@ class UserRepository(Protocol):
         password_hash: str,
         consent_accepted_at: datetime,
         privacy_policy_version: str,
+        locale: Locale,
     ) -> UserAccount: ...
 
     async def get_by_email(self, email: str) -> UserAccount | None: ...
@@ -28,6 +29,8 @@ class UserRepository(Protocol):
     async def update_password(
         self, user_id: UUID, password_hash: str, *, password_changed_at: datetime | None = None
     ) -> None: ...
+
+    async def update_locale(self, user_id: UUID, locale: Locale) -> UserAccount | None: ...
 
     async def lock(self, user_id: UUID) -> None: ...
 
@@ -64,6 +67,8 @@ def _account(user: User) -> UserAccount:
         privacy_policy_version=user.privacy_policy_version,
         last_active_at=user.last_active_at,
         inactivity_warning_sent_at=user.inactivity_warning_sent_at,
+        # ck_users_locale holds the column to LOCALES.
+        locale=cast(Locale, user.locale),
     )
 
 
@@ -78,12 +83,14 @@ class SqlAlchemyUserRepository:
         password_hash: str,
         consent_accepted_at: datetime,
         privacy_policy_version: str,
+        locale: Locale,
     ) -> UserAccount:
         user = User(
             email=email,
             password_hash=password_hash,
             consent_accepted_at=consent_accepted_at,
             privacy_policy_version=privacy_policy_version,
+            locale=locale,
         )
 
         self.session.add(user)
@@ -107,6 +114,17 @@ class SqlAlchemyUserRepository:
         if password_changed_at is not None:
             values["password_changed_at"] = password_changed_at
         await self.session.execute(update(User).where(User.id == user_id).values(**values))
+
+    async def update_locale(self, user_id: UUID, locale: Locale) -> UserAccount | None:
+        """Sets the interface language. None if the account is gone."""
+        user = await self.session.scalar(
+            update(User)
+            .where(User.id == user_id)
+            .values(locale=locale)
+            .returning(User)
+            .execution_options(populate_existing=True)
+        )
+        return _account(user) if user else None
 
     async def lock(self, user_id: UUID) -> None:
         """Lock the account's row until the transaction ends."""

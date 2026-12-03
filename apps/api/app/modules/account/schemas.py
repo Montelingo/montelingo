@@ -6,12 +6,18 @@ from typing import Literal
 from pydantic import Field
 
 from app.modules.progress.schemas import GameId, HeartSource, PracticeGameId
+from app.modules.users.domain import Locale
 from app.schemas.common import ApiSchema, UUIDString
 
 
 class AccountDeleteRequest(ApiSchema):
     # Typed again: a child may be holding a signed-in tablet (ADR 0008).
     password: str = Field(min_length=1, max_length=128)
+
+
+class AccountUpdateRequest(ApiSchema):
+    # The interface language (ADR 0011). Required: it is the only setting.
+    locale: Locale
 
 
 # The data export (ADR 0008): the account, every player and all their
@@ -23,6 +29,7 @@ class AccountDeleteRequest(ApiSchema):
 class ExportAccount(ApiSchema):
     email: str
     created_at: datetime
+    locale: Locale
     consent_accepted_at: datetime | None
     privacy_policy_version: str | None
 

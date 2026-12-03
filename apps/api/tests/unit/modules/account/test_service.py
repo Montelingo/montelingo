@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 from datetime import datetime
 from uuid import UUID, uuid4
 
@@ -11,7 +12,7 @@ from app.infrastructure.email import EmailMessage, EmailSendError, InMemoryEmail
 from app.modules.account.service import AccountService, DeletedAccount
 from app.modules.account.templates import ACCOUNT_DELETED_SUBJECT
 from app.modules.auth.service import ResolvedSession
-from app.modules.users.domain import UserAccount
+from app.modules.users.domain import Locale, UserAccount
 from tests.unit.modules.auth.test_service import NOW, FakeClock, FakeHasher, FakeTransactions
 
 
@@ -21,6 +22,14 @@ class FakeUsers:
         self.exists = exists
         self.deleted: list[UUID] = []
         self.open_transactions: list[int] = []
+        self.locales: list[tuple[UUID, Locale]] = []
+
+    async def update_locale(self, user_id: UUID, locale: Locale) -> UserAccount | None:
+        self.open_transactions.append(self.transactions.open)
+        if not self.exists:
+            return None
+        self.locales.append((user_id, locale))
+        return replace(make_session().user, id=user_id, locale=locale)
 
     async def delete(
         self,
@@ -80,6 +89,26 @@ def make_service(
         email_sender=email_sender or InMemoryEmailSender(),
     )
     return service, users, deletions, hasher, transactions
+
+
+async def test_update_locale_saves_it_in_a_transaction() -> None:
+    service, users, _, _, _ = make_service()
+    session = make_session()
+
+    updated = await service.update_locale(session, "en")
+
+    assert updated.locale == "en"
+    assert users.locales == [(session.user.id, "en")]
+    assert users.open_transactions == [1]
+
+
+async def test_update_locale_for_an_account_deleted_meanwhile_is_401() -> None:
+    service, _, _, _, _ = make_service(exists=False)
+
+    with pytest.raises(ApiError) as caught:
+        await service.update_locale(make_session(), "en")
+
+    assert caught.value.status_code == 401
 
 
 async def test_deleting_removes_the_user_and_records_the_deletion() -> None:

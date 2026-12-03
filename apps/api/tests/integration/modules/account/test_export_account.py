@@ -110,6 +110,7 @@ async def test_the_export_holds_the_account_its_players_and_their_progress_only(
     assert set(body["account"]) == {
         "email",
         "created_at",
+        "locale",
         "consent_accepted_at",
         "privacy_policy_version",
     }

@@ -18,7 +18,7 @@ from app.core.security import (
 from app.db.transaction import TransactionManager
 from app.infrastructure.email import EmailSender, EmailSendError
 from app.modules.progress.repository import LearningProfileRepository
-from app.modules.users.domain import UserAccount
+from app.modules.users.domain import DEFAULT_LOCALE, Locale, UserAccount
 from app.modules.users.privacy import PRIVACY_POLICY_VERSION
 from app.modules.users.service import UsersService
 
@@ -81,7 +81,12 @@ class AuthService:
         self.web_base_url = web_base_url.rstrip("/")
 
     async def sign_up(
-        self, *, email: str, password: str, privacy_policy_version: str
+        self,
+        *,
+        email: str,
+        password: str,
+        privacy_policy_version: str,
+        locale: Locale = DEFAULT_LOCALE,
     ) -> UserAccount:
         if self.users_service is None:
             raise RuntimeError("UsersService is not configured.")
@@ -124,6 +129,7 @@ class AuthService:
                     password_hash=password_hash,
                     consent_accepted_at=self.clock.now(),
                     privacy_policy_version=privacy_policy_version,
+                    locale=locale,
                 )
                 await self.learning_profile_repository.create_for_user(user.id)
 

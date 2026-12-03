@@ -12,7 +12,6 @@ from app.db.session import get_db_session
 from app.db.transaction import SessionTransactionManager
 from app.infrastructure.email import EmailSender, get_email_sender
 from app.modules.progress.repository import SqlAlchemyLearningProfileRepository
-from app.modules.users.domain import UserAccount
 from app.modules.users.repository import SqlAlchemyUserRepository
 from app.modules.users.service import DefaultUsersService
 
@@ -55,10 +54,6 @@ def get_auth_service(
     )
 
 
-def _current_user(account: UserAccount) -> CurrentUser:
-    return CurrentUser(id=str(account.id), email=account.email, created_at=account.created_at)
-
-
 async def get_optional_user(
     request: Request,
     service: AuthService = Depends(get_auth_service),
@@ -66,7 +61,7 @@ async def get_optional_user(
 ) -> CurrentUser | None:
     cookie = request.cookies.get(settings.session_cookie_name)
     resolved = await service.resolve_session(cookie)
-    return _current_user(resolved.user) if resolved is not None else None
+    return CurrentUser.from_account(resolved.user) if resolved is not None else None
 
 
 def _authentication_required() -> ApiError:

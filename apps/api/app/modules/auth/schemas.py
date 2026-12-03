@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import EmailStr, Field, field_validator
 
+from app.modules.users.domain import DEFAULT_LOCALE, Locale, UserAccount
 from app.schemas.common import ApiSchema, UUIDString
 
 
@@ -16,6 +17,8 @@ class SignUpRequest(ApiSchema):
     parental_consent: Literal[True]
     # The version the page showed. One that is not current is a 409.
     privacy_policy_version: str = Field(min_length=1, max_length=32)
+    # The interface language the sign-up page showed (ADR 0011).
+    locale: Locale = DEFAULT_LOCALE
 
     @field_validator("parental_consent", mode="before")
     @classmethod
@@ -35,6 +38,17 @@ class CurrentUser(ApiSchema):
     id: UUIDString
     email: EmailStr
     created_at: datetime
+    # The interface language (ADR 0011). The web sets its cookie from it.
+    locale: Locale
+
+    @classmethod
+    def from_account(cls, account: UserAccount) -> CurrentUser:
+        return cls(
+            id=str(account.id),
+            email=account.email,
+            created_at=account.created_at,
+            locale=account.locale,
+        )
 
 
 class PasswordResetRequest(ApiSchema):

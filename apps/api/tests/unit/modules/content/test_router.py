@@ -35,6 +35,7 @@ def signed_in(client: TestClient) -> Iterator[None]:
         id="7d3c6a8e-1f4b-4c2a-9e5d-2b8f0a6c4d1e",
         email="user@example.com",
         created_at=datetime(2026, 10, 18, tzinfo=UTC),
+        locale="me",
     )
     client.app.dependency_overrides[get_learning_profile] = lambda: LearningProfile(
         id=UUID("7d3c6a8e-1f4b-4c2a-9e5d-2b8f0a6c4d1e"),

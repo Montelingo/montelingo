@@ -11,6 +11,7 @@ from app.core.request_id import get_request_id
 from app.modules.auth import get_current_session, require_trusted_origin
 from app.modules.auth.cookies import clear_session_cookie
 from app.modules.auth.rate_limit import AccountPasswordRateLimit
+from app.modules.auth.schemas import CurrentUser
 from app.modules.auth.service import ResolvedSession
 
 from .dependencies import (
@@ -19,12 +20,30 @@ from .dependencies import (
     rate_limit_account_password,
 )
 from .export import AccountExportService, export_filename
-from .schemas import AccountDeleteRequest, AccountExport
+from .schemas import AccountDeleteRequest, AccountExport, AccountUpdateRequest
 from .service import AccountService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+@router.patch(
+    "",
+    operation_id="account_update",
+    response_model=CurrentUser,
+    responses=error_responses(401, 403, 422),
+)
+async def update_account(
+    payload: AccountUpdateRequest,
+    # The session is checked before the Origin, so a request without one is a 401.
+    session: ResolvedSession = Depends(get_current_session),
+    _trusted_origin: None = Depends(require_trusted_origin),
+    service: AccountService = Depends(get_account_service),
+) -> CurrentUser:
+    """Changes the account's settings: today only its interface language (ADR 0011)."""
+    updated = await service.update_locale(session, payload.locale)
+    return CurrentUser.from_account(updated)
 
 
 @router.post(

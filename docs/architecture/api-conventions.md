@@ -67,7 +67,7 @@ Every route declares `operation_id` explicitly. Never rely on FastAPI's auto-gen
 ### Generated client
 
 - `packages/api-client/openapi.json` is exported from the FastAPI app (`apps/api/scripts/export_openapi.py`).
-- `openapi-typescript` generates `packages/api-client/src/generated/schema.ts` from it. Never edit generated files by hand.
+- `openapi-typescript` generates `packages/api-client/src/generated/schema.ts` from it. Never edit generated files by hand. It runs with `--default-non-nullable=false`, so a request field with a default (such as sign-up's `locale`) stays optional for the caller. Response fields with a default are still required, because the API lists them as required (`ApiSchema`).
 - The frontend uses `openapi-fetch` through `createApiClient()` and `unwrap()` from `@app/api-client`. See [ADR 0002](../adr/0002-openapi-contract-and-client-generation.md).
 - After changing an endpoint, run `pnpm contract:check`. It regenerates both files. Review and commit the result. CI fails on any drift between FastAPI and the committed client.
 

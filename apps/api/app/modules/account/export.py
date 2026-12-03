@@ -158,6 +158,7 @@ class AccountExportService:
             account=ExportAccount(
                 email=user.email,
                 created_at=user.created_at,
+                locale=user.locale,
                 consent_accepted_at=user.consent_accepted_at,
                 privacy_policy_version=user.privacy_policy_version,
             ),

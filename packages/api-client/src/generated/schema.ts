@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Account
+         * @description Changes the account's settings: today only its interface language (ADR 0011).
+         */
+        patch: operations["account_update"];
+        trace?: never;
+    };
     "/api/v1/account/delete": {
         parameters: {
             query?: never;
@@ -418,6 +438,14 @@ export interface components {
             /** Players */
             players: components["schemas"]["ExportPlayer"][];
         };
+        /** AccountUpdateRequest */
+        AccountUpdateRequest: {
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "me" | "en";
+        };
         /** Chapter */
         Chapter: {
             /** Id */
@@ -481,6 +509,11 @@ export interface components {
             email: string;
             /** Id */
             id: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "me" | "en";
         };
         /** ErrorBody */
         ErrorBody: {
@@ -523,6 +556,11 @@ export interface components {
             created_at: string;
             /** Email */
             email: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "me" | "en";
             /** Privacy Policy Version */
             privacy_policy_version: string | null;
         };
@@ -877,6 +915,12 @@ export interface components {
              */
             email: string;
             /**
+             * Locale
+             * @default me
+             * @enum {string}
+             */
+            locale?: "me" | "en";
+            /**
              * Parental Consent
              * @constant
              */
@@ -921,6 +965,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    account_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     account_delete: {
         parameters: {
             query?: never;

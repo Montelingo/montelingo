@@ -67,6 +67,7 @@ async def test_the_export_holds_the_account_and_only_the_signed_in_users_players
     assert export.account.model_dump() == {
         "email": "family@example.com",
         "created_at": NOW,
+        "locale": "me",
         "consent_accepted_at": NOW,
         "privacy_policy_version": "2026-12-01",
     }
