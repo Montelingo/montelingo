@@ -29,7 +29,7 @@ These facts from the code shape the decisions below:
 | ----------------------------------------------------------------- | -------------------------------- |
 | Buttons, forms, errors, game names, tabs, "Bravo", grown-ups area | English                          |
 | Chapter titles ("Na plaži" → "At the beach")                      | English                          |
-| Region names ("Obala" → "Coast")                                  | English                          |
+| Region names ("Obala" → "The Coast")                              | English                          |
 | Location names (Budva, Skadarsko jezero, Durmitor / Žabljak)      | Original, never translated       |
 | The 300 words on cards and in games, their images and audio       | Montenegrin, never translated    |
 | Player names                                                      | As the grown-up typed them       |

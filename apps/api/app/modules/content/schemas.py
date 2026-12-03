@@ -17,6 +17,8 @@ Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]*$")]
 class RegionSummary(ApiSchema):
     id: Slug
     name: str
+    # Both names go to every account, so content stays cacheable (ADR 0011).
+    name_en: str
     location_count: int = Field(ge=0)
 
 
@@ -31,6 +33,7 @@ class LocationSummary(ApiSchema):
 class RegionDetail(ApiSchema):
     id: Slug
     name: str
+    name_en: str
     locations: list[LocationSummary]
 
 
@@ -65,6 +68,7 @@ class Word(ApiSchema):
 class Chapter(ApiSchema):
     id: Slug
     title: str
+    title_en: str
     position: int = Field(ge=1, description="Recording order (1-30).")
     words: list[Word]
 

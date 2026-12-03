@@ -38,6 +38,7 @@ class SqlAlchemyContentRepository:
             select(
                 RegionModel.slug,
                 RegionModel.name,
+                RegionModel.name_en,
                 func.count(LocationModel.id).label("location_count"),
             )
             .outerjoin(LocationModel, LocationModel.region_id == RegionModel.id)
@@ -45,6 +46,7 @@ class SqlAlchemyContentRepository:
                 RegionModel.id,
                 RegionModel.slug,
                 RegionModel.name,
+                RegionModel.name_en,
                 RegionModel.position,
             )
             .order_by(RegionModel.position)
@@ -52,7 +54,10 @@ class SqlAlchemyContentRepository:
         result = await self.session.execute(statement)
         return [
             domain.RegionSummaryRead(
-                slug=row.slug, name=row.name, location_count=row.location_count
+                slug=row.slug,
+                name=row.name,
+                name_en=row.name_en,
+                location_count=row.location_count,
             )
             for row in result.all()
         ]
@@ -62,7 +67,9 @@ class SqlAlchemyContentRepository:
         region = await self.session.scalar(statement)
         if region is None:
             return None
-        return domain.RegionRecord(id=region.id, slug=region.slug, name=region.name)
+        return domain.RegionRecord(
+            id=region.id, slug=region.slug, name=region.name, name_en=region.name_en
+        )
 
     async def list_region_locations(
         self, region_id: UUID, region_slug: str
@@ -137,11 +144,11 @@ class SqlAlchemyContentRepository:
         chapters: list[domain.ChapterRead] = []
         # Mutable accumulation stays inside the persistence adapter.
         chapter_words: dict[UUID, list[domain.WordRead]] = {}
-        chapter_order: list[tuple[UUID, str, str, int]] = []
+        chapter_order: list[ChapterModel] = []
         for chapter, word in result.all():
             if chapter.id not in chapter_words:
                 chapter_words[chapter.id] = []
-                chapter_order.append((chapter.id, chapter.slug, chapter.title, chapter.position))
+                chapter_order.append(chapter)
             if word is not None:
                 chapter_words[chapter.id].append(
                     domain.WordRead(
@@ -151,13 +158,14 @@ class SqlAlchemyContentRepository:
                         note=word.note,
                     )
                 )
-        for chapter_id, slug, title, position in chapter_order:
+        for chapter in chapter_order:
             chapters.append(
                 domain.ChapterRead(
-                    slug=slug,
-                    title=title,
-                    position=position,
-                    words=tuple(chapter_words[chapter_id]),
+                    slug=chapter.slug,
+                    title=chapter.title,
+                    title_en=chapter.title_en,
+                    position=chapter.position,
+                    words=tuple(chapter_words[chapter.id]),
                 )
             )
         return chapters

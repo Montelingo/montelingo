@@ -21,7 +21,7 @@ async def expect_violation(db: AsyncSession, constraint: str) -> None:
 
 async def add_chapter(db: AsyncSession) -> Chapter:
     """A chapter in its own region and location, with slugs and positions that never collide."""
-    region = Region(slug=f"region-{uuid4().hex}", name="Region", position=999999)
+    region = Region(slug=f"region-{uuid4().hex}", name="Region", name_en="Region", position=999999)
     db.add(region)
     await db.flush()
     location = Location(
@@ -30,7 +30,11 @@ async def add_chapter(db: AsyncSession) -> Chapter:
     db.add(location)
     await db.flush()
     chapter = Chapter(
-        location_id=location.id, slug=f"chapter-{uuid4().hex}", title="Chapter", position=999999
+        location_id=location.id,
+        slug=f"chapter-{uuid4().hex}",
+        title="Chapter",
+        title_en="Chapter",
+        position=999999,
     )
     db.add(chapter)
     await db.flush()

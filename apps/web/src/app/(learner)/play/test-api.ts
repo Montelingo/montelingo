@@ -30,6 +30,7 @@ function apiRegion(
   return {
     id,
     name,
+    name_en: name,
     locations: locations.map(([locationId, locationName]) => ({
       id: locationId,
       name: locationName,
@@ -85,6 +86,7 @@ function apiChapter(
   return {
     id,
     title,
+    title_en: title,
     position,
     words: Array.from({ length: 10 }, (_, index) => ({
       id: wordUuid(first + index),
@@ -408,6 +410,7 @@ export function serveApi(
           items: Object.values(REGIONS).map(({ id, name, locations }) => ({
             id,
             name,
+            name_en: name,
             location_count: locations.length,
           })),
           page: { has_more: false, next_cursor: null },

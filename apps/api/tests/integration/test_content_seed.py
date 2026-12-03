@@ -12,6 +12,7 @@ from app.modules.content.domain import Chapter as ChapterData
 from app.modules.content.domain import Content, Region, Word
 from app.modules.content.domain import Location as LocationData
 from app.modules.content.models import Chapter, Location, VocabularyItem
+from app.modules.content.models import Region as RegionRow
 from app.modules.progress.models import LearningProfile, LocationProgress
 from app.modules.users.models import User
 from scripts.seed_content import seed_content
@@ -22,11 +23,14 @@ pytestmark = pytest.mark.integration
 def content(
     *,
     renamed_word: bool = False,
+    renamed_english: bool = False,
     moved_start: bool = False,
     two_chapters: bool = False,
     removed_locations: frozenset[str] = frozenset(),
 ) -> Content:
-    regions = (Region(slug="coast", name="Obala"),)
+    regions = (
+        Region(slug="coast", name="Obala", name_en="The Shore" if renamed_english else "The Coast"),
+    )
     locations = (
         LocationData(
             slug="budva",
@@ -45,6 +49,7 @@ def content(
         ChapterData(
             slug="budva-basics",
             title="Osnove",
+            title_en="First steps" if renamed_english else "Basics",
             location_slug="budva",
             words=(Word(number=1, text="more" if not renamed_word else "pučina"),),
         )
@@ -54,6 +59,7 @@ def content(
             ChapterData(
                 slug="kotor-basics",
                 title="Drugo",
+                title_en="Drugo",
                 location_slug="kotor",
                 words=(Word(number=2, text="grad"),),
             )
@@ -91,6 +97,23 @@ async def test_seed_updates_word_in_place(db_session: AsyncSession) -> None:
     assert updated is not None
     assert updated.id == original.id
     assert updated.text == "pučina"
+
+
+async def test_seed_writes_and_updates_the_english_names(db_session: AsyncSession) -> None:
+    await seed_content(db_session, content())
+    region = await db_session.scalar(select(RegionRow).where(RegionRow.slug == "coast"))
+    chapter = await db_session.scalar(select(Chapter).where(Chapter.slug == "budva-basics"))
+    assert region is not None and chapter is not None
+    assert (region.name, region.name_en) == ("Obala", "The Coast")
+    assert (chapter.title, chapter.title_en) == ("Osnove", "Basics")
+
+    counts = await seed_content(db_session, content(renamed_english=True))
+
+    assert counts.updated == 2
+    await db_session.refresh(region)
+    await db_session.refresh(chapter)
+    assert (region.name, region.name_en) == ("Obala", "The Shore")
+    assert (chapter.title, chapter.title_en) == ("Osnove", "First steps")
 
 
 async def test_seed_moves_starting_location(db_session: AsyncSession) -> None:

@@ -457,6 +457,8 @@ export interface components {
             position: number;
             /** Title */
             title: string;
+            /** Title En */
+            title_en: string;
             /** Words */
             words: components["schemas"]["Word"][];
         };
@@ -877,6 +879,8 @@ export interface components {
             locations: components["schemas"]["LocationSummary"][];
             /** Name */
             name: string;
+            /** Name En */
+            name_en: string;
         };
         /** RegionState */
         RegionState: {
@@ -896,6 +900,8 @@ export interface components {
             location_count: number;
             /** Name */
             name: string;
+            /** Name En */
+            name_en: string;
         };
         /** SignInRequest */
         SignInRequest: {

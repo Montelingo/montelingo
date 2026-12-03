@@ -46,6 +46,18 @@ def test_source_manifest_counts_numbers_chapters_regions() -> None:
     }
 
 
+def test_regions_and_chapters_have_english_names() -> None:
+    content = load_content()
+
+    assert [region.name_en for region in content.regions] == [
+        "The Coast",
+        "The Heartland",
+        "The Wild North",
+    ]
+    assert all(chapter.title_en for chapter in content.chapters)
+    assert content.chapters[0].title_en == "At the beach"
+
+
 def test_slug_references_and_start() -> None:
     content = load_content()
 
@@ -193,6 +205,30 @@ def test_loader_accepts_changed_word_text_and_note() -> None:
         (
             lambda data: data["chapters"][0]["words"][0].update(note=" napomena "),
             "leading or trailing whitespace",
+        ),
+        (
+            lambda data: data["regions"][0].pop("name_en"),
+            "regions[0].name_en",
+        ),
+        (
+            lambda data: data["regions"][0].update(name_en=""),
+            "regions[0].name_en",
+        ),
+        (
+            lambda data: data["chapters"][0].pop("title_en"),
+            "chapters[0].title_en",
+        ),
+        (
+            lambda data: data["chapters"][0].update(title_en="   "),
+            "chapters[0].title_en",
+        ),
+        (
+            lambda data: data["chapters"][0].update(title_en="At the beach "),
+            "leading or trailing whitespace",
+        ),
+        (
+            lambda data: data["locations"][0].update(name_en="Budva"),
+            "unknown keys",
         ),
         (
             lambda data: data.update(unexpected=True),

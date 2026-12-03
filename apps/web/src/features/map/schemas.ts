@@ -16,6 +16,8 @@ const countSchema = z.number().int().min(0);
 const regionSummarySchema = z.object({
   id: slugSchema,
   name: z.string(),
+  // Shown on English screens (ADR 0011, #324).
+  name_en: z.string(),
   location_count: countSchema,
 }) satisfies z.ZodType<Schemas["RegionSummary"]>;
 
@@ -38,6 +40,7 @@ const locationSummarySchema = z.object({
 export const regionDetailSchema = z.object({
   id: slugSchema,
   name: z.string(),
+  name_en: z.string(),
   locations: z.array(locationSummarySchema),
 }) satisfies z.ZodType<Schemas["RegionDetail"]>;
 
@@ -54,6 +57,7 @@ const wordSchema = z.object({
 const chapterSchema = z.object({
   id: slugSchema,
   title: z.string(),
+  title_en: z.string(),
   position: z.number().int().min(1),
   words: z.array(wordSchema),
 }) satisfies z.ZodType<Schemas["Chapter"]>;

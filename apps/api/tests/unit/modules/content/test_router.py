@@ -58,7 +58,7 @@ class FakeContentService:
         return ()
 
     async def get_region(self, slug: str) -> domain.RegionDetailRead:
-        return domain.RegionDetailRead(slug=slug, name="Coast", locations=())
+        return domain.RegionDetailRead(slug=slug, name="Coast", name_en="Coast", locations=())
 
     async def get_location(self, slug: str) -> domain.LocationDetailRead:
         return domain.LocationDetailRead(slug=slug, name="Budva", region_slug="coast", chapters=())

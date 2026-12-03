@@ -83,6 +83,10 @@
             "title": "Title",
             "type": "string"
           },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
           "words": {
             "items": {
               "$ref": "#/components/schemas/Word"
@@ -94,6 +98,7 @@
         "required": [
           "id",
           "title",
+          "title_en",
           "position",
           "words"
         ],
@@ -1186,11 +1191,16 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "name",
+          "name_en",
           "locations"
         ],
         "title": "RegionDetail",
@@ -1236,11 +1246,16 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "name",
+          "name_en",
           "location_count"
         ],
         "title": "RegionSummary",

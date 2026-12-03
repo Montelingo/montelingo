@@ -15,7 +15,7 @@ pytestmark = pytest.mark.integration
 
 
 async def add_region(db: AsyncSession, slug: str = "coast", position: int = 1) -> Region:
-    region = Region(slug=slug, name=slug.title(), position=position)
+    region = Region(slug=slug, name=slug.title(), name_en=slug.title(), position=position)
     db.add(region)
     await db.flush()
     return region
@@ -47,7 +47,13 @@ async def add_user(db: AsyncSession, email: str) -> User:
 async def test_the_full_hierarchy_can_be_stored(db_session: AsyncSession) -> None:
     region = await add_region(db_session)
     location = await add_location(db_session, region, "budva", 1, is_start=True)
-    chapter = Chapter(location_id=location.id, slug="budva-beach", title="Na plaži", position=1)
+    chapter = Chapter(
+        location_id=location.id,
+        slug="budva-beach",
+        title="Na plaži",
+        title_en="Na plaži",
+        position=1,
+    )
     db_session.add(chapter)
     await db_session.flush()
     db_session.add(
@@ -72,12 +78,12 @@ async def test_only_one_location_can_be_the_start(db_session: AsyncSession) -> N
 
 @pytest.mark.parametrize("slug", ["Coast", "1coast", "coast_west", "-coast", "obala čista"])
 async def test_slugs_must_be_english_kebab_case(db_session: AsyncSession, slug: str) -> None:
-    db_session.add(Region(slug=slug, name="Obala", position=1))
+    db_session.add(Region(slug=slug, name="Obala", name_en="Obala", position=1))
     await expect_violation(db_session, "ck_regions_slug_format")
 
 
 async def test_positions_must_be_positive(db_session: AsyncSession) -> None:
-    db_session.add(Region(slug="coast", name="Obala", position=0))
+    db_session.add(Region(slug="coast", name="Obala", name_en="Obala", position=0))
     await expect_violation(db_session, "ck_regions_position_positive")
 
 

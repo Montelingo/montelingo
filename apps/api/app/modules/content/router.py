@@ -43,6 +43,7 @@ def _region_summary(item: domain.RegionSummaryRead) -> RegionSummary:
     return RegionSummary(
         id=item.slug,
         name=item.name,
+        name_en=item.name_en,
         location_count=item.location_count,
     )
 
@@ -61,6 +62,7 @@ def _chapter(item: domain.ChapterRead) -> ChapterSchema:
     return ChapterSchema(
         id=item.slug,
         title=item.title,
+        title_en=item.title_en,
         position=item.position,
         words=[WordSchema.from_read(word) for word in item.words],
     )
@@ -96,6 +98,7 @@ async def get_region(
     return RegionDetail(
         id=result.slug,
         name=result.name,
+        name_en=result.name_en,
         locations=[_location_summary(item) for item in result.locations],
     )
 

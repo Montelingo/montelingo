@@ -23,8 +23,8 @@ NOW = datetime(2026, 10, 22, tzinfo=UTC)
 
 
 async def seed_map(session: AsyncSession) -> tuple[Location, Location]:
-    coast = Region(slug="coast", name="Coast", position=1)
-    north = Region(slug="north", name="North", position=2)
+    coast = Region(slug="coast", name="Coast", name_en="Coast", position=1)
+    north = Region(slug="north", name="North", name_en="North", position=2)
     session.add_all([coast, north])
     await session.flush()
 
@@ -146,6 +146,7 @@ async def test_repository_uses_fixed_number_of_queries(
         another_region = Region(
             slug="south",
             name="South",
+            name_en="South",
             position=3,
         )
         db_session.add(another_region)
@@ -159,8 +160,12 @@ async def test_repository_uses_fixed_number_of_queries(
 
 
 async def seed_chapters(session: AsyncSession, budva: Location, kotor: Location) -> Chapter:
-    beach = Chapter(location_id=budva.id, slug="budva-beach", title="Na plaži", position=1)
-    walls = Chapter(location_id=kotor.id, slug="kotor-walls", title="Zidine", position=2)
+    beach = Chapter(
+        location_id=budva.id, slug="budva-beach", title="Na plaži", title_en="Na plaži", position=1
+    )
+    walls = Chapter(
+        location_id=kotor.id, slug="kotor-walls", title="Zidine", title_en="Zidine", position=2
+    )
     session.add_all([beach, walls])
     await session.flush()
     return beach

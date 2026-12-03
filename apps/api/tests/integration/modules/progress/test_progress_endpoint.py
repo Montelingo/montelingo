@@ -28,8 +28,8 @@ ORIGIN = "http://localhost:3000"
 
 
 async def seed_map(session: AsyncSession) -> tuple[Location, Location]:
-    coast = Region(slug="coast", name="Coast", position=1)
-    north = Region(slug="north", name="North", position=2)
+    coast = Region(slug="coast", name="Coast", name_en="Coast", position=1)
+    north = Region(slug="north", name="North", name_en="North", position=2)
     session.add_all([coast, north])
     await session.flush()
 
@@ -262,6 +262,7 @@ async def test_endpoint_query_count_stays_constant(
         another_region = Region(
             slug="central",
             name="Central",
+            name_en="Central",
             position=3,
         )
         db_session.add(another_region)
@@ -281,6 +282,7 @@ async def test_endpoint_query_count_stays_constant(
             location_id=budva.id,
             slug="budva-beach",
             title="Na plaži",
+            title_en="Na plaži",
             position=1,
         )
         db_session.add(chapter)
@@ -324,9 +326,19 @@ async def seed_chapters(
 ) -> tuple[Chapter, Chapter]:
     # Positions are the recording order. Kotor's chapter is recorded between
     # Budva's, so the response has to follow the map, not the recording order.
-    beach = Chapter(location_id=budva.id, slug="budva-beach", title="Na plaži", position=1)
-    walls = Chapter(location_id=kotor.id, slug="kotor-walls", title="Zidine", position=2)
-    old_town = Chapter(location_id=budva.id, slug="budva-old-town", title="Stari grad", position=3)
+    beach = Chapter(
+        location_id=budva.id, slug="budva-beach", title="Na plaži", title_en="Na plaži", position=1
+    )
+    walls = Chapter(
+        location_id=kotor.id, slug="kotor-walls", title="Zidine", title_en="Zidine", position=2
+    )
+    old_town = Chapter(
+        location_id=budva.id,
+        slug="budva-old-town",
+        title="Stari grad",
+        title_en="Stari grad",
+        position=3,
+    )
     session.add_all([beach, walls, old_town])
     await session.flush()
     return beach, old_town

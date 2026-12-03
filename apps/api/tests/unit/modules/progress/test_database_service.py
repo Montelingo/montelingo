@@ -57,8 +57,8 @@ def example_content() -> Content:
     return Content(
         starting_location="budva",
         regions=(
-            Region(slug="coast", name="Coast"),
-            Region(slug="north", name="North"),
+            Region(slug="coast", name="Coast", name_en="Coast"),
+            Region(slug="north", name="North", name_en="North"),
         ),
         locations=(
             Location(

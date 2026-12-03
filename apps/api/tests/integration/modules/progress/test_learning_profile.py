@@ -76,6 +76,7 @@ async def test_deleting_user_cascades_profile_and_location_progress(
     region = Region(
         slug=f"region-{uuid4().hex}",
         name="Region",
+        name_en="Region",
         position=999999,
     )
     db_session.add(region)

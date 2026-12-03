@@ -39,8 +39,8 @@ async def sign_in_test_user(
 
 
 async def seed_content(session: AsyncSession) -> None:
-    north = Region(slug="north", name="North", position=2)
-    south = Region(slug="south", name="South", position=1)
+    north = Region(slug="north", name="Sjever", name_en="North", position=2)
+    south = Region(slug="south", name="Jug", name_en="South", position=1)
     session.add_all([north, south])
     await session.flush()
 
@@ -63,12 +63,14 @@ async def seed_content(session: AsyncSession) -> None:
         location_id=city.id,
         slug="chapter-two",
         title="Chapter Two",
+        title_en="English Two",
         position=2,
     )
     first_chapter = Chapter(
         location_id=city.id,
         slug="chapter-one",
         title="Chapter One",
+        title_en="English One",
         position=1,
     )
     session.add_all([second_chapter, first_chapter])
@@ -129,6 +131,11 @@ async def test_regions_are_ordered_and_counted(
     data = response.json()
     assert [item["id"] for item in data["items"]] == ["south", "north"]
     assert [item["location_count"] for item in data["items"]] == [0, 2]
+    # Both names, for every account (ADR 0011).
+    assert [(item["name"], item["name_en"]) for item in data["items"]] == [
+        ("Jug", "South"),
+        ("Sjever", "North"),
+    ]
     assert data["page"]["has_more"] is False
     assert data["page"]["next_cursor"] is None
 
@@ -147,7 +154,10 @@ async def test_region_detail_counts_and_ordering(
 
     data = response.json()
     assert data["id"] == "north"
+    assert (data["name"], data["name_en"]) == ("Sjever", "North")
     assert [item["id"] for item in data["locations"]] == ["city", "village"]
+    # Locations have no English name (ADR 0011).
+    assert all("name_en" not in item for item in data["locations"])
     assert [item["chapter_count"] for item in data["locations"]] == [2, 0]
     assert [item["word_count"] for item in data["locations"]] == [20, 0]
     assert all(item["region_id"] == "north" for item in data["locations"])
@@ -175,6 +185,11 @@ async def test_location_detail_recording_order(
         "chapter-two",
     ]
     assert [chapter["position"] for chapter in chapters] == [1, 2]
+    assert [(chapter["title"], chapter["title_en"]) for chapter in chapters] == [
+        ("Chapter One", "English One"),
+        ("Chapter Two", "English Two"),
+    ]
+    assert "name_en" not in data
 
     assert len(chapters[0]["words"]) == 10
     assert len(chapters[1]["words"]) == 10
@@ -293,6 +308,7 @@ async def test_content_query_count_stays_constant(
         extra_region = Region(
             slug="east",
             name="East",
+            name_en="East",
             position=3,
         )
         db_session.add(extra_region)
@@ -327,6 +343,7 @@ async def test_content_query_count_stays_constant(
             location_id=city_id,
             slug="chapter-three",
             title="Chapter Three",
+            title_en="Chapter Three",
             position=3,
         )
         db_session.add(extra_chapter)

@@ -21,9 +21,19 @@ pytestmark = pytest.mark.integration
 async def seed_words(session: AsyncSession, budva: Location, kotor: Location) -> dict[str, Chapter]:
     """Budva has two chapters, Kotor one. Recording numbers are global and unique."""
 
-    beach = Chapter(location_id=budva.id, slug="budva-beach", title="Na plaži", position=1)
-    walls = Chapter(location_id=kotor.id, slug="kotor-walls", title="Zidine", position=2)
-    old_town = Chapter(location_id=budva.id, slug="budva-old-town", title="Stari grad", position=3)
+    beach = Chapter(
+        location_id=budva.id, slug="budva-beach", title="Na plaži", title_en="Na plaži", position=1
+    )
+    walls = Chapter(
+        location_id=kotor.id, slug="kotor-walls", title="Zidine", title_en="Zidine", position=2
+    )
+    old_town = Chapter(
+        location_id=budva.id,
+        slug="budva-old-town",
+        title="Stari grad",
+        title_en="Stari grad",
+        position=3,
+    )
     session.add_all([beach, walls, old_town])
     await session.flush()
 

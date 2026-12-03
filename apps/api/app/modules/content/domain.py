@@ -8,6 +8,8 @@ from uuid import UUID
 class Region:
     slug: str
     name: str
+    # Shown on English screens (ADR 0011). Locations and words have none.
+    name_en: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,7 @@ class Word:
 class Chapter:
     slug: str
     title: str
+    title_en: str
     location_slug: str
     words: tuple[Word, ...]
 
@@ -46,6 +49,7 @@ class Content:
 class RegionSummaryRead:
     slug: str
     name: str
+    name_en: str
     location_count: int
 
 
@@ -54,6 +58,7 @@ class RegionRecord:
     id: UUID
     slug: str
     name: str
+    name_en: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +74,7 @@ class LocationSummaryRead:
 class RegionDetailRead:
     slug: str
     name: str
+    name_en: str
     locations: tuple[LocationSummaryRead, ...]
 
 
@@ -92,6 +98,7 @@ class WordRead:
 class ChapterRead:
     slug: str
     title: str
+    title_en: str
     position: int
     words: tuple[WordRead, ...]
 

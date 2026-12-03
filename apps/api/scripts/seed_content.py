@@ -40,14 +40,19 @@ async def seed_content(session: AsyncSession, content: Content) -> SeedCounts:
         for position, region_data in enumerate(content.regions, 1):
             region_row = regions.get(region_data.slug)
             if region_row is None:
-                region_row = Region(slug=region_data.slug, name=region_data.name, position=position)
+                region_row = Region(
+                    slug=region_data.slug,
+                    name=region_data.name,
+                    name_en=region_data.name_en,
+                    position=position,
+                )
                 session.add(region_row)
                 await session.flush()
                 counts.inserted += 1
             else:
-                if (region_row.name, region_row.position) != (region_data.name, position):
-                    region_row.name = region_data.name
-                    region_row.position = position
+                region_values = (region_data.name, region_data.name_en, position)
+                if (region_row.name, region_row.name_en, region_row.position) != region_values:
+                    region_row.name, region_row.name_en, region_row.position = region_values
                     counts.updated += 1
             region_ids[region_data.slug] = region_row.id
         counts.stale += len(set(regions) - {region_data.slug for region_data in content.regions})
@@ -108,14 +113,16 @@ async def seed_content(session: AsyncSession, content: Content) -> SeedCounts:
             chapter_values = (
                 location_ids[chapter_data.location_slug],
                 chapter_data.title,
+                chapter_data.title_en,
                 position,
             )
             if chapter_row is None:
                 chapter_row = Chapter(
                     slug=chapter_data.slug,
-                    location_id=chapter_values[0],
-                    title=chapter_values[1],
-                    position=chapter_values[2],
+                    location_id=location_ids[chapter_data.location_slug],
+                    title=chapter_data.title,
+                    title_en=chapter_data.title_en,
+                    position=position,
                 )
                 session.add(chapter_row)
                 await session.flush()
@@ -124,11 +131,15 @@ async def seed_content(session: AsyncSession, content: Content) -> SeedCounts:
                 if (
                     chapter_row.location_id,
                     chapter_row.title,
+                    chapter_row.title_en,
                     chapter_row.position,
                 ) != chapter_values:
-                    chapter_row.location_id, chapter_row.title, chapter_row.position = (
-                        chapter_values
-                    )
+                    (
+                        chapter_row.location_id,
+                        chapter_row.title,
+                        chapter_row.title_en,
+                        chapter_row.position,
+                    ) = chapter_values
                     counts.updated += 1
             chapter_ids[chapter_data.slug] = chapter_row.id
         counts.stale += len(

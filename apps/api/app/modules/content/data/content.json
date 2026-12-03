@@ -3,15 +3,18 @@
   "regions": [
     {
       "slug": "coast",
-      "name": "Obala"
+      "name": "Obala",
+      "name_en": "The Coast"
     },
     {
       "slug": "central",
-      "name": "Centralna Crna Gora"
+      "name": "Centralna Crna Gora",
+      "name_en": "The Heartland"
     },
     {
       "slug": "north",
-      "name": "Sjever i planine"
+      "name": "Sjever i planine",
+      "name_en": "The Wild North"
     }
   ],
   "locations": [
@@ -122,6 +125,7 @@
     {
       "slug": "budva-beach",
       "title": "Na plaži",
+      "title_en": "At the beach",
       "location_slug": "budva",
       "words": [
         {
@@ -169,6 +173,7 @@
     {
       "slug": "kotor-harbour",
       "title": "U luci",
+      "title_en": "In the harbour",
       "location_slug": "kotor",
       "words": [
         {
@@ -216,6 +221,7 @@
     {
       "slug": "ulcinj-sea-animals",
       "title": "Morske životinje",
+      "title_en": "Sea animals",
       "location_slug": "ulcinj",
       "words": [
         {
@@ -263,6 +269,7 @@
     {
       "slug": "herceg-novi-seaside-walk",
       "title": "Šetnja uz more",
+      "title_en": "A walk by the sea",
       "location_slug": "herceg-novi",
       "words": [
         {
@@ -310,6 +317,7 @@
     {
       "slug": "tivat-travel",
       "title": "Putujemo",
+      "title_en": "Let’s travel",
       "location_slug": "tivat",
       "words": [
         {
@@ -357,6 +365,7 @@
     {
       "slug": "bar-market-fruit",
       "title": "Voće na pijaci",
+      "title_en": "Fruit at the market",
       "location_slug": "bar",
       "words": [
         {
@@ -404,6 +413,7 @@
     {
       "slug": "budva-summer-clothes",
       "title": "Ljeto i odjeća",
+      "title_en": "Summer clothes",
       "location_slug": "budva",
       "words": [
         {
@@ -451,6 +461,7 @@
     {
       "slug": "kotor-colours",
       "title": "Boje oko nas",
+      "title_en": "Colours around us",
       "location_slug": "kotor",
       "words": [
         {
@@ -498,6 +509,7 @@
     {
       "slug": "ulcinj-play",
       "title": "Igramo se",
+      "title_en": "Let’s play",
       "location_slug": "ulcinj",
       "words": [
         {
@@ -546,6 +558,7 @@
     {
       "slug": "herceg-novi-seaside-actions",
       "title": "Šta radimo na obali",
+      "title_en": "At the seaside",
       "location_slug": "herceg-novi",
       "words": [
         {
@@ -593,6 +606,7 @@
     {
       "slug": "podgorica-home",
       "title": "Kod kuće",
+      "title_en": "At home",
       "location_slug": "podgorica",
       "words": [
         {
@@ -640,6 +654,7 @@
     {
       "slug": "cetinje-family",
       "title": "Porodica",
+      "title_en": "Family",
       "location_slug": "cetinje",
       "words": [
         {
@@ -687,6 +702,7 @@
     {
       "slug": "niksic-at-the-table",
       "title": "Za stolom",
+      "title_en": "At the table",
       "location_slug": "niksic",
       "words": [
         {
@@ -734,6 +750,7 @@
     {
       "slug": "podgorica-vegetables",
       "title": "Povrće i ručak",
+      "title_en": "Vegetables and lunch",
       "location_slug": "podgorica",
       "words": [
         {
@@ -781,6 +798,7 @@
     {
       "slug": "podgorica-kitchen",
       "title": "U kuhinji",
+      "title_en": "In the kitchen",
       "location_slug": "podgorica",
       "words": [
         {
@@ -828,6 +846,7 @@
     {
       "slug": "cetinje-body",
       "title": "Moje tijelo",
+      "title_en": "My body",
       "location_slug": "cetinje",
       "words": [
         {
@@ -875,6 +894,7 @@
     {
       "slug": "danilovgrad-getting-dressed",
       "title": "Oblačimo se",
+      "title_en": "Getting dressed",
       "location_slug": "danilovgrad",
       "words": [
         {
@@ -922,6 +942,7 @@
     {
       "slug": "podgorica-kindergarten",
       "title": "U vrtiću",
+      "title_en": "At kindergarten",
       "location_slug": "podgorica",
       "words": [
         {
@@ -969,6 +990,7 @@
     {
       "slug": "cetinje-music",
       "title": "Muzika i slavlje",
+      "title_en": "Music and celebrations",
       "location_slug": "cetinje",
       "words": [
         {
@@ -1016,6 +1038,7 @@
     {
       "slug": "skadar-lake-lakeside",
       "title": "Pored jezera",
+      "title_en": "By the lake",
       "location_slug": "skadar-lake",
       "words": [
         {
@@ -1063,6 +1086,7 @@
     {
       "slug": "durmitor-mountain",
       "title": "Na planini",
+      "title_en": "On the mountain",
       "location_slug": "durmitor",
       "words": [
         {
@@ -1110,6 +1134,7 @@
     {
       "slug": "kolasin-forest",
       "title": "U šumi",
+      "title_en": "In the forest",
       "location_slug": "kolasin",
       "words": [
         {
@@ -1157,6 +1182,7 @@
     {
       "slug": "berane-forest-animals",
       "title": "Šumske životinje",
+      "title_en": "Forest animals",
       "location_slug": "berane",
       "words": [
         {
@@ -1204,6 +1230,7 @@
     {
       "slug": "bijelo-polje-village",
       "title": "Na selu",
+      "title_en": "In the village",
       "location_slug": "bijelo-polje",
       "words": [
         {
@@ -1251,6 +1278,7 @@
     {
       "slug": "pljevlja-farmyard",
       "title": "Seosko dvorište",
+      "title_en": "The farmyard",
       "location_slug": "pljevlja",
       "words": [
         {
@@ -1298,6 +1326,7 @@
     {
       "slug": "kolasin-meadow",
       "title": "Livada i mali stanovnici",
+      "title_en": "The meadow and its little creatures",
       "location_slug": "kolasin",
       "words": [
         {
@@ -1345,6 +1374,7 @@
     {
       "slug": "durmitor-weather",
       "title": "Vrijeme i priroda",
+      "title_en": "Weather and nature",
       "location_slug": "durmitor",
       "words": [
         {
@@ -1392,6 +1422,7 @@
     {
       "slug": "rozaje-winter",
       "title": "Zima i topla odjeća",
+      "title_en": "Winter and warm clothes",
       "location_slug": "rozaje",
       "words": [
         {
@@ -1439,6 +1470,7 @@
     {
       "slug": "berane-counting",
       "title": "Brojimo",
+      "title_en": "Let’s count",
       "location_slug": "berane",
       "words": [
         {
@@ -1486,6 +1518,7 @@
     {
       "slug": "bijelo-polje-daily-actions",
       "title": "Svakodnevne radnje",
+      "title_en": "Every day",
       "location_slug": "bijelo-polje",
       "words": [
         {
