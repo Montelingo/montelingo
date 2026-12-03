@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
@@ -26,6 +27,7 @@ export function SetupFrame({
   art,
   children,
 }: SetupFrameProps) {
+  const t = useTranslations("profile.setup");
   return (
     <div data-full-screen>
       <WelcomeFrame art={art}>
@@ -34,7 +36,7 @@ export function SetupFrame({
             <button
               type="button"
               onClick={onBack}
-              aria-label="Nazad"
+              aria-label={t("back")}
               className={cn(
                 "inline-flex size-touch-lg shrink-0 items-center justify-center rounded-full border-3 border-kid-ink bg-white shadow-raised-4",
                 FOCUS_RING,

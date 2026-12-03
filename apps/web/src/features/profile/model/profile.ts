@@ -34,13 +34,13 @@ export type Explorer = {
   title: string;
 };
 
+// The explorer's title and age are still Montenegrin here, for toExplorer(),
+// until #319's second part moves them to the catalogs.
 type AgeBandInfo = {
   /** The band as the cards show it, with an en dash. */
   label: string;
   /** The explorer's title for the band. */
   title: string;
-  /** What the band means for the content. */
-  detail: string;
   /** The age with its noun, as Montenegrin declines it ("3–4 godine"). */
   years: string;
 };
@@ -50,36 +50,39 @@ const AGE_BAND_INFO: Record<AgeBand, AgeBandInfo> = {
   "3-4": {
     label: "3–4",
     title: "Mali istraživač",
-    detail: "slike i zvuci",
     years: "3–4 godine",
   },
   "5-6": {
     label: "5–6",
     title: "Istraživač",
-    detail: "prve riječi",
     years: "5–6 godina",
   },
   "7": {
     label: "7",
     title: "Veliki istraživač",
-    detail: "kratke rečenice",
     years: "7 godina",
   },
 };
 
-/** The three bands, youngest first, as the setup step lists them. */
-export const AGE_BANDS: readonly (AgeBandInfo & { id: AgeBand })[] = (
+/**
+ * The three bands, youngest first, as the setup step lists them. Their title
+ * and what they mean are in the catalogs (`profile.age.bands`).
+ */
+export const AGE_BANDS: readonly { id: AgeBand; label: string }[] = (
   ["3-4", "5-6", "7"] as const
-).map((id) => ({ id, ...AGE_BAND_INFO[id] }));
+).map((id) => ({ id, label: AGE_BAND_INFO[id].label }));
 
-/** The six buddies, in the Figma order, each named for screen readers. */
-export const AVATARS: readonly { id: Avatar; label: string }[] = [
-  { id: "fox", label: "Lisica" },
-  { id: "bear", label: "Medo" },
-  { id: "bunny", label: "Zeko" },
-  { id: "frog", label: "Žaba" },
-  { id: "owl", label: "Sova" },
-  { id: "cat", label: "Maca" },
+/**
+ * The six buddies, in the Figma order. Each one's name, for screen readers,
+ * is in the catalogs (`profile.avatars`).
+ */
+export const AVATARS: readonly Avatar[] = [
+  "fox",
+  "bear",
+  "bunny",
+  "frog",
+  "owl",
+  "cat",
 ];
 
 /** The buddy's picture in public/learner. */

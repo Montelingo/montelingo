@@ -132,5 +132,55 @@
     "title": "This page didn’t open.",
     "description": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "profile": {
+    "setup": {
+      "pageTitle": "Who’s exploring?",
+      "back": "Back",
+      "next": "Next",
+      "saving": "Saving…",
+      "addPlayer": "Add a player"
+    },
+    "who": {
+      "title": "Who’s exploring?",
+      "nameLabel": "Child’s name",
+      "namePlaceholder": "Type a name",
+      "nickname": "A nickname works too.",
+      "hint": "Only you can see this",
+      "buddy": "Pick a buddy"
+    },
+    "avatars": {
+      "fox": "Fox",
+      "bear": "Bear",
+      "bunny": "Bunny",
+      "frog": "Frog",
+      "owl": "Owl",
+      "cat": "Cat"
+    },
+    "age": {
+      "title": "How old is {name}?",
+      "lead": "We’ll pick words and games to match.",
+      "bands": {
+        "3-4": "Little explorer · pictures and sounds",
+        "5-6": "Explorer · first words",
+        "7": "Big explorer · short sentences"
+      }
+    },
+    "errors": {
+      "noName": "Add a name",
+      "longName": "A name can have at most {max} letters",
+      "noBand": "Pick an age",
+      "saveFailed": "Not saved. Try again."
+    },
+    "ready": {
+      "title": "Ready to explore!",
+      "firstStop": "First stop: <word>{place}</word>, <word>{region}</word>.",
+      "start": "Let’s go!"
+    }
+  },
+  "learner": {
+    "welcomeFrame": {
+      "tagline": "Little explorers, big words"
+    }
   }
 }

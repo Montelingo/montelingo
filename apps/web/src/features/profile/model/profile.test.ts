@@ -68,14 +68,7 @@ describe("toExplorer", () => {
 
 describe("the choices", () => {
   it("lists the six buddies in the Figma order, each with its picture", () => {
-    expect(AVATARS.map(({ id }) => id)).toEqual([
-      "fox",
-      "bear",
-      "bunny",
-      "frog",
-      "owl",
-      "cat",
-    ]);
+    expect(AVATARS).toEqual(["fox", "bear", "bunny", "frog", "owl", "cat"]);
     expect(avatarSrc("frog")).toBe("/learner/avatar-frog.svg");
   });
 

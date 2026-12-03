@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
+import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 
 import { avatarSrc, type Avatar } from "../model/profile";
@@ -28,6 +30,7 @@ export function ReadyScreen({
   onStart,
   headingRef,
 }: ReadyScreenProps) {
+  const t = useTranslations("profile.ready");
   return (
     <div
       data-full-screen
@@ -47,12 +50,19 @@ export function ReadyScreen({
         tabIndex={-1}
         className="text-5xl font-semibold text-kid-ink outline-none"
       >
-        Spremni za istraživanje!
+        {t("title")}
       </h1>
       {firstStop !== null ? (
         <>
           <p className="text-xl font-medium text-kid-ink">
-            Prva stanica: {firstStop.name}, {firstStop.regionName}.
+            {/* The place's name is content, never translated (ADR 0011).
+                The region's is still the API's Montenegrin name until #324
+                shows name_en. */}
+            {t.rich("firstStop", {
+              place: firstStop.name,
+              region: firstStop.regionName,
+              word: (text) => <Word>{text}</Word>,
+            })}
           </p>
           <p className="flex items-center gap-3 rounded-full border-3 border-kid-ink bg-white py-2 pl-2 pr-6 text-2xl font-semibold text-kid-ink">
             <span
@@ -61,7 +71,7 @@ export function ReadyScreen({
             >
               {firstStop.order}
             </span>
-            {firstStop.name}
+            <Word>{firstStop.name}</Word>
           </p>
         </>
       ) : null}
@@ -80,7 +90,7 @@ export function ReadyScreen({
           height={24}
           unoptimized
         />
-        Krenimo!
+        {t("start")}
       </button>
     </div>
   );

@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { ProfileSetup } from "./ProfileSetup";
 
@@ -109,7 +111,15 @@ describe("ProfileSetup", () => {
     expect(
       await screen.findByRole("heading", { name: "Spremni za istraživanje!" }),
     ).toHaveFocus();
-    expect(screen.getByText("Prva stanica: Budva, Obala.")).toBeInTheDocument();
+    const firstStop = screen.getByText(
+      (_, element) =>
+        element?.tagName === "P" &&
+        element.textContent === "Prva stanica: Budva, Obala.",
+    );
+    // The place's and the region's names are content, marked Montenegrin.
+    expect(
+      [...firstStop.querySelectorAll("[lang]")].map((word) => word.textContent),
+    ).toEqual(["Budva", "Obala"]);
 
     await user.click(screen.getByRole("button", { name: "Krenimo!" }));
 
@@ -149,5 +159,45 @@ describe("ProfileSetup", () => {
 
     await nameMia(user);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("ProfileSetup, in English (ADR 0011)", () => {
+  it("sets up the explorer in English, the place names staying Montenegrin", async () => {
+    const user = userEvent.setup();
+    render(<ProfileSetup firstStop={BUDVA} art={null} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { name: "Who’s exploring?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Little explorers, big words")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Add a name")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Owl" }));
+    await user.type(screen.getByLabelText("Child’s name"), "Mia");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(
+      screen.getByRole("heading", { name: "How old is Mia?" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("radio", { name: /^5–6\s*Explorer · first words$/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Ready to explore!" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === "P" &&
+          element.textContent === "First stop: Budva, Obala.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Let’s go!" }),
+    ).toBeInTheDocument();
   });
 });
