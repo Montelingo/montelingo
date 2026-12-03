@@ -1,8 +1,10 @@
 import { createApiClient } from "@app/api-client";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { endNavigation } from "@/lib/navigation-progress";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { MatchWord } from "../model/match";
 import { ChapterGame } from "./ChapterGame";

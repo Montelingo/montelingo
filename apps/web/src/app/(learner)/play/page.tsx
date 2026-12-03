@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { MapHome, parseMapNotice } from "@/features/map";
 import { loadMap } from "@/features/map/server";
 import { needsSetup, PROFILE_SETUP_PATH } from "@/features/profile/edge";
 import { getProfileResult } from "@/features/profile/server";
 
-export const metadata: Metadata = {
-  title: "Mapa",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("map");
+  return { title: t("pageTitle") };
+}
 
 type PlayPageProps = {
   searchParams: Promise<{ notice?: string | string[] }>;

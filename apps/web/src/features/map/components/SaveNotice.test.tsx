@@ -1,15 +1,25 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { SAVE_NOTICE_COPY, SaveNotice } from "./SaveNotice";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import { SaveNotice } from "./SaveNotice";
+
+// The Montenegrin copy, as the catalog has it.
+const COPY = {
+  failed: "Ovo još nije sačuvano.",
+  saving: "Čuvam…",
+  saved: "Sačuvano!",
+  retry: "Pokušaj ponovo",
+};
 
 function retryButton() {
-  return screen.queryByRole("button", { name: SAVE_NOTICE_COPY.retry });
+  return screen.queryByRole("button", { name: COPY.retry });
 }
 
 function getRetryButton() {
-  return screen.getByRole("button", { name: SAVE_NOTICE_COPY.retry });
+  return screen.getByRole("button", { name: COPY.retry });
 }
 
 function announced() {
@@ -35,9 +45,7 @@ describe("SaveNotice", () => {
     announced();
     fireEvent.click(getRetryButton());
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      SAVE_NOTICE_COPY.failed,
-    );
+    expect(screen.getByRole("status")).toHaveTextContent(COPY.failed);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
@@ -50,9 +58,7 @@ describe("SaveNotice", () => {
 
     expect(retryButton()).toHaveAttribute("aria-disabled", "true");
     expect(onRetry).not.toHaveBeenCalled();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      SAVE_NOTICE_COPY.saving,
-    );
+    expect(screen.getByRole("status")).toHaveTextContent(COPY.saving);
   });
 
   it("says it saved and moves the focus from the retry, which is gone", () => {
@@ -66,9 +72,7 @@ describe("SaveNotice", () => {
     rerender(<SaveNotice status="saved" onRetry={() => {}} />);
 
     expect(retryButton()).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      SAVE_NOTICE_COPY.saved,
-    );
+    expect(screen.getByRole("status")).toHaveTextContent(COPY.saved);
     expect(screen.getByRole("status")).toHaveFocus();
   });
 
@@ -78,5 +82,18 @@ describe("SaveNotice", () => {
       <SaveNotice status="failed" onRetry={() => {}} />,
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("SaveNotice, in English (ADR 0011)", () => {
+  it("says it is not saved yet, with a retry, in English", () => {
+    render(<SaveNotice status="failed" onRetry={() => {}} />, {
+      locale: "en",
+    });
+
+    expect(screen.getByText("This isn’t saved yet.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
   });
 });

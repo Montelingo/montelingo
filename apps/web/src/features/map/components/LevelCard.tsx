@@ -3,10 +3,12 @@
 import { StarIcon } from "@heroicons/react/24/outline";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
+import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
@@ -36,6 +38,7 @@ type LevelCardProps = {
 // "Kreni!", which opens the place. A native modal <dialog>: it keeps focus
 // inside, and Escape or a tap on the backdrop closes it.
 export function LevelCard({ regions, places }: LevelCardProps) {
+  const t = useTranslations("map.levelCard");
   const searchParams = useSearchParams();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -88,11 +91,12 @@ export function LevelCard({ regions, places }: LevelCardProps) {
             {place.order}
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
-            <span
-              lang={CONTENT_LANG}
-              className="truncate text-sm font-medium uppercase text-kid-muted"
-            >
-              {region?.name} · mjesto {place.order}
+            <span className="truncate text-sm font-medium uppercase text-kid-muted">
+              {t.rich("placeOf", {
+                region: region?.name ?? "",
+                order: place.order,
+                word: (name) => <Word>{name}</Word>,
+              })}
             </span>
             <h2
               id={titleId}
@@ -104,7 +108,7 @@ export function LevelCard({ regions, places }: LevelCardProps) {
           </div>
           <button
             type="button"
-            aria-label="Zatvori"
+            aria-label={t("close")}
             onClick={() => dialogRef.current?.close()}
             className={ICON_BUTTON_CLASS}
           >
@@ -121,7 +125,7 @@ export function LevelCard({ regions, places }: LevelCardProps) {
           )}
         >
           <ChromeIcon name="play" size={28} />
-          Kreni!
+          {t("go")}
         </Link>
       </div>
     </dialog>
@@ -132,13 +136,14 @@ export function LevelCard({ regions, places }: LevelCardProps) {
 // failed they are all empty, and the name says they are not known, never a
 // wrong 0.
 function PlaceStars({ stars }: { stars: number | null }) {
+  const t = useTranslations("map.levelCard");
   return (
     <div
       role="img"
       aria-label={
         stars === null
-          ? "Zvjezdice: nije učitano"
-          : `Zvjezdice: ${stars} od ${STARS_PER_PLACE}`
+          ? t("starsNotLoaded")
+          : t("stars", { stars, total: STARS_PER_PLACE })
       }
       className="flex justify-center gap-2"
     >

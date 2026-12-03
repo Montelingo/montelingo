@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { CardGrid } from "@/components/ui/CardGrid";
@@ -18,6 +19,7 @@ export function ChapterScreen({
   chapter,
   placeHref,
 }: ChapterScreenData) {
+  const t = useTranslations("map");
   const titleId = useId();
   const wordsId = useId();
   return (
@@ -25,7 +27,7 @@ export function ChapterScreen({
       <ScreenHeader
         titleId={titleId}
         title={chapter.title}
-        parent={{ name: location.name, href: placeHref }}
+        parent={{ kind: "place", name: location.name, href: placeHref }}
       />
       <GamesArea location={location} chapter={chapter} />
       <div className="flex flex-col gap-3">
@@ -36,7 +38,7 @@ export function ChapterScreen({
             "text-2xl font-semibold text-kid-ink",
           )}
         >
-          Words
+          {t("words")}
         </h2>
         <CardGrid labelledBy={wordsId} columns="words">
           {chapter.words.map((word) => (

@@ -1,9 +1,11 @@
 import { createApiClient } from "@app/api-client";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { endNavigation } from "@/lib/navigation-progress";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { CARD_MS, type LessonWord } from "../model/lesson";
 import { ChapterLesson } from "./ChapterLesson";

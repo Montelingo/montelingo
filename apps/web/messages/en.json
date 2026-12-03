@@ -241,11 +241,55 @@
     "notices": {
       "lockedRegion": "That region isn’t open yet. Keep exploring the open places to reach it.",
       "lockedPlace": "That place isn’t open yet. Keep exploring the open places to reach it."
-    }
+    },
+    "pageTitle": "Map",
+    "inRegion": "In <link>{name}</link>",
+    "inPlace": "In <link>{name}</link>",
+    "chapters": "Chapters",
+    "words": "Words",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
+    "chapterBadge": {
+      "start": "Start here",
+      "allDone": "All done",
+      "someDone": "{done} of {total} done"
+    },
+    "games": "Games",
+    "lessonAndGames": "{chapter} lesson and games",
+    "gamesNotLoaded": "Its games did not load.",
+    "gameStates": {
+      "locked": "First watch the lesson",
+      "available": "Ready to play",
+      "completed": "Completed"
+    },
+    "lessonStates": {
+      "todo": "Start here",
+      "done": "Done",
+      "unknown": "Watch"
+    },
+    "levelCard": {
+      "placeOf": "<word>{region}</word> · place {order}",
+      "close": "Close",
+      "go": "Let’s go!",
+      "stars": "Stars: {stars} of {total}",
+      "starsNotLoaded": "Stars: not loaded"
+    },
+    "save": {
+      "failed": "This isn’t saved yet.",
+      "saving": "Saving…",
+      "saved": "Saved!",
+      "retry": "Try again"
+    },
+    "heartsEarned": "{count, plural, one {+# heart} other {+# hearts}}",
+    "nextActivity": "Next"
   },
   "common": {
     "loading": "Loading…",
     "notLoaded": "not loaded",
     "pageLoading": "Loading the page…"
+  },
+  "activities": {
+    "lesson": "Lesson",
+    "memory": "Memory",
+    "match": "Match"
   }
 }

@@ -14,7 +14,7 @@ import { axe } from "vitest-axe";
 
 import { renderWithIntl as render } from "@/i18n/testing";
 
-import PlayPage, { metadata } from "./page";
+import PlayPage, { generateMetadata } from "./page";
 import { errorResponse, serveApi } from "./test-api";
 
 // next-intl/server runs only in a React Server render.
@@ -75,8 +75,8 @@ afterEach(() => {
 });
 
 describe("PlayPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Mapa");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Mapa");
   });
 
   it("shows the three regions in order, with only the coast open for a new account", async () => {
