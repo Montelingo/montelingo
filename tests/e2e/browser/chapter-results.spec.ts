@@ -377,9 +377,9 @@ async function newLearnerOnNaPlazi(page: Page) {
       name: card("Lekcija", "Počni ovdje", true),
     }),
   ).toBeVisible();
-  await expect(naPlazi(page).getByRole("link", { name: /^Match/ })).toHaveCount(
-    0,
-  );
+  await expect(
+    naPlazi(page).getByRole("link", { name: /^Spoji riječi/ }),
+  ).toHaveCount(0);
 }
 
 /**
@@ -405,7 +405,7 @@ async function watchLesson(page: Page) {
 /** From Na plaži's screen, every round of its match game, to "Bravo!". */
 async function playMatch(page: Page) {
   await naPlazi(page)
-    .getByRole("link", { name: /^Match/ })
+    .getByRole("link", { name: /^Spoji riječi/ })
     .click();
   await expect(page).toHaveURL(`${BUDVA}/budva-beach/match`);
 
