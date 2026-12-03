@@ -116,12 +116,19 @@ jobs:
             type=ref,event=branch
             type=semver,pattern={{version}}
 
+      # As for the API image: a new date once a day reruns the image's apk
+      # upgrade, which the build cache would otherwise keep.
+      - name: Pick the date for security updates
+        id: date
+        run: echo "today=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/web/Dockerfile
           target: runtime
+          build-args: SECURITY_UPDATES_DATE=${{ steps.date.outputs.today }}
           push: false
           load: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -153,6 +160,7 @@ jobs:
           context: .
           file: apps/web/Dockerfile
           target: runtime
+          build-args: SECURITY_UPDATES_DATE=${{ steps.date.outputs.today }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
