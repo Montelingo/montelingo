@@ -9,6 +9,7 @@ import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { PRIVACY_PATH } from "@/features/privacy/edge";
 import { useNavigate } from "@/lib/use-navigate";
+import { claimDevice } from "@/features/offline";
 
 import { signUpAndSignIn } from "../api/auth-api";
 import { signUpFields } from "../errors";
@@ -70,7 +71,13 @@ export function SignUpForm({
     focusOnError: "summary",
     // Validation lets this run only once the consent box is ticked.
     submit: async ({ email, password }) => {
-      await signUpAndSignIn({ email, password, privacyPolicyVersion });
+      const user = await signUpAndSignIn({
+        email,
+        password,
+        privacyPolicyVersion,
+      });
+      // Another account's offline data goes before anything is shown.
+      await claimDevice(user.id);
     },
     onSuccess: () => {
       router.replace(destination);

@@ -4,6 +4,7 @@ import { ApiClientError } from "@app/api-client";
 import { useCallback, useRef, useState } from "react";
 
 import { PLAY_PATH, signInHref } from "@/features/auth/edge";
+import { sendQueueNow } from "@/features/offline";
 import { replaceDocument } from "@/lib/navigation";
 
 import { selectPlayer } from "../api/profile-browser-api";
@@ -19,6 +20,9 @@ export type SwitchStatus = "idle" | "switching" | "failed";
  * back to the picker. Any other failure keeps the child on the picker, with a
  * message; choosing again is a retry, which is safe, since choosing is
  * idempotent. A choice made while one is being sent is ignored.
+ *
+ * The results queued offline go out first, while the outgoing player is
+ * still active (ADR 0010). One left behind waits for its player.
  */
 export function useSwitchPlayer(): {
   status: SwitchStatus;
@@ -34,17 +38,19 @@ export function useSwitchPlayer(): {
     }
     isSwitching.current = true;
     setStatus("switching");
-    selectPlayer(playerId).then(
-      () => replaceDocument(PLAY_PATH),
-      (error: unknown) => {
-        if (error instanceof ApiClientError && error.status === 401) {
-          replaceDocument(signInHref(PLAYERS_PATH));
-          return;
-        }
-        isSwitching.current = false;
-        setStatus("failed");
-      },
-    );
+    sendQueueNow()
+      .then(() => selectPlayer(playerId))
+      .then(
+        () => replaceDocument(PLAY_PATH),
+        (error: unknown) => {
+          if (error instanceof ApiClientError && error.status === 401) {
+            replaceDocument(signInHref(PLAYERS_PATH));
+            return;
+          }
+          isSwitching.current = false;
+          setStatus("failed");
+        },
+      );
   }, []);
 
   return { status, switchTo };

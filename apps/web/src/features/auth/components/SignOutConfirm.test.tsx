@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import type * as Offline from "@/features/offline";
+
 import { authErrorMessages } from "../errors";
 import { SignOutConfirm } from "./SignOutConfirm";
 
@@ -16,6 +18,15 @@ const { replaceDocument } = vi.hoisted(() => ({
   replaceDocument: vi.fn<(path: string) => void>(),
 }));
 vi.mock("@/lib/navigation", () => ({ replaceDocument }));
+
+// The queue holds nothing, unless a test puts results in it.
+const { countQueued } = vi.hoisted(() => ({
+  countQueued: vi.fn<() => Promise<number>>(),
+}));
+vi.mock("@/features/offline", async (importActual) => ({
+  ...(await importActual<typeof Offline>()),
+  countQueued,
+}));
 
 const EMAIL = "roditelj@example.com";
 
@@ -59,6 +70,7 @@ async function openDialog(user: ReturnType<typeof userEvent.setup>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  countQueued.mockResolvedValue(0);
 });
 
 describe("SignOutConfirm", () => {
@@ -81,6 +93,20 @@ describe("SignOutConfirm", () => {
     );
     expect(asked.querySelector('img[src*="icon-logout"]')).toBeInTheDocument();
     expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("says how many results made offline are not saved yet", async () => {
+    countQueued.mockResolvedValue(3);
+    const { user } = renderConfirm();
+
+    const asked = await openDialog(user);
+
+    const warning =
+      "Još 3 rezultata nisu sačuvana. Ako se sada odjaviš, biće izgubljena.";
+    expect(await within(asked).findByText(warning)).toBeInTheDocument();
+    expect(asked).toHaveAccessibleDescription(
+      `Napredak je sačuvan na nalogu ${EMAIL}. Trebaće ti ponovna prijava. ${warning}`,
+    );
   });
 
   it("starts on the safe choice, Ostani prijavljen", async () => {

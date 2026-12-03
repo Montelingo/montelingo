@@ -17,12 +17,12 @@ vi.mock("@/lib/browser-api", () => ({
     createApiClient({ baseUrl: "http://web.test", fetch: fetchMock }),
 }));
 
-const clearAccountCachesMock = vi.hoisted(() =>
+const sendQueueThenClearMock = vi.hoisted(() =>
   vi.fn<() => Promise<void>>(() => Promise.resolve()),
 );
 
 vi.mock("@/features/offline", () => ({
-  clearAccountCaches: clearAccountCachesMock,
+  sendQueueThenClear: sendQueueThenClearMock,
 }));
 
 function noContent(): Response {
@@ -59,7 +59,7 @@ function renderSignOut() {
 
 beforeEach(() => {
   fetchMock.mockReset();
-  clearAccountCachesMock.mockClear();
+  sendQueueThenClearMock.mockClear();
 });
 
 describe("useSignOut", () => {
@@ -88,7 +88,7 @@ describe("useSignOut", () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("clears the account's caches before it signs out", async () => {
+  it("sends the offline queue, then clears the device's data, before it signs out", async () => {
     fetchMock.mockResolvedValue(noContent());
     const { result, onSignedOut } = renderSignOut();
 
@@ -99,8 +99,8 @@ describe("useSignOut", () => {
     await waitFor(() => {
       expect(onSignedOut).toHaveBeenCalledTimes(1);
     });
-    expect(clearAccountCachesMock).toHaveBeenCalledTimes(1);
-    expect(clearAccountCachesMock.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(sendQueueThenClearMock).toHaveBeenCalledTimes(1);
+    expect(sendQueueThenClearMock.mock.invocationCallOrder[0]).toBeLessThan(
       fetchMock.mock.invocationCallOrder[0] ?? 0,
     );
   });
