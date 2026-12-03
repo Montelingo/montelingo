@@ -1,0 +1,19 @@
+{
+  "layout": {
+    "skipToContent": "Preskoči na sadržaj"
+  },
+  "home": {
+    "privacyPolicy": "Politika privatnosti",
+    "signedOut": {
+      "title": "Istraži Crnu Goru, riječ po riječ",
+      "lead": "Priče, zvuci i naljepnice za uzrast 3–7. Odrasla osoba prvo sve podesi.",
+      "signUp": "Nov sam",
+      "signIn": "Imam nalog"
+    },
+    "signedIn": {
+      "title": "Dobro došli nazad!",
+      "continue": "Nastavi istraživanje",
+      "account": "Nalog"
+    }
+  }
+}

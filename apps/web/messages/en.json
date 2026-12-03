@@ -1,0 +1,19 @@
+{
+  "layout": {
+    "skipToContent": "Skip to content"
+  },
+  "home": {
+    "privacyPolicy": "Privacy policy",
+    "signedOut": {
+      "title": "Explore Montenegro, word by word",
+      "lead": "Stories, sounds and stickers for ages 3–7. A grown-up sets everything up first.",
+      "signUp": "I’m new",
+      "signIn": "I have an account"
+    },
+    "signedIn": {
+      "title": "Welcome back!",
+      "continue": "Keep exploring",
+      "account": "Account"
+    }
+  }
+}

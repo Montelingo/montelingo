@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // Its URL carries a password-reset token (`?token=`).
 const RESET_PASSWORD_PATH = "/reset-password";
@@ -63,5 +64,7 @@ const nextConfig: NextConfig = {
 // their text is part of the bundle and needs no file read in the standalone
 // server.
 const withMDX = createMDX();
+// The interface language, from the NEXT_LOCALE cookie (ADR 0011).
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-export default withMDX(nextConfig);
+export default withNextIntl(withMDX(nextConfig));
