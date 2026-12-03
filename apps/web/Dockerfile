@@ -32,7 +32,11 @@ ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
 # Apply the latest Alpine security patches so the runtime image does not
-# carry known OS-package CVEs.
+# carry known OS-package CVEs. CI passes the day's date, as for the API image,
+# so the upgrade runs again each day instead of coming from the build cache
+# with packages that have since had security fixes. A changed ARG reruns every
+# RUN after it.
+ARG SECURITY_UPDATES_DATE=unset
 RUN apk update && apk upgrade --no-cache
 
 # The standalone server only needs node. Drop the package managers bundled in
