@@ -31,6 +31,7 @@ import {
   type MemoryState,
   type MemoryWord,
 } from "../model/memory";
+import { MATCH_TITLE } from "../model/match";
 import { useGameVisit } from "../hooks/use-game-visit";
 import {
   BACK_TO_PLACE,
@@ -52,6 +53,11 @@ export type MemoryGameProps = {
   placeHref: string;
   /** The way back's label: "Nazad na mjesto" unless given. */
   backLabel?: string;
+  /**
+   * The chapter's Match, where the "Bravo!" screen's yellow "Spoji riječi"
+   * leads (#372). Without it, the way back takes the yellow.
+   */
+  nextHref?: string;
   /**
    * Whether finishing teaches new words, as a chapter's game does. Practice
    * plays words the child already knows, so its "Bravo!" only praises.
@@ -135,6 +141,7 @@ export function MemoryGame({
   words,
   placeHref,
   backLabel = BACK_TO_PLACE,
+  nextHref,
   teachesWords = true,
   onCompleted,
   reportsEveryGame = false,
@@ -180,6 +187,11 @@ export function MemoryGame({
         learnerName={learnerName}
         reward={isReplay ? null : (reward ?? null)}
         saveNotice={saveNotice}
+        next={
+          nextHref === undefined
+            ? undefined
+            : { label: MATCH_TITLE, href: nextHref }
+        }
         onPlayAgain={() => {
           playAgain();
           setPhase("playing");

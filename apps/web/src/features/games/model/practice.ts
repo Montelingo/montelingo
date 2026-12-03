@@ -6,7 +6,12 @@
 
 import type { PracticeGameId } from "@/features/map";
 
-import { canDealMatchGame, type MatchWord, textKey } from "./match";
+import {
+  canDealMatchGame,
+  MATCH_TITLE,
+  type MatchWord,
+  textKey,
+} from "./match";
 import { canDealMemoryGame, type MemoryWord } from "./memory";
 import { canDealSpellGame } from "./spell";
 
@@ -54,7 +59,7 @@ export const PRACTICE_GAMES: Record<
   { title: string; canDeal: (words: readonly PracticeWord[]) => boolean }
 > = {
   memory: { title: "Memory", canDeal: canDealMemoryGame },
-  match: { title: "Spoji riječi", canDeal: canDealMatchGame },
+  match: { title: MATCH_TITLE, canDeal: canDealMatchGame },
   spell: { title: "Sastavi riječi", canDeal: canDealSpellGame },
 };
 

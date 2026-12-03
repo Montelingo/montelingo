@@ -75,3 +75,4 @@ export type {
   LocationScreenData,
   RegionScreenData,
 } from "./model/screens";
+export { gameStateOf } from "./model/screens";

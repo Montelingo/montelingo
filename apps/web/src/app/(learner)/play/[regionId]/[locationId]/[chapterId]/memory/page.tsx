@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import {
+  canDealMatchGame,
   canDealMemoryGame,
   ChapterGame,
   GameUnavailable,
   gameUnavailableReason,
 } from "@/features/games";
+import { gamePath, gameStateOf } from "@/features/map";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { loadGameScreen } from "@/features/map/server";
 
@@ -35,9 +37,10 @@ export async function generateMetadata(
 // the game. An open game whose chapter has too few pictures to deal says they
 // are coming, rather than show an empty board. The h1 is for screen readers
 // only while the game is on screen, so the board keeps the whole screen.
-// Completing the game records it (#136).
+// Completing the game records it (#136). Its "Bravo!" leads on to the
+// chapter's Match when Match's own page would show the game (#372).
 export default async function MemoryPage(props: MemoryPageProps) {
-  const { chapter, gameState, learnerName, placeHref, lessonHref } =
+  const { location, chapter, gameState, learnerName, placeHref, lessonHref } =
     await loadMemory(props);
   const heading = (
     <>
@@ -55,6 +58,15 @@ export default async function MemoryPage(props: MemoryPageProps) {
     gameState,
     canDealMemoryGame(words),
   );
+
+  const matchUnavailable = gameUnavailableReason(
+    gameStateOf(chapter, "match")?.state ?? null,
+    canDealMatchGame(words),
+  );
+  const matchHref =
+    matchUnavailable === null
+      ? gamePath(location.regionId, location.id, chapter.id, "match")
+      : undefined;
 
   if (unavailable !== null) {
     return (
@@ -76,6 +88,7 @@ export default async function MemoryPage(props: MemoryPageProps) {
         chapterId={chapter.id}
         words={words}
         placeHref={placeHref}
+        nextHref={matchHref}
         learnerName={learnerName ?? undefined}
       />
     </>
