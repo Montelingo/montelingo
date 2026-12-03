@@ -21,6 +21,19 @@ export async function currentUserId(): Promise<string | null> {
 }
 
 /**
+ * The session's active player's id, or `null` when it cannot be read: the
+ * place's pack then keeps the states it had.
+ */
+export async function activePlayerId(): Promise<string | null> {
+  try {
+    const players = await unwrap(getBrowserApiClient().GET("/api/v1/players"));
+    return players.find((player) => player.is_active)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Records a queued result for the player who made it: with `player_id`, the
  * API refuses it (`409 player_not_active`) unless that player is the
  * session's active one. Rejects on any failure.

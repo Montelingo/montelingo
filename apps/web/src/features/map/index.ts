@@ -62,6 +62,7 @@ export {
 export {
   joinProgress,
   pickNextPlace,
+  type ChapterState,
   type Progress,
   type GameId,
   type GameState,
