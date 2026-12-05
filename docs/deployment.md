@@ -4,7 +4,7 @@ Staging runs on one Hetzner server with Docker Compose. Caddy terminates TLS and
 
 ```text
 Internet ──443──▶ caddy ──▶ web:3000 ──internal──▶ api:8000 ──▶ postgres
-                                                         └──▶ SMTP provider (587)
+                                                         └──▶ Resend SMTP (587)
 ```
 
 | File                                                              | Role                                                                                         |
@@ -105,6 +105,68 @@ API_URL=https://<staging-domain> WEB_URL=https://<staging-domain> \
   SMOKE_CURL_ARGS="--user montelingo:<password>" bash tests/e2e/smoke.sh
 ```
 
+### Email
+
+The API sends every email (password reset, account deletion confirmation, inactive account warning) over SMTP through [Resend](https://resend.com). There is no Resend-specific code: `app/infrastructure/email.py` speaks plain SMTP, so switching provider is a change to `.env` only.
+
+| Setting                    | Value                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `MONTELINGO_SMTP_HOST`     | `smtp.resend.com`                                                                   |
+| `MONTELINGO_SMTP_PORT`     | `587` with `MONTELINGO_SMTP_SECURITY=starttls` (Hetzner blocks outbound 25 and 465) |
+| `MONTELINGO_SMTP_USERNAME` | `resend`, the literal word                                                          |
+| `MONTELINGO_SMTP_PASSWORD` | A Resend API key with **Sending access** only, limited to the sending domain        |
+| `MONTELINGO_SMTP_FROM`     | `no-reply@montelingo.me`                                                            |
+
+Each environment has its own key, so one can be revoked without touching the other:
+
+| Environment | Resend API key name          | From                     |
+| ----------- | ---------------------------- | ------------------------ |
+| Staging     | `montelingo-staging-smtp`    | `no-reply@montelingo.me` |
+| Production  | `montelingo-production-smtp` | `no-reply@montelingo.me` |
+
+**DNS.** `montelingo.me` is verified in Resend (region EU, Ireland) and its DNS is at Namecheap (Advanced DNS). Copy the records exactly as the domain's Records tab in Resend shows them; they are, roughly:
+
+| Host                | Type | Purpose                                                      |
+| ------------------- | ---- | ------------------------------------------------------------ |
+| `resend._domainkey` | TXT  | DKIM, signs mail as `montelingo.me`                          |
+| `send`              | MX   | Return path for bounces (Amazon SES feedback address)        |
+| `send`              | TXT  | SPF for the return path, `v=spf1 include:amazonses.com ~all` |
+| `_dmarc`            | TXT  | DMARC for the whole domain, at least `v=DMARC1; p=none;`     |
+
+Resend's records live on `send` and `resend._domainkey`, so they don't touch the root MX and SPF records of Namecheap Private Email (`info@montelingo.me`). Keep only one `_dmarc` record. To check that a message is authenticated, open it in Gmail, **⋮ → Show original**: SPF, DKIM and DMARC should all be `PASS`.
+
+**When an email doesn't arrive.** A failed send never changes the API's answer (the reset request is always `204`, so it doesn't reveal whether an account exists). The only trace is one log line, with the recipient's domain but never the address:
+
+```text
+email_send_failed request_id=<id> recipient_domain=gmail.com exception_type=SMTPAuthenticationError
+```
+
+```bash
+# Since the API container last started (every deploy restarts it, and the
+# lines from before are gone)
+/opt/montelingo/deploy/compose.sh logs api | grep email_send_failed
+# Only the last N minutes, e.g. right after a test
+/opt/montelingo/deploy/compose.sh logs --since 15m api | grep email_send_failed
+```
+
+| `exception_type`                          | Likely cause                                                 |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `gaierror`, `ConnectionRefusedError`      | Wrong `MONTELINGO_SMTP_HOST`                                 |
+| `TimeoutError`, `SMTPConnectTimeoutError` | Port blocked: use 587 with `starttls`                        |
+| `SMTPAuthenticationError`                 | Wrong or revoked API key, or a key limited to another domain |
+| `SMTPSenderRefused`                       | `MONTELINGO_SMTP_FROM` is not on a domain verified in Resend |
+
+If there is no such line, the email reached Resend: look it up under **Emails** in Resend (delivered, bounced or marked as spam). To send a test message with the server's settings:
+
+```bash
+/opt/montelingo/deploy/compose.sh exec -w /workspace/apps/api api python -c "
+import asyncio
+from app.core.config import get_settings
+from app.infrastructure.email import create_email_sender, EmailMessage
+asyncio.run(create_email_sender(get_settings()).send(EmailMessage(to='you@example.com', subject='Montelingo SMTP test', text_body='test')))
+"
+```
+
 ## 5. Backups and restore
 
 `deploy/backup.sh` dumps the database in custom format into `/opt/montelingo/backups`, keeps 7 daily and 3 weekly (Sunday) dumps, and mirrors that folder to the Storage Box with `rsync` over SSH (port 23). With Hetzner server backups (7 days) on top, no dump outlives 28 days, which is what the privacy policy promises (ADR 0008). Pruning runs even if that night's dump fails. The Storage Box copies only expire through the nightly `rsync --delete`, so treat a failure mail from cron as urgent. Keep Storage Box snapshots off, delete any manual Hetzner server snapshot within 7 days, and delete the Storage Box folder when the server is decommissioned. The `deploy` user needs an SSH key that the Storage Box accepts.
@@ -147,13 +209,13 @@ Hetzner server backups are a second layer, not a replacement: they snapshot the 
 
 ## 6. Rotating secrets
 
-| Secret              | Steps                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Basic-auth password | New hash into `.env`, then `deploy/compose.sh up -d caddy`                                                                                             |
-| SMTP credentials    | Create new ones at the provider, update `.env`, `deploy/compose.sh up -d api`, then revoke the old ones                                                |
-| Database password   | `deploy/compose.sh exec postgres psql -U montelingo -c "ALTER USER montelingo PASSWORD '<new>'"`, update `.env`, `deploy/compose.sh up -d migrate api` |
-| Deploy SSH key      | Add the new public key to `authorized_keys`, update `DEPLOY_SSH_KEY`, run a deploy, then remove the old key                                            |
-| GHCR read token     | `docker login ghcr.io` again with the new token, then revoke the old one                                                                               |
+| Secret              | Steps                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basic-auth password | New hash into `.env`, then `deploy/compose.sh up -d caddy`                                                                                                                      |
+| Resend API key      | In Resend, create a new key with Sending access for the domain, put it in `MONTELINGO_SMTP_PASSWORD`, `deploy/compose.sh up -d api`, send a test reset, then delete the old key |
+| Database password   | `deploy/compose.sh exec postgres psql -U montelingo -c "ALTER USER montelingo PASSWORD '<new>'"`, update `.env`, `deploy/compose.sh up -d migrate api`                          |
+| Deploy SSH key      | Add the new public key to `authorized_keys`, update `DEPLOY_SSH_KEY`, run a deploy, then remove the old key                                                                     |
+| GHCR read token     | `docker login ghcr.io` again with the new token, then revoke the old one                                                                                                        |
 
 ## 7. Limits of this setup
 
