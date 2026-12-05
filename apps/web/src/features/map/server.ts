@@ -20,4 +20,3 @@ export {
   loadRegionScreen,
   loadWords,
 } from "./api/screens-api";
-export { mapErrorMessages, toMapErrorMessage } from "./errors";

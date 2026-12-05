@@ -1,12 +1,13 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { PlaceholderArt } from "@/components/ui/PlaceholderArt";
+import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
 import { CONTENT_LANG } from "../model/content";
 import {
-  hiddenStickersText,
   type PrizeRegion,
   type PrizesData,
   type Sticker,
@@ -28,6 +29,7 @@ export function PrizesScreen({
   needsProgressRetry,
   stars,
 }: PrizesData) {
+  const t = useTranslations("map");
   return (
     <div
       data-map-screen
@@ -40,9 +42,9 @@ export function PrizesScreen({
         <div className="mx-auto flex w-full max-w-tab flex-col gap-4 px-4 pb-8 pt-safe-t sm:px-gutter">
           <header className="flex items-center justify-between gap-3 pt-4">
             <h1 className="text-4xl font-bold leading-tight text-kid-ink">
-              Moje nagrade
+              {t("prizes.title")}
             </h1>
-            <Counter icon="star" label="Zvjezdice" value={stars} />
+            <Counter icon="star" label={t("stars")} value={stars} />
           </header>
           {needsProgressRetry ? <ProgressErrorNotice /> : null}
           {regions.map((region) =>
@@ -69,6 +71,7 @@ function OpenRegion({
 }: {
   region: Extract<PrizeRegion, { kind: "open" }>;
 }) {
+  const t = useTranslations("map");
   const stars = region.stars ?? "–";
   const titleId = useId();
   return (
@@ -88,8 +91,11 @@ function OpenRegion({
           role="group"
           aria-label={
             region.stars === null
-              ? "Zvjezdice: nije učitano"
-              : `Zvjezdice: ${region.stars} od ${region.maxStars}`
+              ? t("levelCard.starsNotLoaded")
+              : t("levelCard.stars", {
+                  stars: region.stars,
+                  total: region.maxStars,
+                })
           }
           className="flex shrink-0 items-center gap-1 font-semibold text-kid-ink"
         >
@@ -112,6 +118,7 @@ function OpenRegion({
 // place's name. Earned, its art is in colour; not yet, faded, with the lock
 // on it. The state is spoken after the name.
 function StickerItem({ sticker }: { sticker: Sticker }) {
+  const t = useTranslations("map.prizes");
   return (
     <li
       data-earned={sticker.isEarned}
@@ -138,15 +145,16 @@ function StickerItem({ sticker }: { sticker: Sticker }) {
           />
         ) : null}
       </div>
-      <span
-        lang={CONTENT_LANG}
-        className="text-sm font-semibold leading-tight text-kid-ink"
-      >
-        {sticker.name}
-      </span>
-      <span className="sr-only">
-        {sticker.isEarned ? ", osvojena" : ", još nije osvojena"}
-      </span>
+      {/* The name, then its state, spoken after it: one message. */}
+      {t.rich(sticker.isEarned ? "earned" : "notEarned", {
+        name: sticker.name,
+        place: (name) => (
+          <span className="text-sm font-semibold leading-tight text-kid-ink">
+            <Word>{name}</Word>
+          </span>
+        ),
+        hidden: (state) => <span className="sr-only">{state}</span>,
+      })}
     </li>
   );
 }
@@ -159,6 +167,7 @@ function LockedRegion({
 }: {
   region: Extract<PrizeRegion, { kind: "locked" }>;
 }) {
+  const t = useTranslations("map.prizes");
   const titleId = useId();
   return (
     <section
@@ -171,11 +180,14 @@ function LockedRegion({
           id={titleId}
           className="text-2xl font-semibold leading-tight text-kid-muted"
         >
-          <span lang={CONTENT_LANG}>{region.name}</span>
-          <span className="sr-only"> (zaključano)</span>
+          {t.rich("locked", {
+            name: region.name,
+            place: (name) => <Word>{name}</Word>,
+            hidden: (state) => <span className="sr-only">{state}</span>,
+          })}
         </h2>
         <p className="text-sm font-medium text-kid-muted">
-          {hiddenStickersText(region.stickerCount)}
+          {t("hidden", { count: region.stickerCount })}
         </p>
       </div>
     </section>

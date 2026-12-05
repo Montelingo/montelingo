@@ -7,7 +7,7 @@ import {
   seedRegionDetails,
   seedRegions,
 } from "../test-fixtures";
-import { hiddenStickersText, toPrizesData } from "./prizes";
+import { toPrizesData } from "./prizes";
 import { type ProgressResult, STARS_PER_PLACE } from "./progress";
 
 // The coast and Budva done, the centre open, the north locked. Kotor has
@@ -192,21 +192,5 @@ describe("toPrizesData", () => {
     );
 
     expect(data.needsProgressRetry).toBe(false);
-  });
-});
-
-describe("hiddenStickersText", () => {
-  it.each([
-    [1, "1 naljepnica se krije u oblacima"],
-    [2, "2 naljepnice se kriju u oblacima"],
-    [4, "4 naljepnice se kriju u oblacima"],
-    [5, "5 naljepnica se krije u oblacima"],
-    [6, "6 naljepnica se krije u oblacima"],
-    [11, "11 naljepnica se krije u oblacima"],
-    [12, "12 naljepnica se krije u oblacima"],
-    [21, "21 naljepnica se krije u oblacima"],
-    [22, "22 naljepnice se kriju u oblacima"],
-  ])("says %i stickers in Montenegrin", (count, text) => {
-    expect(hiddenStickersText(count)).toBe(text);
   });
 });

@@ -20,6 +20,7 @@ function mapT(locale: Locale) {
     placesDone: (completed: number, total: number) =>
       t("placesDone", { completed, total }),
     wordCount: (count: number) => t("wordCount", { count }),
+    hiddenStickers: (count: number) => t("prizes.hidden", { count }),
   };
 }
 
@@ -75,6 +76,9 @@ describe("a chapter's word count (ICU plurals)", () => {
     [5, "5 riječi"],
     [11, "11 riječi"],
     [21, "21 riječ"],
+    [22, "22 riječi"],
+    [101, "101 riječ"],
+    [111, "111 riječi"],
   ])("counts %i words in Montenegrin", (count, text) => {
     expect(mapT("me").wordCount(count)).toBe(text);
   });
@@ -82,5 +86,29 @@ describe("a chapter's word count (ICU plurals)", () => {
   it("counts them in English", () => {
     expect(mapT("en").wordCount(1)).toBe("1 word");
     expect(mapT("en").wordCount(10)).toBe("10 words");
+  });
+});
+
+describe("the stickers a locked region hides (ICU plurals)", () => {
+  it.each([
+    [1, "1 naljepnica se krije u oblacima"],
+    [2, "2 naljepnice se kriju u oblacima"],
+    [4, "4 naljepnice se kriju u oblacima"],
+    [5, "5 naljepnica se krije u oblacima"],
+    [11, "11 naljepnica se krije u oblacima"],
+    [12, "12 naljepnica se krije u oblacima"],
+    [21, "21 naljepnica se krije u oblacima"],
+    [22, "22 naljepnice se kriju u oblacima"],
+  ])("says %i stickers in Montenegrin", (count, text) => {
+    expect(mapT("me").hiddenStickers(count)).toBe(text);
+  });
+
+  it("says them in English", () => {
+    expect(mapT("en").hiddenStickers(1)).toBe(
+      "1 sticker is hiding in the clouds",
+    );
+    expect(mapT("en").hiddenStickers(6)).toBe(
+      "6 stickers are hiding in the clouds",
+    );
   });
 });

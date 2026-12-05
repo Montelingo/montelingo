@@ -585,7 +585,7 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await page.goto(WORDS);
     await page
       .getByRole("group", { name: "Vježbaj" })
-      .getByRole("link", { name: "Memory" })
+      .getByRole("link", { name: "Memorija" })
       .click();
     await expect(page).toHaveURL(PRACTICE_MEMORY_URL);
     // Practice deals 6 pairs from every learned word: Na plaži's ten here.

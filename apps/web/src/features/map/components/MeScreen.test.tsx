@@ -135,7 +135,7 @@ describe("MeScreen", () => {
     renderMe({ counts: null, needsRetry: true });
 
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
     for (const name of [
       "Zvjezdice: nije učitano",
@@ -151,7 +151,7 @@ describe("MeScreen", () => {
     renderMe();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -193,5 +193,18 @@ describe("MeScreen, the explorer in English (ADR 0011)", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Explorer" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("MeScreen's tiles and rows, in English", () => {
+  it("names its counts and rows in English", () => {
+    render(<MeScreen {...MIA} canSwitchPlayer />, { locale: "en" });
+
+    expect(screen.getByRole("group", { name: /^Stars: / })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: /^Stickers: / }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Switch player")).toBeInTheDocument();
+    expect(screen.getByText("For grown-ups")).toBeInTheDocument();
   });
 });

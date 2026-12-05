@@ -187,7 +187,7 @@ describe("GrownUpsPage", () => {
       screen.queryByRole("region", { name: "Igrači" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -200,7 +200,7 @@ describe("GrownUpsPage", () => {
       screen.getByRole("group", { name: "Obala: nije učitano" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

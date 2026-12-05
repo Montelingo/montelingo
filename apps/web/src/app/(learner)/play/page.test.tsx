@@ -128,7 +128,7 @@ describe("PlayPage", () => {
       screen.getByRole("link", { name: "Obala, nije učitano" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

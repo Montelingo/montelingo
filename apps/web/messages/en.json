@@ -281,16 +281,66 @@
       "retry": "Try again"
     },
     "heartsEarned": "{count, plural, one {+# heart} other {+# hearts}}",
-    "nextActivity": "Next"
+    "nextActivity": "Next",
+    "progressError": {
+      "places": "Your places didn’t load. Something went wrong on our side. Let’s try again.",
+      "page": "Your page didn’t load fully. Something went wrong on our side. Let’s try again.",
+      "words": "Your words didn’t load. Something went wrong on our side. Let’s try again.",
+      "retry": "Try again",
+      "stillNotLoaded": "Still not loaded. Try again in a moment."
+    },
+    "wordsScreen": {
+      "pageTitle": "My words",
+      "title": "My words",
+      "total": "Words: {count}",
+      "practice": "Practise",
+      "noWordsTitle": "No words yet",
+      "noWordsBody": "Watch your first lesson and your words will arrive here.",
+      "toMap": "To the map",
+      "nextPlace": "Next place: <word>{place}</word> · {count, plural, one {# more word} other {# more words}}"
+    },
+    "me": {
+      "pageTitle": "Me",
+      "switchPlayer": "Switch player",
+      "grownUps": "For grown-ups",
+      "tiles": {
+        "stars": {
+          "label": "Stars",
+          "caption": "stars"
+        },
+        "hearts": {
+          "label": "Hearts",
+          "caption": "hearts"
+        },
+        "words": {
+          "label": "Words",
+          "caption": "words"
+        },
+        "stickers": {
+          "label": "Stickers",
+          "caption": "stickers"
+        }
+      }
+    },
+    "prizes": {
+      "pageTitle": "My prizes",
+      "title": "My prizes",
+      "earned": "<place>{name}</place><hidden>, earned</hidden>",
+      "notEarned": "<place>{name}</place><hidden>, not earned yet</hidden>",
+      "locked": "<place>{name}</place><hidden> (locked)</hidden>",
+      "hidden": "{count, plural, one {# sticker is hiding in the clouds} other {# stickers are hiding in the clouds}}"
+    }
   },
   "common": {
     "loading": "Loading…",
     "notLoaded": "not loaded",
-    "pageLoading": "Loading the page…"
+    "pageLoading": "Loading the page…",
+    "count": "{label}: {value}"
   },
   "activities": {
     "lesson": "Lesson",
     "memory": "Memory",
-    "match": "Match"
+    "match": "Match",
+    "spell": "Spell it"
   }
 }

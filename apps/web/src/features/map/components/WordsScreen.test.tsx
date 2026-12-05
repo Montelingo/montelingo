@@ -121,7 +121,7 @@ describe("WordsScreen", () => {
 
     const practice = screen.getByRole("group", { name: "Vježbaj" });
     expect(
-      within(practice).getByRole("link", { name: "Memory" }),
+      within(practice).getByRole("link", { name: "Memorija" }),
     ).toHaveAttribute("href", "/play/words/memory");
     expect(
       within(practice).getByRole("link", { name: "Spoji riječi" }),
@@ -135,7 +135,11 @@ describe("WordsScreen", () => {
     render(<WordsScreen {...TWO_PLACES} />);
 
     expect(
-      screen.getByText("Sljedeće mjesto: Kotor · još 4 riječi"),
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === "SPAN" &&
+          element.textContent === "Sljedeće mjesto: Kotor · još 4 riječi",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /Sljedeće mjesto/ }),
@@ -181,7 +185,7 @@ describe("WordsScreen", () => {
     render(<WordsScreen words={null} avatar="owl" needsRetry />);
 
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Još nemaš riječi")).not.toBeInTheDocument();
     expect(
@@ -196,5 +200,41 @@ describe("WordsScreen", () => {
     const { container } = render(<WordsScreen {...data} />);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("WordsScreen, in English (ADR 0011)", () => {
+  it("is in English, the next place's name marked Montenegrin", () => {
+    render(<WordsScreen {...TWO_PLACES} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "My words" }),
+    ).toBeInTheDocument();
+    const practice = screen.getByRole("group", { name: "Practise" });
+    expect(
+      within(practice)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Memory", "Match", "Spell it"]);
+    const next = screen.getByText(
+      (_, element) =>
+        element?.tagName === "SPAN" &&
+        element.textContent === "Next place: Kotor · 4 more words",
+    );
+    expect(within(next).getByText("Kotor")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+  });
+
+  it("says there are no words yet in English", () => {
+    render(<WordsScreen {...NO_WORDS} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { name: "No words yet" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "To the map" }),
+    ).toBeInTheDocument();
   });
 });

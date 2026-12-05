@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { useId, useState } from "react";
@@ -8,7 +9,7 @@ import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
 import { CONTENT_LANG } from "../model/content";
-import { type WordPlace, wordCount } from "../model/words";
+import type { WordPlace } from "../model/words";
 import { WordCard } from "./WordCard";
 
 type PlaceWordsProps = {
@@ -25,6 +26,7 @@ type PlaceWordsProps = {
 // make whole lines, and on a phone as many cards of 5.25rem as fit. A region named by the place alone, so screen
 // readers can jump between places.
 export function PlaceWords({ place, defaultOpen }: PlaceWordsProps) {
+  const t = useTranslations("map");
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const nameId = useId();
   const wordsId = useId();
@@ -49,7 +51,7 @@ export function PlaceWords({ place, defaultOpen }: PlaceWordsProps) {
             {place.name}
           </span>
           <span className="text-base font-semibold text-kid-muted">
-            · {wordCount(place.words.length)}
+            · {t("wordCount", { count: place.words.length })}
           </span>
           <ChevronDownIcon
             aria-hidden="true"

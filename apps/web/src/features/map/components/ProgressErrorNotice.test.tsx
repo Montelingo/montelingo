@@ -1,7 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { advanceTimers } from "../test-fixtures";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
@@ -11,8 +13,8 @@ const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const NOTICE =
-  "Your places didn’t load. Something went wrong on our side. Let’s try again.";
-const STILL_NOT_LOADED = "Still not loaded. Try again in a moment.";
+  "Mjesta se nisu učitala. Nešto nije u redu kod nas. Pokušajmo ponovo.";
+const STILL_NOT_LOADED = "Još se nije učitalo. Pokušaj ponovo za trenutak.";
 
 // The notice's own status region comes first, then the retry's.
 function statuses() {
@@ -36,7 +38,7 @@ describe("ProgressErrorNotice", () => {
     });
     // Nothing that suggests the learner or their device is to blame.
     expect(statuses().notice).not.toHaveTextContent(
-      /your connection|your device/i,
+      /internet|veza|uređaj|your connection|your device/i,
     );
   });
 
@@ -51,7 +53,7 @@ describe("ProgressErrorNotice", () => {
     const user = userEvent.setup();
     render(<ProgressErrorNotice />);
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
@@ -61,7 +63,9 @@ describe("ProgressErrorNotice", () => {
     render(<ProgressErrorNotice />);
 
     await user.tab();
-    expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
+    ).toHaveFocus();
     await user.keyboard("{Enter}");
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
@@ -73,7 +77,7 @@ describe("ProgressErrorNotice", () => {
     const user = userEvent.setup();
     render(<ProgressErrorNotice />);
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
     await waitFor(() => {
       expect(statuses().retry).toHaveTextContent(STILL_NOT_LOADED);
@@ -81,14 +85,14 @@ describe("ProgressErrorNotice", () => {
     // Seen as well as heard: the visible line, and the announcement.
     expect(screen.getAllByText(STILL_NOT_LOADED)).toHaveLength(2);
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toHaveAttribute("aria-disabled");
   });
 
   it("announces every failed retry anew, even with the same words", async () => {
     const user = userEvent.setup();
     render(<ProgressErrorNotice />);
-    const button = screen.getByRole("button", { name: "Try again" });
+    const button = screen.getByRole("button", { name: "Pokušaj ponovo" });
 
     await user.click(button);
     await waitFor(() => {
@@ -121,7 +125,9 @@ describe("ProgressErrorNotice", () => {
       advanceTimers(MESSAGE_HIDE_DELAY_MS * 10);
 
       expect(statuses().notice).toHaveTextContent(NOTICE);
-      expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: "Pokušaj ponovo" }),
+      ).toBeVisible();
     });
   });
 
@@ -134,11 +140,29 @@ describe("ProgressErrorNotice", () => {
   it("has no accessibility violations after a failed retry", async () => {
     const user = userEvent.setup();
     const { container } = render(<ProgressErrorNotice />);
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
     await waitFor(() => {
       expect(statuses().retry).toHaveTextContent(STILL_NOT_LOADED);
     });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("ProgressErrorNotice, in English (ADR 0011)", () => {
+  it("says what did not load, and its retry, in English", async () => {
+    render(<ProgressErrorNotice what="words" />, { locale: "en" });
+
+    await waitFor(() => {
+      expect(statuses().notice).toHaveTextContent(
+        "Your words didn’t load. Something went wrong on our side. Let’s try again.",
+      );
+    });
+    expect(statuses().notice).not.toHaveTextContent(
+      /your connection|your device/i,
+    );
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
   });
 });

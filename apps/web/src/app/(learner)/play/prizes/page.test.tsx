@@ -15,7 +15,12 @@ import { axe } from "vitest-axe";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../test-api";
-import PrizesPage, { metadata } from "./page";
+import PrizesPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -48,8 +53,8 @@ async function renderPage() {
 }
 
 describe("PrizesPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Moje nagrade");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Moje nagrade");
   });
 
   it("shows a new account's open coast with a sticker per place, none earned, and 0 stars", async () => {
@@ -94,7 +99,7 @@ describe("PrizesPage", () => {
 
     expect(screen.getByRole("region", { name: "Obala" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

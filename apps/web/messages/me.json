@@ -281,16 +281,66 @@
       "retry": "Pokušaj ponovo"
     },
     "heartsEarned": "{count, plural, one {+# srce} other {+# srca}}",
-    "nextActivity": "Sljedeće"
+    "nextActivity": "Sljedeće",
+    "progressError": {
+      "places": "Mjesta se nisu učitala. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "page": "Stranica se nije učitala do kraja. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "words": "Riječi se nisu učitale. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "retry": "Pokušaj ponovo",
+      "stillNotLoaded": "Još se nije učitalo. Pokušaj ponovo za trenutak."
+    },
+    "wordsScreen": {
+      "pageTitle": "Moje riječi",
+      "title": "Moje riječi",
+      "total": "Riječi: {count}",
+      "practice": "Vježbaj",
+      "noWordsTitle": "Još nemaš riječi",
+      "noWordsBody": "Pogledaj prvu lekciju i riječi će stići ovdje.",
+      "toMap": "Na mapu",
+      "nextPlace": "Sljedeće mjesto: <word>{place}</word> · još {count, plural, one {# riječ} few {# riječi} other {# riječi}}"
+    },
+    "me": {
+      "pageTitle": "Ja",
+      "switchPlayer": "Promijeni igrača",
+      "grownUps": "Za roditelje",
+      "tiles": {
+        "stars": {
+          "label": "Zvjezdice",
+          "caption": "zvjezdice"
+        },
+        "hearts": {
+          "label": "Srca",
+          "caption": "srca"
+        },
+        "words": {
+          "label": "Riječi",
+          "caption": "riječi"
+        },
+        "stickers": {
+          "label": "Naljepnice",
+          "caption": "naljepnice"
+        }
+      }
+    },
+    "prizes": {
+      "pageTitle": "Moje nagrade",
+      "title": "Moje nagrade",
+      "earned": "<place>{name}</place><hidden>, osvojena</hidden>",
+      "notEarned": "<place>{name}</place><hidden>, još nije osvojena</hidden>",
+      "locked": "<place>{name}</place><hidden> (zaključano)</hidden>",
+      "hidden": "{count, plural, one {# naljepnica se krije u oblacima} few {# naljepnice se kriju u oblacima} other {# naljepnica se krije u oblacima}}"
+    }
   },
   "common": {
     "loading": "Učitavam…",
     "notLoaded": "nije učitano",
-    "pageLoading": "Učitava se…"
+    "pageLoading": "Učitava se…",
+    "count": "{label}: {value}"
   },
   "activities": {
     "lesson": "Lekcija",
     "memory": "Memorija",
-    "match": "Spoji riječi"
+    "match": "Spoji riječi",
+    "spell": "Sastavi riječi"
   }
 }
