@@ -23,7 +23,13 @@ const SHOULDERS = { left: [26, 77], right: [94, 77] } as const;
  * Earl's art, his wings raised by `wing` degrees from rest: the left one
  * turns clockwise about its shoulder, the right one the other way.
  */
-export function EarlArt({ wing = 0 }: { wing?: number }) {
+export function EarlArt({
+  wing = 0,
+  headClassName,
+}: {
+  wing?: number;
+  headClassName?: string;
+}) {
   return (
     <g>
       <g transform={`rotate(${wing} ${SHOULDERS.left.join(" ")})`}>
@@ -67,41 +73,43 @@ export function EarlArt({ wing = 0 }: { wing?: number }) {
         strokeWidth={3.5}
         strokeLinecap="round"
       />
-      <circle
-        cx={60}
-        cy={38}
-        r={25}
-        fill="white"
-        stroke={INK}
-        strokeWidth={3}
-      />
-      <path
-        d="M46 16C50 8 56 6 60 4C60 9 62 12 66 14C70 11 74 11 77 13C74 15 73 18 73 21"
-        fill="white"
-        stroke={INK}
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
-      <circle cx={51} cy={35} r={5} fill={INK} />
-      <circle cx={69} cy={35} r={5} fill={INK} />
-      <circle cx={52.6} cy={33.4} r={1.6} fill="white" />
-      <circle cx={70.6} cy={33.4} r={1.6} fill="white" />
-      <path
-        d="M52 44H68C68 50 65 55 60 58C55 55 52 50 52 44Z"
-        fill={BEAK}
-        stroke={INK}
-        strokeWidth={2.6}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M60 58C59 60 60 62 62 62"
-        fill="none"
-        stroke={INK}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-      />
-      <ellipse cx={42} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
-      <ellipse cx={78} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+      <g data-earl-head className={headClassName}>
+        <circle
+          cx={60}
+          cy={38}
+          r={25}
+          fill="white"
+          stroke={INK}
+          strokeWidth={3}
+        />
+        <path
+          d="M46 16C50 8 56 6 60 4C60 9 62 12 66 14C70 11 74 11 77 13C74 15 73 18 73 21"
+          fill="white"
+          stroke={INK}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+        <circle cx={51} cy={35} r={5} fill={INK} />
+        <circle cx={69} cy={35} r={5} fill={INK} />
+        <circle cx={52.6} cy={33.4} r={1.6} fill="white" />
+        <circle cx={70.6} cy={33.4} r={1.6} fill="white" />
+        <path
+          d="M52 44H68C68 50 65 55 60 58C55 55 52 50 52 44Z"
+          fill={BEAK}
+          stroke={INK}
+          strokeWidth={2.6}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M60 58C59 60 60 62 62 62"
+          fill="none"
+          stroke={INK}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+        />
+        <ellipse cx={42} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+        <ellipse cx={78} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+      </g>
     </g>
   );
 }
@@ -146,7 +154,14 @@ export function EarlOnMap({ earl }: { earl: EarlState }) {
         transform={`translate(${cx} ${cy}) rotate(${tilt}) scale(${height / EARL_ART_HEIGHT}) translate(${-EARL_ART_WIDTH / 2} ${-EARL_ART_HEIGHT / 2})`}
       >
         <g className={PHASE_MOTION[phase]}>
-          <EarlArt wing={frame.wing} />
+          <EarlArt
+            wing={frame.wing}
+            headClassName={
+              phase === "landed"
+                ? "motion-safe:animate-earl-head-tilt"
+                : undefined
+            }
+          />
         </g>
       </g>
     </g>

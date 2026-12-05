@@ -240,6 +240,17 @@ const config: Config = {
           "40%": { transform: "translateY(5px)" },
           "70%": { transform: "translateY(-2px)" },
         },
+        // A brief head tilt after the landing dip, pivoting at the neck.
+        "earl-head-tilt": {
+          "0%, 100%": {
+            transform: "rotate(0deg)",
+            transformOrigin: "60px 56px",
+          },
+          "45%, 60%": {
+            transform: "rotate(12deg)",
+            transformOrigin: "60px 56px",
+          },
+        },
         // The same answers without movement, for prefers-reduced-motion.
         "locked-flash": {
           "0%, 100%": { boxShadow: `0 0 0 0 ${colors.slate[500]}` },
@@ -254,6 +265,7 @@ const config: Config = {
         nudge: "nudge 600ms ease-in-out",
         pop: "pop 300ms ease-out 300ms",
         "earl-bob": "earl-bob 2.4s ease-in-out infinite",
+        "earl-head-tilt": "earl-head-tilt 650ms ease-in-out 400ms",
         // Earl landing: he settles, then bobs while he waits.
         "earl-land":
           "earl-settle 400ms ease-out, earl-bob 2.4s ease-in-out 400ms infinite",

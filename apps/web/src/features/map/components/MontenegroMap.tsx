@@ -28,6 +28,7 @@ import {
 } from "../model/map-marks";
 import { isOpenState, type MapElementState } from "../model/map-state";
 import {
+  currentRegion,
   isFogged,
   levelCardHref,
   markerBox,
@@ -72,8 +73,9 @@ type MontenegroMapProps = {
 
 // The illustrated map from the designers' Figma export, at two levels. The
 // whole country shows each region's name on the region and a dot for each
-// of its towns; a tap on a region zooms to it (its own page), which shows its
-// buildings, and each town's marker and name. A locked region shows no towns,
+// of its towns, and the current region's buildings (#405); a tap on a region
+// zooms to it (its own page), which shows its buildings, and each town's
+// marker and name. A locked region shows no towns,
 // only its fog and its name. The art is cached images; what changes with
 // state or language is drawn here over it, in Montenegrin. A closed region or
 // town stays focusable and answers a tap by saying why it will not open.
@@ -97,6 +99,16 @@ export function MontenegroMap({
   };
   const [, , fullWidth, fullHeight] = MAP_GEOMETRY.viewBox;
   const focusRegion = regions.find(({ id }) => id === focusRegionId) ?? null;
+  // The region drawn with its buildings and decorations: the zoomed one, or
+  // on the whole map the current one, as the side panel names it (#405),
+  // unless it is under fog. Its towns stay dots there: their names would be
+  // too small to read.
+  const wholeMapRegion = currentRegion(regions, places, null);
+  const artRegion =
+    focusRegion ??
+    (wholeMapRegion !== null && !isFogged(wholeMapRegion.state)
+      ? wholeMapRegion
+      : null);
   const openRegionIds = new Set(
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
@@ -193,15 +205,15 @@ export function MontenegroMap({
               height={fullHeight}
             />
           ))}
-        {focusRegion !== null ? (
+        {artRegion !== null ? (
           <>
             <image
-              href={`/maps/decorations-${focusRegion.id}.svg`}
+              href={`/maps/decorations-${artRegion.id}.svg`}
               width={fullWidth}
               height={fullHeight}
             />
             <image
-              href={`/maps/places-${focusRegion.id}.svg`}
+              href={`/maps/places-${artRegion.id}.svg`}
               width={fullWidth}
               height={fullHeight}
             />
