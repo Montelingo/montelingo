@@ -20,6 +20,7 @@ import { useIsHydrated } from "@/lib/use-is-hydrated";
 
 import { useFocusOnNewButtons } from "../hooks/use-focus-on-new-buttons";
 import { useGameVisit } from "../hooks/use-game-visit";
+import { useRightWordSound } from "../hooks/use-right-word-sound";
 import {
   createSpellGame,
   currentRound,
@@ -75,9 +76,10 @@ const PICTURE_SIZES = "(orientation: landscape) 60vh, 90vw";
 // letter, and the word's letters as shuffled tiles. The child taps them in
 // order: a right tile fills the next slot, a wrong one shakes, its border
 // turns red until the next right tile, and it stays tappable (with
-// `prefers-reduced-motion`, only the border shows). No figure, no
-// lives, no score. Five words, shortest first, then "Bravo!". Practice only,
-// from Riječi; it takes its words and does no fetching.
+// `prefers-reduced-motion`, only the border shows). A spelled word's
+// recording plays (#407). No figure, no lives, no score. Five words,
+// shortest first, then "Bravo!". Practice only, from Riječi; it takes its
+// words and does no fetching.
 //
 // As in MatchGame, the deal is random, so it is made in the browser only,
 // and "Igraj ponovo" mounts the rounds again under a new key.
@@ -153,14 +155,15 @@ function Rounds({
   const round = currentRound(state);
   const isGameComplete = isComplete(state);
 
-  // The spelled word shows a moment, then the next one (or "Bravo!").
-  useEffect(() => {
-    if (!state.isSolved) {
-      return;
-    }
-    const timer = setTimeout(() => dispatch({ type: "next" }), SOLVED_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [state.isSolved]);
+  // The spelled word shows a moment and is said, then the next one (or
+  // "Bravo!").
+  const next = useCallback(() => dispatch({ type: "next" }), []);
+  const unlockSound = useRightWordSound(
+    state.isSolved && round !== null
+      ? { key: state.current, audioUrl: round.audioUrl }
+      : null,
+    { delayMs: SOLVED_DELAY_MS, onDone: next },
+  );
 
   useEffect(() => {
     if (isGameComplete) {
@@ -231,7 +234,10 @@ function Rounds({
             isPlaced={state.placed.includes(tile.id)}
             isLocked={state.isSolved}
             bounce={state.bounced === tile.id ? state.bounces : null}
-            onTap={() => dispatch({ type: "tap", tileId: tile.id })}
+            onTap={() => {
+              unlockSound(round.audioUrl);
+              dispatch({ type: "tap", tileId: tile.id });
+            }}
           />
         ))}
       </div>

@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { renderWithIntl as render } from "@/i18n/testing";
+import { type AudioStub, stubAudio } from "@/lib/test-audio";
 
 import { CARD_MS, type LessonWord } from "../model/lesson";
 import {
@@ -618,28 +619,15 @@ describe("LessonCards", () => {
   });
 });
 
-// The word recordings (#397). jsdom plays nothing: play() records the file it
-// was asked for, and a test ends a recording with `ended()`.
+// The word recordings (#397): see stubAudio.
 describe("LessonCards sound", () => {
   let played: string[];
-  let playSpy: ReturnType<typeof vi.spyOn>;
-  let pause: ReturnType<typeof vi.spyOn>;
+  let pause: AudioStub["pause"];
+  let ended: () => void;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
-    played = [];
-    playSpy = vi
-      .spyOn(HTMLMediaElement.prototype, "play")
-      .mockImplementation(function (this: HTMLMediaElement) {
-        // The muted play is the tap that unlocks sound on iOS, not a word.
-        if (!this.muted) {
-          played.push(this.getAttribute("src") ?? "");
-        }
-        return Promise.resolve();
-      });
-    pause = vi
-      .spyOn(HTMLMediaElement.prototype, "pause")
-      .mockImplementation(() => undefined);
+    ({ played, pause, ended } = stubAudio());
   });
 
   afterEach(() => {
@@ -657,15 +645,6 @@ describe("LessonCards sound", () => {
   }
 
   const MAJICA = "/media/words/0061.mp3?v=1a2b3c4d";
-
-  /** The recording on the go reaches its end. */
-  function ended() {
-    // The lesson's one <audio> element, the `this` of its last play().
-    const audio = playSpy.mock.contexts.at(-1) as HTMLMediaElement;
-    act(() => {
-      audio.dispatchEvent(new Event("ended"));
-    });
-  }
 
   it("plays a word's recording on its word card, not on its picture", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });

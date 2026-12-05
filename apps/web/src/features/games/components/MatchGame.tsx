@@ -34,6 +34,7 @@ import {
 } from "../model/match";
 import { useFocusOnNewButtons } from "../hooks/use-focus-on-new-buttons";
 import { useGameVisit } from "../hooks/use-game-visit";
+import { useRightWordSound } from "../hooks/use-right-word-sound";
 import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MatchGameProps = {
@@ -107,8 +108,9 @@ export { SETTLE_DELAY_MS };
 // A chapter's match game (#137, ADR 0006): one picture and three written
 // words, and the child taps the word for the picture. A wrong word wobbles,
 // fades and is set aside, and the child picks again; the right one turns
-// green and the next round comes. No score. After the last round, "Bravo!".
-// It takes the chapter's words and does no fetching; the route loads them.
+// green, its recording plays (#407), and the next round comes. No score.
+// After the last round, "Bravo!". It takes the chapter's words and does no
+// fetching; the route loads them.
 //
 // "Igraj ponovo" deals a new game: the rounds mount again under a new key, so
 // they shuffle again and keep no state from the last game.
@@ -229,14 +231,15 @@ function Rounds({
     PICTURE_SIZES,
   );
 
-  // The right word shows a moment, then the next round (or "Bravo!").
-  useEffect(() => {
-    if (!state.isSolved) {
-      return;
-    }
-    const timer = setTimeout(() => dispatch({ type: "next" }), RIGHT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [state.isSolved]);
+  // The right word shows a moment and is said, then the next round (or
+  // "Bravo!").
+  const next = useCallback(() => dispatch({ type: "next" }), []);
+  const unlockSound = useRightWordSound(
+    state.isSolved && round !== null
+      ? { key: state.current, audioUrl: round.audioUrl }
+      : null,
+    { delayMs: RIGHT_DELAY_MS, onDone: next },
+  );
 
   useEffect(() => {
     if (isGameComplete) {
@@ -302,7 +305,10 @@ function Rounds({
             option={option}
             look={optionLook(state, round, option.wordId)}
             isLocked={state.isSolved}
-            onPick={() => dispatch({ type: "pick", wordId: option.wordId })}
+            onPick={() => {
+              unlockSound(round.audioUrl);
+              dispatch({ type: "pick", wordId: option.wordId });
+            }}
           />
         ))}
       </div>

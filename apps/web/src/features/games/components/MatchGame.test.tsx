@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -10,6 +16,10 @@ import { stubImageDecode } from "@/components/ui/test-image-decode";
 import { CONTENT_LANG } from "@/features/map/edge";
 
 import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
+import { setSoundOn } from "@/lib/sound-setting";
+import { type AudioStub, stubAudio } from "@/lib/test-audio";
+
+import { SOUND_LIMIT_MS } from "../hooks/use-right-word-sound";
 
 import type { MatchWord } from "../model/match";
 import {
@@ -393,6 +403,106 @@ describe("MatchGame", () => {
     const { container } = renderGame({ words: makeWords().slice(0, 2) });
 
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+// The right word's recording (#407): see stubAudio.
+describe("MatchGame sound", () => {
+  let audio: AudioStub;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    audio = stubAudio();
+  });
+
+  afterEach(() => {
+    // Unmounted while pause() is still stubbed: unmounting stops the sound.
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    setSoundOn(true);
+  });
+
+  function wordsWithSound(): MatchWord[] {
+    return makeWords().map((word, index) => ({
+      ...word,
+      audioUrl: `/media/words/000${index + 1}.mp3`,
+    }));
+  }
+
+  const MORE = "/media/words/0001.mp3";
+
+  it("plays the right word's recording, and nothing for a wrong one", () => {
+    renderGame({ words: wordsWithSound() });
+
+    fireEvent.click(option("plaža"));
+    expect(audio.played).toEqual([]);
+
+    fireEvent.click(option("more"));
+    expect(audio.played).toEqual([MORE]);
+  });
+
+  it("waits for the recording to end before the next picture", () => {
+    renderGame({ words: wordsWithSound() });
+    fireEvent.click(option("more"));
+
+    wait(RIGHT_DELAY_MS);
+    expect(picture()).toHaveAccessibleName("More");
+
+    audio.ended();
+    expect(picture()).toHaveAccessibleName("plaža");
+  });
+
+  it("still shows the right word a moment when its recording is shorter", () => {
+    renderGame({ words: wordsWithSound() });
+    fireEvent.click(option("more"));
+
+    audio.ended();
+    expect(picture()).toHaveAccessibleName("More");
+
+    wait(RIGHT_DELAY_MS);
+    expect(picture()).toHaveAccessibleName("plaža");
+  });
+
+  it("goes on without a recording that does not end", () => {
+    renderGame({ words: wordsWithSound() });
+    fireEvent.click(option("more"));
+
+    wait(SOUND_LIMIT_MS - 1);
+    expect(picture()).toHaveAccessibleName("More");
+    wait(1);
+    expect(picture()).toHaveAccessibleName("plaža");
+  });
+
+  it("plays nothing, and does not wait, with the sound off", () => {
+    setSoundOn(false);
+    renderGame({ words: wordsWithSound() });
+
+    fireEvent.click(option("more"));
+    wait(RIGHT_DELAY_MS);
+
+    expect(audio.played).toEqual([]);
+    expect(picture()).toHaveAccessibleName("plaža");
+  });
+
+  it("does not wait for a word without a recording", () => {
+    renderGame();
+
+    fireEvent.click(option("more"));
+    wait(RIGHT_DELAY_MS);
+
+    expect(audio.played).toEqual([]);
+    expect(picture()).toHaveAccessibleName("plaža");
+  });
+
+  it("stops the recording when the game leaves the screen", () => {
+    const { unmount } = renderGame({ words: wordsWithSound() });
+    fireEvent.click(option("more"));
+    audio.pause.mockClear();
+
+    unmount();
+
+    expect(audio.pause).toHaveBeenCalled();
   });
 });
 

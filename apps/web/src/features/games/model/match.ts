@@ -16,6 +16,8 @@ export type MatchWord = {
   imageUrl: string | null;
   /** The 512 px picture (#206); `null` when the API sent none. */
   imageUrl512: string | null;
+  /** The word's recording (#397), said when it is found (#407). */
+  audioUrl?: string | null;
 };
 
 /** A word the child can tap. */
@@ -29,6 +31,8 @@ export type MatchRound = {
   wordId: string;
   imageUrl: string;
   imageUrl512: string | null;
+  /** The word's recording, said when the round is solved. */
+  audioUrl: string | null;
   /** `OPTIONS` words, the right one among them, in random order. */
   options: readonly MatchOption[];
 };
@@ -105,6 +109,7 @@ export function createMatchGame(
       wordId: word.id,
       imageUrl: word.imageUrl,
       imageUrl512: word.imageUrl512,
+      audioUrl: word.audioUrl ?? null,
       options: shuffle(options, random).map(({ id, text }) => ({
         wordId: id,
         text,
