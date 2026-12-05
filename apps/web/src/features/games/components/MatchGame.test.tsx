@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -8,6 +8,8 @@ import { axe } from "vitest-axe";
 
 import { stubImageDecode } from "@/components/ui/test-image-decode";
 import { CONTENT_LANG } from "@/features/map/edge";
+
+import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
 
 import type { MatchWord } from "../model/match";
 import {
@@ -59,12 +61,18 @@ function drawingRandom(): () => number {
  */
 function hydrate(element: ReactElement) {
   const container = document.createElement("div");
-  container.innerHTML = renderToString(element);
+  container.innerHTML = renderToString(
+    <IntlTestProvider>{element}</IntlTestProvider>,
+  );
   document.body.append(container);
   const onRecoverableError = vi.fn();
   let root: Root | undefined;
   act(() => {
-    root = hydrateRoot(container, element, { onRecoverableError });
+    root = hydrateRoot(
+      container,
+      <IntlTestProvider>{element}</IntlTestProvider>,
+      { onRecoverableError },
+    );
   });
   return {
     container,

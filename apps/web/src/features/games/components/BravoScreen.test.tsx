@@ -1,16 +1,15 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { createTranslator } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import {
-  bravoNext,
-  BravoScreen,
-  type BravoScreenProps,
-  ROAD_OPEN,
-  starsText,
-  wordsLearnedText,
-} from "./BravoScreen";
+import { bravoNext, BravoScreen, type BravoScreenProps } from "./BravoScreen";
+import { MESSAGES } from "@/i18n/messages";
+import { renderWithIntl as render } from "@/i18n/testing";
+import { type Locale, languageTag } from "@/lib/locale";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
+
+const ROAD_OPEN = "Otvorio se put!";
 
 const PLACE_HREF = "/play/coast/budva";
 
@@ -48,7 +47,8 @@ describe("BravoScreen", () => {
     expect(heading()).toHaveTextContent("Bravo!");
     expect(heading()).toHaveFocus();
     expect(screen.getByText("Sad znaš još 6 novih riječi.")).toBeVisible();
-    expect(heading().closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+    // In the interface language: it inherits <html lang> (ADR 0011).
+    expect(heading().closest("[lang]")).toBeNull();
   });
 
   it("praises the learner by name", () => {
@@ -172,36 +172,102 @@ describe("bravoNext", () => {
 
   it("leads to the map with Otvorio se put! when the game finished its place", () => {
     expect(
-      bravoNext({ roadOpenHref: "/play", isReplay: false, next: MATCH }),
+      bravoNext({
+        roadOpenHref: "/play",
+        roadOpenLabel: ROAD_OPEN,
+        isReplay: false,
+        next: MATCH,
+      }),
     ).toEqual({ label: "Otvorio se put!", href: "/play" });
   });
 
   it("keeps the game's own step forward on a replay", () => {
     expect(
-      bravoNext({ roadOpenHref: "/play", isReplay: true, next: MATCH }),
+      bravoNext({
+        roadOpenHref: "/play",
+        roadOpenLabel: ROAD_OPEN,
+        isReplay: true,
+        next: MATCH,
+      }),
     ).toEqual(MATCH);
   });
 
   it("keeps the game's own step forward, or none, when the place is not finished", () => {
     expect(
-      bravoNext({ roadOpenHref: undefined, isReplay: false, next: MATCH }),
+      bravoNext({
+        roadOpenHref: undefined,
+        roadOpenLabel: ROAD_OPEN,
+        isReplay: false,
+        next: MATCH,
+      }),
     ).toEqual(MATCH);
     expect(
-      bravoNext({ roadOpenHref: undefined, isReplay: false }),
+      bravoNext({
+        roadOpenHref: undefined,
+        roadOpenLabel: ROAD_OPEN,
+        isReplay: false,
+      }),
     ).toBeUndefined();
   });
 });
 
+// The games' catalog plurals (ICU), as the Bravo! screen says them.
+function gamesT(locale: Locale) {
+  return createTranslator({
+    locale: languageTag(locale),
+    messages: MESSAGES[locale],
+    namespace: "games",
+  });
+}
+
 describe("Bravo! copy", () => {
   it("counts the words in Montenegrin's forms", () => {
-    expect(wordsLearnedText(1)).toBe("Sad znaš još 1 novu riječ.");
-    expect(wordsLearnedText(3)).toBe("Sad znaš još 3 nove riječi.");
-    expect(wordsLearnedText(6)).toBe("Sad znaš još 6 novih riječi.");
+    const t = gamesT("me");
+    expect(t("wordsLearned", { count: 1 })).toBe("Sad znaš još 1 novu riječ.");
+    expect(t("wordsLearned", { count: 3 })).toBe("Sad znaš još 3 nove riječi.");
+    expect(t("wordsLearned", { count: 6 })).toBe(
+      "Sad znaš još 6 novih riječi.",
+    );
+    expect(t("wordsLearned", { count: 21 })).toBe(
+      "Sad znaš još 21 novu riječ.",
+    );
   });
 
   it("counts the stars in Montenegrin's forms", () => {
-    expect(starsText(1)).toBe("+1 zvjezdica");
-    expect(starsText(3)).toBe("+3 zvjezdice");
-    expect(starsText(5)).toBe("+5 zvjezdica");
+    const t = gamesT("me");
+    expect(t("stars", { count: 1 })).toBe("+1 zvjezdica");
+    expect(t("stars", { count: 3 })).toBe("+3 zvjezdice");
+    expect(t("stars", { count: 5 })).toBe("+5 zvjezdica");
+  });
+
+  it("says them in English, as in Figma", () => {
+    const t = gamesT("en");
+    expect(t("wordsLearned", { count: 4 })).toBe("You learned 4 new words.");
+    expect(t("stars", { count: 3 })).toBe("+3 stars");
+  });
+});
+
+describe("BravoScreen, in English (ADR 0011)", () => {
+  it("praises the child and names its buttons in English", () => {
+    render(
+      <BravoScreen
+        message="You learned 4 new words."
+        placeHref={PLACE_HREF}
+        learnerName="Mia"
+        reward={null}
+        onPlayAgain={() => {}}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Great job, Mia!" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to the place" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Play again" }),
+    ).toBeInTheDocument();
   });
 });

@@ -158,8 +158,8 @@ test("a new learner reaches Budva's first words, and a grown-up opens the grown-
     await expect(page).toHaveURL("/play/coast/budva/budva-beach/lesson");
 
     await page
-      .getByRole("navigation", { name: "Learner" })
-      .getByRole("link", { name: "Back" })
+      .getByRole("navigation", { name: "Navigacija" })
+      .getByRole("link", { name: "Nazad" })
       .click();
     await expect(page).toHaveURL("/play/coast/budva/budva-beach");
   });

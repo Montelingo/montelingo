@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 
 import { BackControl } from "./BackControl";
@@ -23,6 +24,7 @@ export function LearnerShell({
   screenlessDepths,
   children,
 }: LearnerShellProps) {
+  const t = useTranslations("learner");
   return (
     // A map screen or the Prizes screen (data-map-screen) brings its own top
     // bar and bottom nav, and a full-screen page (data-full-screen, the
@@ -31,7 +33,7 @@ export function LearnerShell({
     <div className="flex flex-1 flex-col gap-4 pb-safe-b pl-safe-l pr-safe-r pt-safe-t [&:has([data-full-screen])>nav]:hidden [&:has([data-map-screen])>nav]:hidden">
       {/* Above the page, so a full-screen map can lie under it. */}
       <nav
-        aria-label="Learner"
+        aria-label={t("label")}
         className="relative z-10 flex items-center justify-between"
       >
         <BackControl

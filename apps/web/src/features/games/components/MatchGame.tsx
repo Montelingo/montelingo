@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CheckIcon } from "@heroicons/react/24/solid";
 import {
   type ReactNode,
@@ -33,13 +34,7 @@ import {
 } from "../model/match";
 import { useFocusOnNewButtons } from "../hooks/use-focus-on-new-buttons";
 import { useGameVisit } from "../hooks/use-game-visit";
-import {
-  BACK_TO_PLACE,
-  bravoNext,
-  BravoScreen,
-  type GameReward,
-  wordsLearnedText,
-} from "./BravoScreen";
+import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MatchGameProps = {
   /**
@@ -125,7 +120,7 @@ export { SETTLE_DELAY_MS };
 export function MatchGame({
   words,
   placeHref,
-  backLabel = BACK_TO_PLACE,
+  backLabel,
   roadOpenHref,
   teachesWords = true,
   onCompleted,
@@ -136,6 +131,7 @@ export function MatchGame({
   saveNotice,
   random = Math.random,
 }: MatchGameProps) {
+  const t = useTranslations("games");
   const isHydrated = useIsHydrated();
   // The number of rounds played, once the last one is solved.
   const [rounds, setRounds] = useState<number | null>(null);
@@ -154,15 +150,19 @@ export function MatchGame({
       <BravoScreen
         message={
           isReplay || !teachesWords
-            ? "Sve riječi su pronađene!"
-            : wordsLearnedText(rounds)
+            ? t("allWords")
+            : t("wordsLearned", { count: rounds })
         }
         placeHref={placeHref}
         backLabel={backLabel}
         learnerName={learnerName}
         reward={isReplay ? null : (reward ?? null)}
         saveNotice={saveNotice}
-        next={bravoNext({ roadOpenHref, isReplay })}
+        next={bravoNext({
+          roadOpenHref,
+          roadOpenLabel: t("roadOpen"),
+          isReplay,
+        })}
         onPlayAgain={() => {
           playAgain();
           setRounds(null);

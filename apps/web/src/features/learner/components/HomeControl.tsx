@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { HomeIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,12 +15,13 @@ type HomeControlProps = {
 
 // Goes to the map from anywhere in the learner area, and says so when already there.
 export function HomeControl({ homeHref }: HomeControlProps) {
+  const t = useTranslations("learner");
   const pathname = usePathname();
 
   return (
     <Link
       href={homeHref}
-      aria-label="Home"
+      aria-label={t("home")}
       aria-current={isAtPath(pathname, homeHref) ? "page" : undefined}
       className={controlClassName}
     >

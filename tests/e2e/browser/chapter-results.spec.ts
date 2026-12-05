@@ -256,8 +256,8 @@ const PHONE = { width: 390, height: 844 };
 /** The learner area's Back link, in the bar above every chapter screen. */
 function learnerBack(page: Page) {
   return page
-    .getByRole("navigation", { name: "Learner" })
-    .getByRole("link", { name: "Back" });
+    .getByRole("navigation", { name: "Navigacija" })
+    .getByRole("link", { name: "Nazad" });
 }
 
 /**
@@ -503,10 +503,10 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
   await test.step("its URL shows the lock message", async () => {
     await page.goto(MEMORY_URL);
     await expect(
-      page.getByText("First watch the lesson. Then you can play."),
+      page.getByText("Prvo pogledaj lekciju. Onda možeš igrati."),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Watch the lesson" }),
+      page.getByRole("link", { name: "Pogledaj lekciju" }),
     ).toHaveAttribute("href", `${NA_PLAZI}/lesson`);
     await expect(page.getByRole("group", { name: "Memorija" })).toHaveCount(0);
 

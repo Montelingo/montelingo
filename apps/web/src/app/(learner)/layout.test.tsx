@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import LearnerLayout, { viewport } from "./layout";
 
@@ -18,7 +20,7 @@ describe("LearnerLayout", () => {
     );
 
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute(
       "href",
       "/play",
     );

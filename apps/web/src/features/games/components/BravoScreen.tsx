@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { CONTENT_LANG, PlaceStickerArt } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
-import { MONTENEGRIN } from "@/lib/locale";
 import { SETTLE_DELAY_MS, useSettled } from "@/lib/use-settled";
 
 /** The sticker a game gives when it completes its place. */
@@ -20,17 +20,8 @@ export type GameReward = {
   stars: number;
 };
 
-/** The way back from "Bravo!" to a chapter's place. */
-export const BACK_TO_PLACE = "Nazad na mjesto";
-
-/** The way to do it again from a game's "Bravo!". */
-export const PLAY_AGAIN = "Igraj ponovo";
-
 /** A step forward from "Bravo!", such as the lesson's "Igraj!" to Memory. */
 export type BravoNext = { label: string; href: string };
-
-/** The step forward from a game that finished its place: on to the map (#371). */
-export const ROAD_OPEN = "Otvorio se put!";
 
 /**
  * A game's step forward from "Bravo!": "Otvorio se put!" to `roadOpenHref`
@@ -39,15 +30,18 @@ export const ROAD_OPEN = "Otvorio se put!";
  */
 export function bravoNext({
   roadOpenHref,
+  roadOpenLabel,
   isReplay,
   next,
 }: {
   roadOpenHref: string | undefined;
+  /** The catalogs' `games.roadOpen`: on to the map (#371). */
+  roadOpenLabel: string;
   isReplay: boolean;
   next?: BravoNext;
 }): BravoNext | undefined {
   return roadOpenHref !== undefined && !isReplay
-    ? { label: ROAD_OPEN, href: roadOpenHref }
+    ? { label: roadOpenLabel, href: roadOpenHref }
     : next;
 }
 
@@ -56,8 +50,8 @@ export type BravoScreenProps = {
   message: string;
   /** Where the way back leads: the place's screen, or for practice, Riječi. */
   placeHref: string;
-  /** The way back's label. */
-  backLabel: string;
+  /** The way back's label: "Nazad na mjesto" unless given. */
+  backLabel?: string;
   learnerName: string | undefined;
   reward: GameReward | null;
   /** Shown under the praise when the result did not save, with its retry. */
@@ -88,9 +82,11 @@ export function BravoScreen({
   reward,
   saveNotice,
   next,
-  againLabel = PLAY_AGAIN,
+  againLabel,
   onPlayAgain,
 }: BravoScreenProps) {
+  const t = useTranslations("games");
+  const back = backLabel ?? t("backToPlace");
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     headingRef.current?.focus();
@@ -113,7 +109,6 @@ export function BravoScreen({
 
   return (
     <div
-      lang={CONTENT_LANG}
       className={cn(
         fredoka.className,
         "flex flex-1 flex-col items-center bg-kid-sea px-4 pb-safe-b pt-12 text-kid-ink",
@@ -132,7 +127,7 @@ export function BravoScreen({
             tabIndex={-1}
             className="text-5xl font-bold leading-tight focus:outline-none"
           >
-            {learnerName ? `Bravo, ${learnerName}!` : "Bravo!"}
+            {learnerName ? t("bravoName", { name: learnerName }) : t("bravo")}
           </h2>
           <p className="text-xl font-medium">{message}</p>
           {reward !== null ? <RewardCard reward={reward} /> : null}
@@ -140,7 +135,7 @@ export function BravoScreen({
         {saveNotice}
         <div className="flex w-full flex-col gap-3">
           {next === undefined
-            ? settledLink(placeHref, backLabel, "bg-kid-yellow")
+            ? settledLink(placeHref, back, "bg-kid-yellow")
             : settledLink(next.href, next.label, "bg-kid-yellow")}
           <button
             type="button"
@@ -151,11 +146,9 @@ export function BravoScreen({
             }}
             className={cn(BIG_BUTTON, "bg-white")}
           >
-            {againLabel}
+            {againLabel ?? t("playAgain")}
           </button>
-          {next === undefined
-            ? null
-            : settledLink(placeHref, backLabel, "bg-white")}
+          {next === undefined ? null : settledLink(placeHref, back, "bg-white")}
         </div>
       </div>
     </div>
@@ -165,6 +158,7 @@ export function BravoScreen({
 // Figma "Earned": the round sticker, "Nova naljepnica", the place's name and
 // the stars it gives, on a white card with the raised ink edge.
 function RewardCard({ reward }: { reward: GameReward }) {
+  const t = useTranslations("games");
   return (
     <div className="mt-2 flex items-center gap-3.5 rounded-kid-xl border-3 border-kid-ink bg-white py-4 pl-5 pr-6 text-left shadow-raised-6">
       <div className="size-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-kid-sea shadow-md">
@@ -172,12 +166,14 @@ function RewardCard({ reward }: { reward: GameReward }) {
       </div>
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium uppercase tracking-wide text-kid-muted">
-          Nova naljepnica
+          {t("newSticker")}
         </span>
-        <span className="text-2xl font-bold leading-tight">{reward.name}</span>
+        <span lang={CONTENT_LANG} className="text-2xl font-bold leading-tight">
+          {reward.name}
+        </span>
         <span className="flex items-center gap-1 font-semibold">
           <Star className="size-5" />
-          {starsText(reward.stars)}
+          {t("stars", { count: reward.stars })}
         </span>
       </div>
     </div>
@@ -235,22 +231,4 @@ function Confetti() {
       ))}
     </div>
   );
-}
-
-const countRules = new Intl.PluralRules(MONTENEGRIN);
-
-/** "Sad znaš još 4 nove riječi.": the noun in Montenegrin's accusative forms. */
-export function wordsLearnedText(count: number): string {
-  const words =
-    {
-      one: "novu riječ",
-      few: "nove riječi",
-    }[countRules.select(count) as "one" | "few"] ?? "novih riječi";
-  return `Sad znaš još ${count} ${words}.`;
-}
-
-/** "+3 zvjezdice": 1 (21, …) zvjezdica, 2–4 zvjezdice, the rest zvjezdica. */
-export function starsText(count: number): string {
-  const noun = countRules.select(count) === "few" ? "zvjezdice" : "zvjezdica";
-  return `+${count} ${noun}`;
 }

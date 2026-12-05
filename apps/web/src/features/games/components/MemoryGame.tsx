@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   useCallback,
@@ -31,15 +32,8 @@ import {
   type MemoryState,
   type MemoryWord,
 } from "../model/memory";
-import { MATCH_TITLE } from "../model/match";
 import { useGameVisit } from "../hooks/use-game-visit";
-import {
-  BACK_TO_PLACE,
-  bravoNext,
-  BravoScreen,
-  type GameReward,
-  wordsLearnedText,
-} from "./BravoScreen";
+import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MemoryGameProps = {
   /**
@@ -147,7 +141,7 @@ const BOARD_GRID = cn(
 export function MemoryGame({
   words,
   placeHref,
-  backLabel = BACK_TO_PLACE,
+  backLabel,
   nextHref,
   roadOpenHref,
   teachesWords = true,
@@ -158,6 +152,8 @@ export function MemoryGame({
   saveNotice,
   random = Math.random,
 }: MemoryGameProps) {
+  const t = useTranslations("games");
+  const tActivities = useTranslations("activities");
   const isHydrated = useIsHydrated();
   const [phase, setPhase] = useState<Phase>("playing");
   const [pairs, setPairs] = useState(0);
@@ -187,8 +183,8 @@ export function MemoryGame({
       <BravoScreen
         message={
           isReplay || !teachesWords
-            ? "Svi parovi su pronađeni!"
-            : wordsLearnedText(pairs)
+            ? t("allPairs")
+            : t("wordsLearned", { count: pairs })
         }
         placeHref={placeHref}
         backLabel={backLabel}
@@ -197,11 +193,12 @@ export function MemoryGame({
         saveNotice={saveNotice}
         next={bravoNext({
           roadOpenHref,
+          roadOpenLabel: t("roadOpen"),
           isReplay,
           next:
             nextHref === undefined
               ? undefined
-              : { label: MATCH_TITLE, href: nextHref },
+              : { label: tActivities("match"), href: nextHref },
         })}
         onPlayAgain={() => {
           playAgain();

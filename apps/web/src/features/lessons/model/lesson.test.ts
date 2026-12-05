@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   cardIndex,
-  cardPositionLabel,
   currentCard,
   INITIAL_LESSON,
   isFirstCard,
@@ -149,12 +148,5 @@ describe("cardIndex, isFirstCard and isLastCard", () => {
   it("keep the card within the cards there are", () => {
     expect(cardIndex({ ...INITIAL_LESSON, index: 19 }, 8)).toBe(15);
     expect(cardIndex(INITIAL_LESSON, 0)).toBe(0);
-  });
-});
-
-describe("cardPositionLabel", () => {
-  it("counts the words from one, in Montenegrin, the same on a word's two cards", () => {
-    expect(cardPositionLabel(after(4, 10), 10)).toBe("3 od 10");
-    expect(cardPositionLabel(after(5, 10), 10)).toBe("3 od 10");
   });
 });

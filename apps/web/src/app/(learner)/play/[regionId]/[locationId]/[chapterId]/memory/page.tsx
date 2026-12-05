@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import {
   canDealMatchGame,
@@ -25,7 +26,13 @@ export async function generateMetadata(
   props: MemoryPageProps,
 ): Promise<Metadata> {
   const { chapter } = await loadMemory(props);
-  return { title: `Memory: ${chapter.title}` };
+  const t = await getTranslations();
+  return {
+    title: t("games.pageTitle", {
+      game: t("activities.memory"),
+      chapter: chapter.title,
+    }),
+  };
 }
 
 // A chapter's memory game (ADR 0006). The gate renders the not-found page for
@@ -41,6 +48,7 @@ export async function generateMetadata(
 // when the game finished the place (#371), or else to the chapter's Match
 // when Match's own page would show the game (#372).
 export default async function MemoryPage(props: MemoryPageProps) {
+  const t = await getTranslations();
   const {
     location,
     chapter,
@@ -52,7 +60,11 @@ export default async function MemoryPage(props: MemoryPageProps) {
   } = await loadMemory(props);
   const heading = (
     <>
-      Memory: <span lang={CONTENT_LANG}>{chapter.title}</span>
+      {t.rich("games.gameTitle", {
+        game: t("activities.memory"),
+        chapter: chapter.title,
+        word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
+      })}
     </>
   );
 

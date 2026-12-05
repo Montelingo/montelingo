@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -8,6 +8,8 @@ import { axe } from "vitest-axe";
 
 import { stubImageDecode } from "@/components/ui/test-image-decode";
 import { PICTURES_READY_TIMEOUT_MS } from "@/components/ui/use-word-pictures-ready";
+
+import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
 
 import type { MemoryWord } from "../model/memory";
 import {
@@ -61,12 +63,18 @@ function drawingRandom(): () => number {
  */
 function hydrate(element: ReactElement) {
   const container = document.createElement("div");
-  container.innerHTML = renderToString(element);
+  container.innerHTML = renderToString(
+    <IntlTestProvider>{element}</IntlTestProvider>,
+  );
   document.body.append(container);
   const onRecoverableError = vi.fn();
   let root: Root | undefined;
   act(() => {
-    root = hydrateRoot(container, element, { onRecoverableError });
+    root = hydrateRoot(
+      container,
+      <IntlTestProvider>{element}</IntlTestProvider>,
+      { onRecoverableError },
+    );
   });
   return {
     container,
@@ -311,7 +319,8 @@ describe("MemoryGame", () => {
     expect(bravo()).toHaveTextContent("Bravo!");
     expect(bravo()).toHaveFocus();
     expect(screen.getByText("Sad znaš još 6 novih riječi.")).toBeVisible();
-    expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+    // In the interface language: it inherits <html lang> (ADR 0011).
+    expect(bravo()?.closest("[lang]")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", PLACE_HREF);

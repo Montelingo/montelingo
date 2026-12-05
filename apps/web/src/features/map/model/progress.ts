@@ -24,13 +24,6 @@ export type PracticeGameId = GameId | "spell";
 export type GameState = Schemas["GameState"]["state"];
 
 /**
- * What a locked game says on its own screen when it is opened by URL, still in
- * English. Its card on the place's screen says the catalogs'
- * `map.gameStates.locked`; this moves there too with the games' text (#321).
- */
-export const LOCKED_GAME_MESSAGE = "First watch the lesson";
-
-/**
  * A chapter's lesson and games, as the server decided them (ADR 0006). The
  * frontend never computes a lock: it draws these.
  */

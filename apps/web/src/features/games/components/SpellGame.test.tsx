@@ -1,10 +1,12 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { spellLetters, type SpellWord } from "../model/spell";
 import { SOLVED_DELAY_MS, SpellGame, type SpellGameProps } from "./SpellGame";

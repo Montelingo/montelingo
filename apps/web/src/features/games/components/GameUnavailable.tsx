@@ -5,10 +5,10 @@ import {
   PhotoIcon,
 } from "@heroicons/react/24/solid";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ACTION_SIZE_STYLES, ACTION_STYLE } from "@/components/ui/action-style";
-import { CONTENT_LANG, LOCKED_GAME_MESSAGE } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 
 export type GameUnavailableProps = {
@@ -51,31 +51,31 @@ export function gameUnavailableReason(
   return canDeal ? null : "no-pictures";
 }
 
+// Each reason's icon, and its words in the catalogs' `games.unavailable`.
 const COPY = {
-  locked: {
-    Icon: LockClosedIcon,
-    message: `${LOCKED_GAME_MESSAGE}. Then you can play.`,
-    action: "Watch the lesson",
-  },
+  locked: { Icon: LockClosedIcon, message: "locked", action: "watchLesson" },
   "not-loaded": {
     Icon: InformationCircleIcon,
-    message: "This game didn’t load. Something went wrong on our side.",
-    action: "Back to the place",
+    message: "notLoaded",
+    action: "backToPlace",
   },
   "no-pictures": {
     Icon: PhotoIcon,
-    message: "This game’s pictures are coming soon.",
-    action: "Back to the place",
+    message: "noPictures",
+    action: "backToPlace",
   },
   "too-few-words": {
     Icon: BookOpenIcon,
-    message: "Nauči još riječi pa se vrati!",
-    action: "Nazad na riječi",
-    lang: CONTENT_LANG,
+    message: "tooFewWords",
+    action: "backToWords",
   },
-} satisfies Record<
+} as const satisfies Record<
   GameUnavailableProps["reason"],
-  { Icon: typeof PhotoIcon; message: string; action: string; lang?: string }
+  {
+    Icon: typeof PhotoIcon;
+    message: "locked" | "notLoaded" | "noPictures" | "tooFewWords";
+    action: "watchLesson" | "backToPlace" | "backToWords";
+  }
 >;
 
 // What a game's page shows instead of the game. When the server has not opened
@@ -92,9 +92,8 @@ export function GameUnavailable({
   placeHref,
   backLabel,
 }: GameUnavailableProps) {
-  const copy: (typeof COPY)[keyof typeof COPY] & { lang?: string } =
-    COPY[reason];
-  const { Icon, message, lang } = copy;
+  const t = useTranslations("games");
+  const { Icon, message, action } = COPY[reason];
   // The lesson is the only way on from a locked game, and keeps its label.
   const ownBack = reason === "locked" ? undefined : backLabel;
   return (
@@ -102,16 +101,14 @@ export function GameUnavailable({
       <h1 className="text-3xl font-bold text-ink">{heading}</h1>
       <div className="flex items-center gap-3">
         <Icon aria-hidden="true" className="size-10 shrink-0 text-ink" />
-        <p lang={lang} className="text-xl text-ink">
-          {message}
-        </p>
+        <p className="text-xl text-ink">{t(`unavailable.${message}`)}</p>
       </div>
       <Link
         href={reason === "locked" ? lessonHref : placeHref}
-        lang={ownBack === undefined ? lang : CONTENT_LANG}
         className={cn(ACTION_STYLE, ACTION_SIZE_STYLES.large)}
       >
-        {ownBack ?? copy.action}
+        {ownBack ??
+          t(action === "watchLesson" ? "unavailable.watchLesson" : action)}
       </Link>
     </div>
   );
