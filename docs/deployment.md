@@ -138,7 +138,7 @@ Resend's records live on `send` and `resend._domainkey`, so they don't touch the
 **When an email doesn't arrive.** A failed send never changes the API's answer (the reset request is always `204`, so it doesn't reveal whether an account exists). The only trace is one log line, with the recipient's domain but never the address:
 
 ```text
-email_send_failed request_id=<id> recipient_domain=gmail.com exception_type=SMTPAuthenticationError
+email_send_failed request_id=<id or "purge"> recipient_domain=gmail.com exception_type=SMTPAuthenticationError
 ```
 
 ```bash
@@ -148,6 +148,8 @@ email_send_failed request_id=<id> recipient_domain=gmail.com exception_type=SMTP
 # Only the last N minutes, e.g. right after a test
 /opt/montelingo/deploy/compose.sh logs --since 15m api | grep email_send_failed
 ```
+
+The nightly job (`deploy/purge.sh`) sends the inactive account warnings and deletion notices in a one-off container, so its lines (`request_id=purge`) are not in the API log but in the job's output, wherever its cron entry writes it.
 
 | `exception_type`                          | Likely cause                                                 |
 | ----------------------------------------- | ------------------------------------------------------------ |

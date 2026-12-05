@@ -4,6 +4,9 @@ deletion (ADR 0008, #254). The defaults: warned after 700 days, deleted after 73
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -95,6 +98,22 @@ async def test_a_failed_warning_is_not_recorded_so_it_is_tried_again(
     assert (counts.warned, counts.deleted) == (0, 0)
     user = await fresh(db_session, user_id)
     assert user is not None and user.inactivity_warning_sent_at is None
+
+
+async def test_the_nightly_job_logs_a_failed_warning(
+    db_session: AsyncSession, caplog: pytest.LogCaptureFixture
+) -> None:
+    await account(db_session, inactive_days=800)
+
+    @asynccontextmanager
+    async def borrowed() -> AsyncIterator[AsyncSession]:
+        yield db_session
+
+    with caplog.at_level(logging.ERROR, logger="app.infrastructure.email"):
+        assert await purge_script.run(borrowed, NOW, FailingEmailSender()) == 0
+
+    assert "email_send_failed request_id=purge" in caplog.text
+    assert "exception_type=ConnectionError" in caplog.text
 
 
 async def test_the_warning_and_the_deletion_follow_the_account_language(
