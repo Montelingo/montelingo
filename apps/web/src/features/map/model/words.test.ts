@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Profile } from "@/features/profile/edge";
 
-import { toLearnedWords, toWordsData, wordCount } from "./words";
+import { toLearnedWords, toWordsData } from "./words";
 
 const MORE: Schemas["Word"] = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -36,23 +36,6 @@ const MIA: Profile = {
   avatar: "owl",
   isComplete: true,
 };
-
-describe("wordCount", () => {
-  it.each([
-    [1, "1 riječ"],
-    [2, "2 riječi"],
-    [4, "4 riječi"],
-    [5, "5 riječi"],
-    [11, "11 riječi"],
-    [21, "21 riječ"],
-    [22, "22 riječi"],
-    [25, "25 riječi"],
-    [101, "101 riječ"],
-    [111, "111 riječi"],
-  ])("says %i as %s", (count, label) => {
-    expect(wordCount(count)).toBe(label);
-  });
-});
 
 describe("toLearnedWords", () => {
   it("keeps the places in the API's order, with their words and the next place", () => {

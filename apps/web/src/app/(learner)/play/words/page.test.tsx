@@ -15,7 +15,12 @@ import { axe } from "vitest-axe";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../test-api";
-import WordsPage, { metadata } from "./page";
+import WordsPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -48,8 +53,8 @@ async function renderPage() {
 }
 
 describe("WordsPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Moje riječi");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Moje riječi");
   });
 
   it("shows a new account the empty state, with the child's buddy", async () => {
@@ -89,7 +94,11 @@ describe("WordsPage", () => {
       screen.getByRole("group", { name: "Riječi: 40" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Sljedeće mjesto: Podgorica · još 20 riječi"),
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === "SPAN" &&
+          element.textContent === "Sljedeće mjesto: Podgorica · još 20 riječi",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -102,7 +111,7 @@ describe("WordsPage", () => {
       screen.getByRole("heading", { level: 1, name: "Moje riječi" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Još nemaš riječi")).not.toBeInTheDocument();
   });
@@ -122,7 +131,7 @@ describe("WordsPage", () => {
       container.querySelector('img[src*="avatar-fox"]'),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 

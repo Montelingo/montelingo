@@ -78,7 +78,7 @@ describe("GrownUpsArea", () => {
     ).toHaveTextContent("–/6");
     expect(screen.queryByText(/naljepnic/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

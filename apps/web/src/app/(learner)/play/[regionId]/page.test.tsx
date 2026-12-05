@@ -179,7 +179,7 @@ describe("RegionPage", () => {
       places().getByRole("link", { name: "Budva, nije učitano" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

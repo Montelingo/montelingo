@@ -16,7 +16,7 @@ export function Counter({ icon, label, value }: CounterProps) {
   return (
     <div
       role="group"
-      aria-label={`${label}: ${value ?? t("notLoaded")}`}
+      aria-label={t("count", { label, value: value ?? t("notLoaded") })}
       className="flex items-center gap-1.5 rounded-badge border-3 border-kid-ink bg-white py-1.5 pl-2 pr-3.5 shadow-raised-4"
     >
       <ChromeIcon name={icon} size={26} />

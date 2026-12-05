@@ -160,7 +160,7 @@ describe("RegionScreen", () => {
     renderCoast();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -180,7 +180,9 @@ describe("RegionScreen", () => {
     expect(
       within(theMap()).getByRole("link", { name: "Budva, nije učitano" }),
     ).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
+    ).toBeVisible();
   });
 
   it("offers the same retry when progress has no state for its places", () => {
@@ -189,7 +191,9 @@ describe("RegionScreen", () => {
     expect(
       within(theMap()).getByRole("link", { name: "Budva, učitava se" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
+    ).toBeVisible();
   });
 
   it.each<[string, ProgressResult, MapNotice | null]>([

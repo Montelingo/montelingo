@@ -36,11 +36,15 @@ const BUDVA_DONE: ProgressResult = {
   },
 };
 
-function renderPrizes(progress: ProgressResult = BUDVA_DONE) {
+function renderPrizes(
+  progress: ProgressResult = BUDVA_DONE,
+  locale: "me" | "en" = "me",
+) {
   return render(
     <PrizesScreen
       {...toPrizesData(seedRegions(), seedRegionDetails(), progress)}
     />,
+    { locale },
   );
 }
 
@@ -167,7 +171,7 @@ describe("PrizesScreen", () => {
     renderPrizes({ status: "error" });
 
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 
@@ -175,7 +179,7 @@ describe("PrizesScreen", () => {
     renderPrizes();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -183,5 +187,21 @@ describe("PrizesScreen", () => {
     const { container } = renderPrizes();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("PrizesScreen, in English (ADR 0011)", () => {
+  it("names its prizes in English, the regions as the API names them", () => {
+    renderPrizes(BUDVA_DONE, "en");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "My prizes" }),
+    ).toBeInTheDocument();
+    const north = screen.getByRole("region", {
+      name: "Sjever i planine (locked)",
+    });
+    expect(
+      within(north).getByText("6 stickers are hiding in the clouds"),
+    ).toBeInTheDocument();
   });
 });

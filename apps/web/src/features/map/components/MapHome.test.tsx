@@ -308,7 +308,7 @@ describe("MapHome", () => {
       // Progress failed, so there is no next place to name.
       const lockedCoast = "Put za Obalu još nije otvoren.";
       announceNotices();
-      const retry = screen.getByRole("button", { name: "Try again" });
+      const retry = screen.getByRole("button", { name: "Pokušaj ponovo" });
 
       tap(retry);
 
@@ -463,7 +463,7 @@ describe("MapHome", () => {
     renderHome();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText(
@@ -488,7 +488,9 @@ describe("MapHome", () => {
     expect(
       within(theMap()).getByRole("link", { name: "Obala, nije učitano" }),
     ).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
+    ).toBeVisible();
   });
 
   it("offers the same retry when progress has no state for a region", () => {
@@ -499,7 +501,9 @@ describe("MapHome", () => {
         name: "Sjever i planine, učitava se",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
+    ).toBeVisible();
   });
 
   it.each<[string, MapData, MapNotice | null]>([
