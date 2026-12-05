@@ -1,7 +1,8 @@
 import { act, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { renderWithIntl as render } from "@/i18n/testing";
+import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
 
 import { toMapData } from "../model/map-view";
 import { newAccountProgress, seedRegionDetails } from "../test-fixtures";
@@ -18,7 +19,7 @@ function newAccountMap() {
 describe("MontenegroMap's guide eagle, Earl", () => {
   it.each([null, "coast"])(
     "stands at the next place, hidden from screen readers (view %s)",
-    async (focusRegionId) => {
+    (focusRegionId) => {
       const { regions, places } = newAccountMap();
       render(
         <MontenegroMap
@@ -27,14 +28,24 @@ describe("MontenegroMap's guide eagle, Earl", () => {
           focusRegionId={focusRegionId}
         />,
       );
-      // He appears on the first frame, once the page is interactive.
-      const earl = await screen.findByTestId("earl");
+      // He is drawn from the first render, so the server draws him too.
+      const earl = screen.getByTestId("earl");
       expect(earl).toHaveAttribute("aria-hidden", "true");
       expect(earl).toHaveClass("pointer-events-none");
       // No place is remembered on a first visit, so he stands there.
       expect(earl).toHaveAttribute("data-phase", "resting");
     },
   );
+
+  it("is in the server's HTML, so a reload does not blink him out", () => {
+    const { regions, places } = newAccountMap();
+    const html = renderToString(
+      <IntlTestProvider>
+        <MontenegroMap regions={regions} places={places} />
+      </IntlTestProvider>,
+    );
+    expect(html).toContain('data-testid="earl"');
+  });
 
   it("is not shown when there is no next place", async () => {
     const { regions, places } = newAccountMap();

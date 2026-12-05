@@ -14,19 +14,44 @@ function wings(wing?: number) {
   return ["left", "right"].map((side) =>
     container
       .querySelector(`[data-earl-wing="${side}"]`)
-      ?.closest("g")
+      ?.closest("g[transform]")
       ?.getAttribute("transform"),
   );
 }
 
-function headClass(phase: EarlState["phase"]) {
+const GREETING = {
+  head: "motion-safe:animate-earl-arrive-head",
+  eyes: "motion-safe:animate-earl-arrive-eyes",
+  wing: "motion-safe:animate-earl-arrive-wing",
+};
+
+/** Earl drawn on the map in this phase, the next place this way from him. */
+function earlOnMap(phase: EarlState["phase"], x = 1) {
   const frame = restingFrame({ cx: 100, cy: 100, height: 40 });
   const { container } = render(
     <svg>
-      <EarlOnMap earl={{ frame, phase }} />
+      <EarlOnMap earl={{ frame, phase, toward: { x, y: 0 } }} />
     </svg>,
   );
-  return container.querySelector("[data-earl-head]")?.getAttribute("class");
+  const classOf = (selector: string) =>
+    container.querySelector(selector)?.getAttribute("class") ?? null;
+  return {
+    head: classOf("[data-earl-head]"),
+    eyes: classOf("[data-earl-eyes]"),
+    left:
+      container
+        .querySelector('[data-earl-wing="left"]')
+        ?.closest("g")
+        ?.getAttribute("class") ?? null,
+    right:
+      container
+        .querySelector('[data-earl-wing="right"]')
+        ?.closest("g")
+        ?.getAttribute("class") ?? null,
+    side: (
+      container.querySelector('[data-testid="earl"] g g g') as SVGGElement
+    ).style.getPropertyValue("--earl-side"),
+  };
 }
 
 describe("EarlArt", () => {
@@ -40,12 +65,33 @@ describe("EarlArt", () => {
 });
 
 describe("EarlOnMap", () => {
-  it("tilts his head once he has landed, only with motion", () => {
-    expect(headClass("landed")).toBe("motion-safe:animate-earl-head-tilt");
+  it("greets the child once he has landed: glances, then opens the wing on the place's side", () => {
+    expect(earlOnMap("landed", 1)).toEqual({
+      head: GREETING.head,
+      eyes: GREETING.eyes,
+      left: null,
+      right: GREETING.wing,
+      side: "1",
+    });
   });
 
-  it("keeps his head still while resting or flying", () => {
-    expect(headClass("resting")).toBeNull();
-    expect(headClass("flying")).toBeNull();
+  it("opens his left wing when the place is on his left", () => {
+    expect(earlOnMap("landed", -1)).toMatchObject({
+      left: GREETING.wing,
+      right: null,
+      side: "-1",
+    });
+  });
+
+  it("stays still while resting or flying", () => {
+    for (const phase of ["resting", "flying"] as const) {
+      expect(earlOnMap(phase)).toEqual({
+        head: null,
+        eyes: null,
+        left: null,
+        right: null,
+        side: "",
+      });
+    }
   });
 });

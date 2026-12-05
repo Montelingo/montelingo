@@ -60,6 +60,20 @@ describe("next.config", () => {
     expect(nextConfig.experimental?.staleTimes).toEqual({ dynamic: 300 });
   });
 
+  describe("icon and map art headers", () => {
+    it.each(["/learner/:path*", "/maps/:path*"])(
+      "lets a reload draw %s from the cache, checking for a new one behind it",
+      async (source) => {
+        expect(await headersFor(source)).toEqual([
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
+          },
+        ]);
+      },
+    );
+  });
+
   describe("dev request logging", () => {
     it.each([
       "/reset-password",
