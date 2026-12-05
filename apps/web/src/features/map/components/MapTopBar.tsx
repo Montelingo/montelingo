@@ -6,6 +6,7 @@ import type { MapRegion } from "../model/map-view";
 import { ChromeIcon } from "./ChromeIcon";
 import { ICON_BUTTON_CLASS } from "./chrome-styles";
 import { Counter } from "./Counter";
+import { SoundToggle } from "./SoundToggle";
 
 type MapTopBarProps = {
   /** Where Back goes: out of the area from the map, the map from a region. */
@@ -19,9 +20,8 @@ type MapTopBarProps = {
 };
 
 // The map's top bar (Figma "Top bar"): Back, the region's progress, the star
-// and heart counters. Figma also has a sound button on the right; it comes
-// back with audio (#337), as an ICON_BUTTON_CLASS button with the `sound`
-// ChromeIcon, after the group below. A button that does nothing is not shown.
+// and heart counters, and the sound button on the right (#397), which turns
+// the app's sound on and off.
 export function MapTopBar({ backHref, region, stars, hearts }: MapTopBarProps) {
   const t = useTranslations("map");
   return (
@@ -38,6 +38,7 @@ export function MapTopBar({ backHref, region, stars, hearts }: MapTopBarProps) {
         <Counter icon="star" label={t("stars")} value={stars} />
         <Counter icon="heart" label={t("hearts")} value={hearts} />
       </div>
+      <SoundToggle label={t("sound")} className="pointer-events-auto" />
     </div>
   );
 }

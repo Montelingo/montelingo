@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -183,7 +189,9 @@ describe("LessonCards", () => {
     for (const name of ["Dalje", "Nazad", "Slike", "Riječi"]) {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     }
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    // Only the play button, and the sound button beside it (#397).
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Zvuk" })).toBeInTheDocument();
     await user.click(picture("majica"));
     await user.keyboard("{ArrowRight}");
 
@@ -598,6 +606,140 @@ describe("LessonCards", () => {
     await goToCard(user, LAST_CARD);
     await user.click(playButton("Pauza"));
     vi.useRealTimers();
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+// The word recordings (#397). jsdom plays nothing: play() records the file it
+// was asked for, and a test ends a recording with `ended()`.
+describe("LessonCards sound", () => {
+  let played: string[];
+  let playSpy: ReturnType<typeof vi.spyOn>;
+  let pause: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    played = [];
+    playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockImplementation(function (this: HTMLMediaElement) {
+        // The muted play is the tap that unlocks sound on iOS, not a word.
+        if (!this.muted) {
+          played.push(this.getAttribute("src") ?? "");
+        }
+        return Promise.resolve();
+      });
+    pause = vi
+      .spyOn(HTMLMediaElement.prototype, "pause")
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    // Unmounted while pause() is still stubbed: unmounting stops the sound.
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  function wordsWithSound(): LessonWord[] {
+    return makeWords().map((word) => ({
+      ...word,
+      audioUrl: `/media/words/00${word.number}.mp3?v=1a2b3c4d`,
+    }));
+  }
+
+  const MAJICA = "/media/words/0061.mp3?v=1a2b3c4d";
+
+  /** The recording on the go reaches its end. */
+  function ended() {
+    // The lesson's one <audio> element, the `this` of its last play().
+    const audio = playSpy.mock.contexts.at(-1) as HTMLMediaElement;
+    act(() => {
+      audio.dispatchEvent(new Event("ended"));
+    });
+  }
+
+  it("plays a word's recording on its word card, not on its picture", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+
+    await user.click(playButton("Počni"));
+    expect(played).toEqual([]);
+
+    play(1);
+
+    expectWordAlone("majica");
+    expect(played).toEqual([MAJICA]);
+  });
+
+  it("keeps a word card's second when its recording is shorter", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    ended();
+    expectWordAlone("majica");
+    play(1);
+
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("holds a word card until a longer recording ends, then gives the next picture its second", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    play(1);
+    expectWordAlone("majica");
+    ended();
+    expect(picture("šorc")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(CARD_MS - 1);
+    });
+    expect(picture("šorc")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expectWordAlone("šorc");
+  });
+
+  it("goes on after one more second when a recording does not end", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    play(1);
+    expectWordAlone("majica");
+    play(1);
+
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("stops the recording on Pauza and plays it again from the start on Nastavi", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+    pause.mockClear();
+
+    await user.click(playButton("Pauza"));
+    expect(pause).toHaveBeenCalled();
+    await user.click(playButton("Nastavi"));
+
+    expect(played).toEqual([MAJICA, MAJICA]);
+  });
+
+  it("plays nothing once its sound button turns the sound off", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    const sound = screen.getByRole("button", { name: "Zvuk" });
+
+    await user.click(sound);
+    expect(sound).toHaveAttribute("aria-pressed", "false");
+    await goToCard(user, 2);
+    play(1);
+
+    expect(played).toEqual([]);
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations with its sound button", async () => {
+    const { container } = renderLesson({ words: wordsWithSound() });
 
     expect(await axe(container)).toHaveNoViolations();
   });

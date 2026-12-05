@@ -358,13 +358,19 @@ describe("MapHome", () => {
     expect(screen.getByRole("group", { name: "Srca: 0" })).toBeInTheDocument();
   });
 
-  // It comes back with audio (#337): a button that does nothing is not shown.
-  it("offers no sound button", () => {
+  // One switch for the device (#397): pressed while sound is on.
+  it("turns the sound off and on again with the sound button", async () => {
+    const user = userEvent.setup();
     renderHome();
+    const sound = screen.getByRole("button", { name: "Zvuk" });
+    expect(sound).toHaveAttribute("aria-pressed", "true");
 
-    expect(
-      screen.queryByRole("button", { name: "Zvuk" }),
-    ).not.toBeInTheDocument();
+    await user.click(sound);
+    expect(sound).toHaveAttribute("aria-pressed", "false");
+    expect(localStorage.getItem("montelingo-sound")).toBe("off");
+
+    await user.click(sound);
+    expect(sound).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows the server's total of stars in the top bar", () => {

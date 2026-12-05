@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 const ICONS = {
   back: "/learner/icon-back.svg",
   sound: "/learner/icon-sound.svg",
+  "sound-off": "/learner/icon-sound-off.svg",
   star: "/learner/icon-star.svg",
   heart: "/learner/icon-heart.svg",
   map: "/learner/icon-map.svg",

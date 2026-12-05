@@ -75,8 +75,14 @@ function strategyFor(request, origin) {
   ) {
     return "shell";
   }
-  // Only a hashed URL: one without a hash could change under the cache.
-  if (path.startsWith(WORD_IMAGES_PREFIX) && url.searchParams.has("v")) {
+  // Only a hashed URL: one without a hash could change under the cache. Not
+  // a recording (#397): <audio> asks for byte ranges, which a whole cached
+  // response does not answer (Safari refuses one), so it stays online.
+  if (
+    path.startsWith(WORD_IMAGES_PREFIX) &&
+    !path.endsWith(".mp3") &&
+    url.searchParams.has("v")
+  ) {
     return "image";
   }
   // /api/* (personal data), RSC requests, and everything else.

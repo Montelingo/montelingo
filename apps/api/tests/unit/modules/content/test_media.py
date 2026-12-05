@@ -11,8 +11,10 @@ import pytest
 from app.modules.content import media
 from app.modules.content.loader import load_content
 from app.modules.content.media import (
+    AUDIO_HASHES,
     MEDIA_HASHES,
     WORD_IMAGES,
+    word_audio_url,
     word_image_url,
     word_image_url_512,
 )
@@ -306,3 +308,43 @@ def test_every_word_image_number_is_a_word_in_content() -> None:
     unknown = sorted(WORD_IMAGES - word_numbers)
 
     assert not unknown, f"WORD_IMAGES lists {unknown}, which are not words in content.json."
+
+
+def test_word_audio_url_carries_the_file_hash(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(media, "AUDIO_HASHES", {"0027": "0a1b2c3d"})
+
+    assert word_audio_url(27) == "/media/words/0027.mp3?v=0a1b2c3d"
+    assert word_audio_url(28) is None
+
+
+def test_every_word_has_a_recording_hash() -> None:
+    # Runs without the web app's files too (the API's Docker image).
+    content = load_content()
+    word_numbers = {word.number for chapter in content.chapters for word in chapter.words}
+    expected = {f"{number:04}" for number in word_numbers}
+    bad = sorted(name for name, value in AUDIO_HASHES.items() if not HASH_RE.fullmatch(value))
+
+    assert set(AUDIO_HASHES) == expected and not bad, (
+        "audio_hashes.json does not match content.json: "
+        f"no hash for {sorted(expected - set(AUDIO_HASHES))}, "
+        f"not a word {sorted(set(AUDIO_HASHES) - expected)}, bad hash {bad}. "
+        "Run scripts/word-audio.sh."
+    )
+
+
+def test_audio_hashes_match_the_recordings() -> None:
+    if not WORD_IMAGES_DIR.is_dir():
+        pytest.skip(f"{WORD_IMAGES_DIR} is missing: the web app is not in this checkout")
+    files = {
+        path.stem: hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+        for path in WORD_IMAGES_DIR.glob("[0-9][0-9][0-9][0-9].mp3")
+    }
+
+    assert files == AUDIO_HASHES, (
+        "audio_hashes.json does not match the recordings in "
+        f"{WORD_IMAGES_DIR}: missing {sorted(set(AUDIO_HASHES) - set(files))}, "
+        f"unhashed {sorted(set(files) - set(AUDIO_HASHES))}, changed "
+        f"{sorted(n for n in set(files) & set(AUDIO_HASHES) if files[n] != AUDIO_HASHES[n])}. "
+        "Name each recording by its word's number (word 27 is 0027.mp3), then run "
+        "scripts/word-audio.sh and commit audio_hashes.json with the files."
+    )
