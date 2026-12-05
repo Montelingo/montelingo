@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -10,7 +16,10 @@ import { stubImageDecode } from "@/components/ui/test-image-decode";
 import { PICTURES_READY_TIMEOUT_MS } from "@/components/ui/use-word-pictures-ready";
 
 import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
+import { setSoundOn } from "@/lib/sound-setting";
+import { type AudioStub, stubAudio } from "@/lib/test-audio";
 
+import { SOUND_LIMIT_MS } from "../hooks/use-right-word-sound";
 import type { MemoryWord } from "../model/memory";
 import {
   BRAVO_DELAY_MS,
@@ -511,6 +520,91 @@ describe("MemoryGame", () => {
     expect(screen.getByRole("link", { name: "Nazad na mjesto" })).toHaveClass(
       "bg-kid-yellow",
     );
+  });
+});
+
+// A found pair's recording (#407): see stubAudio.
+describe("MemoryGame sound", () => {
+  let audio: AudioStub;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    audio = stubAudio();
+  });
+
+  afterEach(() => {
+    // Unmounted while pause() is still stubbed: unmounting stops the sound.
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    setSoundOn(true);
+  });
+
+  function wordsWithSound(): MemoryWord[] {
+    return makeWords().map((word, index) => ({
+      ...word,
+      audioUrl: `/media/words/000${index + 1}.mp3`,
+    }));
+  }
+
+  const MORE = "/media/words/0001.mp3";
+  const PLAZA = "/media/words/0002.mp3";
+
+  it("plays a found pair's recording, and nothing for one card or a miss", () => {
+    renderGame({ words: wordsWithSound() });
+
+    tap(1);
+    tap(3);
+    wait(MISS_DELAY_MS);
+    expect(audio.played).toEqual([]);
+
+    tap(1);
+    tap(2);
+    expect(audio.played).toEqual([MORE]);
+  });
+
+  it("lets the child go on turning cards while a word is said", () => {
+    renderGame({ words: wordsWithSound() });
+    tap(1);
+    tap(2);
+
+    tap(3);
+    tap(4);
+
+    expect(audio.played).toEqual([MORE, PLAZA]);
+    expect(foundMarkers()).toBe(2);
+  });
+
+  it("waits for the last pair's recording before Bravo!", () => {
+    renderGame({ words: wordsWithSound() });
+    findAllPairs();
+
+    wait(BRAVO_DELAY_MS);
+    expect(bravo()).not.toBeInTheDocument();
+
+    audio.ended();
+    expect(bravo()).toHaveTextContent("Bravo!");
+  });
+
+  it("goes on to Bravo! without a last recording that does not end", () => {
+    renderGame({ words: wordsWithSound() });
+    findAllPairs();
+
+    wait(SOUND_LIMIT_MS - 1);
+    expect(bravo()).not.toBeInTheDocument();
+    wait(1);
+    expect(bravo()).toHaveTextContent("Bravo!");
+  });
+
+  it("plays nothing, and does not wait, with the sound off", () => {
+    setSoundOn(false);
+    renderGame({ words: wordsWithSound() });
+
+    findAllPairs();
+    wait(BRAVO_DELAY_MS);
+
+    expect(audio.played).toEqual([]);
+    expect(bravo()).toHaveTextContent("Bravo!");
   });
 });
 

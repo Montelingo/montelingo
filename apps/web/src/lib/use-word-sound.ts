@@ -8,12 +8,12 @@ export type WordSound = {
   /** Whether the app's sound is on (the sound button, lib/sound-setting). */
   on: boolean;
   /**
-   * Call from a press (Počni, Nastavi, Pogledaj ponovo), with the recording
-   * that will play first. iOS plays sound only for an element that has played
+   * Call from a press (the lesson's Počni, a tap in a game), with the
+   * recording that will play first. iOS plays sound only for an element that has played
    * once during a tap, so the first press plays it, muted, and stops it.
    */
   unlock: (url: string | null) => void;
-  /** Loads a recording ahead (on the word's picture card), so it starts at once. */
+  /** Loads a recording ahead, so it starts at once. */
   prepare: (url: string) => void;
   /**
    * Plays a recording from its start. `onDone` runs once, when it ends or
@@ -31,9 +31,10 @@ function load(audio: HTMLAudioElement, url: string) {
   }
 }
 
-// The lesson's word recordings (#397): one <audio> element for the whole
-// lesson, so the tap that unlocked it on iOS counts for every word. The
-// element is made on first use, in the browser only.
+// The word recordings (#397), for the lesson and the games (#407): one
+// <audio> element for the whole lesson or game, so the tap that unlocked it
+// on iOS counts for every word. The element is made on first use, in the
+// browser only.
 export function useWordSound(): WordSound {
   const on = useSoundOn();
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -92,7 +93,7 @@ export function useWordSound(): WordSound {
         load(audio, url);
         audio.currentTime = 0;
         void audio.play()?.catch(() => {
-          // Refused (no tap yet) or failed: the lesson goes on in silence.
+          // Refused (no tap yet) or failed: it goes on in silence.
           if (doneRef.current === onDone) {
             doneRef.current = null;
             onDone();
@@ -106,7 +107,7 @@ export function useWordSound(): WordSound {
     };
   }, []);
 
-  // Silence when the lesson leaves the screen.
+  // Silence when the lesson or game leaves the screen.
   useEffect(() => () => sound.stop(), [sound]);
 
   return useMemo(() => ({ on, ...sound }), [on, sound]);

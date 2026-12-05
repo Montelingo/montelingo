@@ -21,6 +21,7 @@ import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
+import { useWordSound, type WordSound } from "@/lib/use-word-sound";
 
 import {
   CARD_MS,
@@ -34,7 +35,6 @@ import {
   type LessonWord,
   SOUND_GRACE_TICKS,
 } from "../model/lesson";
-import { useWordSound, type WordSound } from "./use-word-sound";
 
 export type LessonCardsProps = {
   /**
