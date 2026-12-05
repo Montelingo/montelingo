@@ -141,6 +141,8 @@ describe("the service worker's route rules", () => {
     ["/play/kotor?_rsc=1a2b", "cors"],
     // A word image without its hash could change under the cache.
     ["/media/words/0011.webp", "no-cors"],
+    // A recording: <audio> asks for byte ranges, which the cache cannot give.
+    ["/media/words/0011.mp3?v=1a2b3c4d", "no-cors"],
     ["/_next/image?url=%2Fmaps%2Fmap.png&w=640&q=75", "no-cors"],
   ])("leaves %s (%s) to the network", (path, mode) => {
     expect(strategyFor(get(path, mode))).toBe("network");

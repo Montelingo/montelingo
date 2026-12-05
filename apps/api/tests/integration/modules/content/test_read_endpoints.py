@@ -9,7 +9,7 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import Argon2PasswordHasher
-from app.modules.content.media import MEDIA_HASHES
+from app.modules.content.media import AUDIO_HASHES, MEDIA_HASHES
 from app.modules.content.models import Chapter, Location, Region, VocabularyItem
 from app.modules.users.models import User
 
@@ -199,8 +199,13 @@ async def test_location_detail_recording_order(
 
     for chapter in chapters:
         for word in chapter["words"]:
-            assert word["audio_url"] is None
             assert word["id"]
+
+    # Every real word has a recording (#397), versioned like the images; the
+    # test chapter's words 1001-1010 have none.
+    first_audio = AUDIO_HASHES["0001"]
+    assert chapters[0]["words"][0]["audio_url"] == f"/media/words/0001.mp3?v={first_audio}"
+    assert all(word["audio_url"] is None for word in chapters[1]["words"])
 
     # Words 1–10 have an image (Na plaži, #127), versioned by the file's hash
     # (#205); words without one keep null.

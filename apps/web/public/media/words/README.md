@@ -22,6 +22,16 @@ scripts/word-images.sh ~/masters/kotor
 
 It reads every `NNNN.png` in the folder, writes both variants here, updates `media_hashes.json`, prints their sizes and fails if one is over budget. If an image is over budget, simplify the drawing. Don't lower the quality. A folder of 1024 px `NNNN.webp` files also works when the PNG master is lost: the 1024 file is copied unchanged, and only the 512 file is made.
 
+## Word recordings
+
+One recording per word, `NNNN.mp3`, the same number as its image: word 27 is `0027.mp3`. All 300 were added in #397, exactly as delivered: MP3, mono, 44.1 kHz, 192 kbps, 0.7–1.6 s each. Don't re-encode or trim them.
+
+- **Data:** a word has a recording when its number is in `apps/api/app/modules/content/audio_hashes.json`. The API sends it as `audio_url`, `/media/words/0027.mp3?v=<hash>`, so a new recording gets a new URL. The lesson plays it on the word's card.
+- **Hashes:** after adding, replacing or removing a recording, run `scripts/word-audio.sh` and commit `audio_hashes.json` with the files. `test_media.py` fails if the hashes and the files disagree, or if a word in `content.json` has no recording.
+- **Offline:** the service worker leaves recordings to the network. `<audio>` asks for byte ranges, which a whole cached file doesn't answer in Safari.
+
+## Image chapters
+
 | Numbers | Chapter                                | Added in |
 | ------- | -------------------------------------- | -------- |
 | 1–10    | Na plaži (Budva)                       | #127     |

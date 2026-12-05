@@ -1,5 +1,9 @@
 """Where a word's media is served from.
 
+Word recordings sit beside the images, `NNNN.mp3`. A word has one when its
+number is in `audio_hashes.json`, which `scripts/word-audio.sh` writes from
+the files; its URL carries the file's hash the same way (#397).
+
 Word images are static files in the web app, `apps/web/public/media/words/`,
 named by the word's recording number (word 1 is `0001.webp`), so the URL is
 same-origin and stable across environments. Only the words listed here have
@@ -62,6 +66,11 @@ ImageHashes = dict[str, dict[str, str]]
 
 MEDIA_HASHES: ImageHashes = json.loads(MEDIA_HASHES_PATH.read_text(encoding="utf-8"))
 
+AUDIO_HASHES_PATH = Path(__file__).parent / "audio_hashes.json"
+
+AUDIO_HASHES: dict[str, str] = json.loads(AUDIO_HASHES_PATH.read_text(encoding="utf-8"))
+"""Four-digit word number -> hash of NNNN.mp3, for every word with a recording."""
+
 
 def word_image_url(number: int) -> str | None:
     """The 1024 px image URL for a word's recording number, or None if it has none."""
@@ -85,3 +94,13 @@ def _image_url(number: int, variant: Literal["1024", "512"]) -> str | None:
     name = f"{number:04}"
     suffix = "" if variant == "1024" else "-512"
     return f"/media/words/{name}{suffix}.webp?v={MEDIA_HASHES[name][variant]}"
+
+
+def word_audio_url(number: int) -> str | None:
+    """The recording's URL for a word's recording number, or None if it has none."""
+
+    name = f"{number:04}"
+    audio_hash = AUDIO_HASHES.get(name)
+    if audio_hash is None:
+        return None
+    return f"/media/words/{name}.mp3?v={audio_hash}"

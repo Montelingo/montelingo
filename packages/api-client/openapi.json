@@ -1336,6 +1336,7 @@
                 "type": "null"
               }
             ],
+            "description": "The word's recording, an MP3. Null when the word has none.",
             "title": "Audio Url"
           },
           "id": {

@@ -40,12 +40,13 @@ export default async function LessonPage(props: LessonPageProps) {
         key={chapter.id}
         chapterId={chapter.id}
         words={chapter.words.map(
-          ({ id, number, text, imageUrl, imageUrl512 }) => ({
+          ({ id, number, text, imageUrl, imageUrl512, audioUrl }) => ({
             id,
             number,
             text,
             imageUrl,
             imageUrl512,
+            audioUrl,
           }),
         )}
         placeHref={placeHref}

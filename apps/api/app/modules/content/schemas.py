@@ -8,7 +8,7 @@ from pydantic.types import StringConstraints
 from app.schemas.common import ApiSchema, UUIDString
 
 from .domain import WordRead
-from .media import word_image_url, word_image_url_512
+from .media import word_audio_url, word_image_url, word_image_url_512
 
 # Content is identified by its slug, which the API exposes as `id` (ADR 0005).
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]*$")]
@@ -48,7 +48,9 @@ class Word(ApiSchema):
     image_url_512: str | None = Field(
         description="The 512 px picture, for the boards and word cards. Null when image_url is."
     )
-    audio_url: str | None
+    audio_url: str | None = Field(
+        description="The word's recording, an MP3. Null when the word has none."
+    )
 
     @classmethod
     def from_read(cls, word: WordRead) -> Word:
@@ -61,7 +63,7 @@ class Word(ApiSchema):
             note=word.note,
             image_url=word_image_url(word.number),
             image_url_512=word_image_url_512(word.number),
-            audio_url=None,
+            audio_url=word_audio_url(word.number),
         )
 
 

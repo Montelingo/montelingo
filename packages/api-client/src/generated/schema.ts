@@ -938,7 +938,10 @@ export interface components {
         };
         /** Word */
         Word: {
-            /** Audio Url */
+            /**
+             * Audio Url
+             * @description The word's recording, an MP3. Null when the word has none.
+             */
             audio_url: string | null;
             /** Id */
             id: string;
