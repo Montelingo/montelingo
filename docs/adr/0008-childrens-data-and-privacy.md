@@ -13,7 +13,7 @@ Montelingo stores children's data under a grown-up's account: each player's name
 Every table that holds a family's data already cascades from `users` (`ON DELETE CASCADE`), directly or through `learning_profiles`. Two facts from the code shape the decisions below:
 
 - `auth_sessions.last_seen_at` is written when a session is created and never updated, and sessions do not slide (`session_refresh_threshold` is unused). Nothing in the database records when an account was last used.
-- Database dumps exist in three places: `/opt/montelingo/backups` on the server, its mirror on the Hetzner Storage Box, and Hetzner's whole-disk server backups (kept 7 days), which also contain the local dumps.
+- Database dumps exist in three places: each environment's `backups` folder on the server (`/opt/montelingo/<environment>/backups`), its mirror on the Hetzner Storage Box, and Hetzner's whole-disk server backups (kept 7 days), which also contain the local dumps.
 
 ## Decisions
 

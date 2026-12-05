@@ -80,10 +80,11 @@ All Markdown files are formatted with Prettier (`pnpm format:docs` to fix,
 │   ├── architecture/       # API conventions
 │   ├── fastapi-modular-monolith.md
 │   └── frontend-architecture.md
-├── deploy/                 # deploy.sh, compose.sh, backup.sh (run on the server, see docs/deployment.md)
+├── deploy/                 # deploy.sh, compose.sh, backup.sh, purge.sh (run in each environment's folder on the server, see docs/deployment.md)
 ├── compose.yaml
-├── compose.prod.yaml       # staging/production stack: GHCR images, Caddy, no published ports but Caddy's
-├── Caddyfile               # TLS edge for compose.prod.yaml
+├── compose.prod.yaml       # one environment (staging or production): GHCR images, its own database, no published ports
+├── compose.edge.yaml       # the edge stack: one Caddy for every environment, owns ports 80/443
+├── Caddyfile               # Caddy's sites: one per domain, with noindex and basic auth per site
 ├── package.json            # root scripts wrapping pnpm/uv commands; Prettier for Markdown
 ├── pnpm-workspace.yaml     # pnpm workspace (apps/web, packages/*)
 ├── pnpm-lock.yaml
@@ -91,7 +92,8 @@ All Markdown files are formatted with Prettier (`pnpm format:docs` to fix,
 ├── uv.lock
 ├── .python-version         # Python version for uv (local, CI, API image)
 ├── .env.example
-├── .env.production.example # server settings for compose.prod.yaml (real file: /opt/montelingo/.env)
+├── .env.production.example # settings for one environment (real files: /opt/montelingo/{staging,production}/.env)
+├── .env.edge.example       # settings for the edge stack (real file: /opt/montelingo/edge/.env)
 ├── .editorconfig
 ├── .dockerignore
 └── .gitignore

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Runs `docker compose` on the server's stack with the deployed image tag.
+# Runs `docker compose` on this environment's stack with the deployed image tag.
 #
-# Usage, from anywhere:   /opt/montelingo/deploy/compose.sh ps
-#                         /opt/montelingo/deploy/compose.sh logs -f api
+# The environment is the folder this script lives in (its parent), for example
+# /opt/montelingo/staging. Usage, from anywhere:
+#
+#   /opt/montelingo/staging/deploy/compose.sh ps
+#   /opt/montelingo/production/deploy/compose.sh logs -f api
 #
 # deploy.sh records the tag in .image-tag.env, so commands run between deploys
 # use the images that are actually running.

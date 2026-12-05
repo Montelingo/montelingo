@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Deploys one image tag on the server. Run by the Deploy workflow over SSH, or
-# by hand for a rollback:
+# Deploys one image tag to the environment this script lives in (its parent
+# folder, for example /opt/montelingo/staging). Run by the Deploy workflow over
+# SSH, or by hand for a rollback:
 #
-#   IMAGE_TAG=sha-<40-char commit SHA> /opt/montelingo/deploy/deploy.sh
+#   IMAGE_TAG=sha-<40-char commit SHA> /opt/montelingo/staging/deploy/deploy.sh
 #
 # Pulls the images, runs migrations (the `migrate` service runs before the API
 # starts), and waits until every service is healthy. A failed health check
 # fails the deploy; the previous tag stays recorded so it can be redeployed.
+# Only this environment's containers restart; the edge stack's Caddy and the
+# other environment are not touched.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -16,6 +19,19 @@ cd "$root"
 if [[ ! "$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ ]]; then
   echo "deploy.sh: IMAGE_TAG must be sha-<40-char commit SHA>, got '$IMAGE_TAG'" >&2
   exit 1
+fi
+
+if [[ ! -f .env ]]; then
+  echo "deploy.sh: $root/.env is missing (see .env.production.example)" >&2
+  exit 1
+fi
+
+# The web joins the network that the edge stack's Caddy shares with every
+# environment. Creating it here means the first deploy does not depend on the
+# edge stack being up.
+if ! docker network inspect edge > /dev/null 2>&1; then
+  docker network create edge > /dev/null
+  echo "deploy.sh: created the shared docker network 'edge'"
 fi
 
 previous="$(sed -n 's/^IMAGE_TAG=//p' .image-tag.env 2>/dev/null || true)"
