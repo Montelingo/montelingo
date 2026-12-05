@@ -56,6 +56,10 @@ describe("next.config", () => {
     });
   });
 
+  it("keeps a shown page in the router's cache, so going back to it shows no skeleton", () => {
+    expect(nextConfig.experimental?.staleTimes).toEqual({ dynamic: 300 });
+  });
+
   describe("dev request logging", () => {
     it.each([
       "/reset-password",

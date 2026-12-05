@@ -445,18 +445,12 @@ describe("MapHome", () => {
     }
   });
 
-  it("has the map tab current, with Riječi a link to the words", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     renderHome();
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
 
-    expect(within(nav).getByRole("link", { name: "Mapa" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(within(nav).getByRole("link", { name: "Riječi" })).toHaveAttribute(
-      "href",
-      "/play/words",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows no notice and no retry when there is nothing to say", () => {
@@ -518,16 +512,10 @@ describe("MapHome", () => {
 });
 
 describe("MapHome, in English (ADR 0011)", () => {
-  it("names its menu, panel and counters in English", () => {
+  it("names its panel and counters in English", () => {
     window.history.replaceState(null, "", "/play");
     render(<MapHome {...newAccount} notice={null} />, { locale: "en" });
 
-    const menu = screen.getByRole("navigation", { name: "Main menu" });
-    expect(
-      within(menu)
-        .getAllByRole("link")
-        .map((link) => link.textContent),
-    ).toEqual(["Map", "Words", "Prizes", "Me"]);
     expect(
       screen.getByRole("complementary", { name: "Regions" }),
     ).toBeInTheDocument();

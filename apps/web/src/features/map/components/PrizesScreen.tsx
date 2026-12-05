@@ -14,7 +14,7 @@ import {
 } from "../model/prizes";
 import { ChromeIcon } from "./ChromeIcon";
 import { Counter } from "./Counter";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { PlaceStickerArt } from "./PlaceCloseUp";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
@@ -57,7 +57,7 @@ export function PrizesScreen({
         </div>
       </div>
       <div className="flex flex-col lg:items-center lg:pb-5">
-        <MapBottomNav current="prizes" />
+        <BottomNavRoom />
       </div>
     </div>
   );

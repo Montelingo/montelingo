@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -24,20 +24,12 @@ function renderMe(me: Partial<MeData> = {}) {
 }
 
 describe("MeScreen", () => {
-  it("shows Ja as the current tab, with the other tabs still there", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     renderMe();
 
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
-    const me = within(nav).getByRole("link", { name: "Ja" });
-    expect(me).toHaveAttribute("href", "/play/me");
-    expect(me).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: "Mapa" })).not.toHaveAttribute(
-      "aria-current",
-    );
-    expect(within(nav).getByRole("link", { name: "Nagrade" })).toHaveAttribute(
-      "href",
-      "/play/prizes",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("is headed by the child's name, with their title and buddy", () => {

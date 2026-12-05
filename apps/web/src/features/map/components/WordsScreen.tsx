@@ -16,7 +16,7 @@ import type { PracticeGameId } from "../model/progress";
 import type { WordsData } from "../model/words";
 import { ChromeIcon } from "./ChromeIcon";
 import { GAME_ART } from "./GamesArea";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { PlaceWords } from "./PlaceWords";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
@@ -91,7 +91,7 @@ export function WordsScreen({ words, avatar, needsRetry }: WordsData) {
         </div>
       </div>
       <div className="flex flex-col lg:items-center lg:pb-5">
-        <MapBottomNav current="words" />
+        <BottomNavRoom />
       </div>
     </div>
   );

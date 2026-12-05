@@ -23,6 +23,7 @@ export { HeartNotice } from "./components/HeartNotice";
 export { hasResultNotice, ResultNotice } from "./components/ResultNotice";
 export { SaveNotice, type SaveNoticeProps } from "./components/SaveNotice";
 export { SoundToggle } from "./components/SoundToggle";
+export { TabBar } from "./components/TabBar";
 export { WordsScreen } from "./components/WordsScreen";
 export { WordsScreenSkeleton } from "./components/WordsScreenSkeleton";
 export {

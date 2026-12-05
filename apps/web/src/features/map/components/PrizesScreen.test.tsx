@@ -145,26 +145,12 @@ describe("PrizesScreen", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows Nagrade as the current tab, with Mapa linking back to the map", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     renderPrizes();
 
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
-    expect(within(nav).getByRole("link", { name: "Nagrade" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    const map = within(nav).getByRole("link", { name: "Mapa" });
-    expect(map).toHaveAttribute("href", "/play");
-    expect(map).not.toHaveAttribute("aria-current");
-  });
-
-  it("links Riječi to the words", () => {
-    renderPrizes();
-
-    expect(screen.getByRole("link", { name: "Riječi" })).toHaveAttribute(
-      "href",
-      "/play/words",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("offers a retry when progress failed", () => {

@@ -55,13 +55,12 @@ const NO_WORDS: WordsData = {
 };
 
 describe("WordsScreen", () => {
-  it("shows Riječi as the current tab", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     render(<WordsScreen {...TWO_PLACES} />);
 
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
-    const words = within(nav).getByRole("link", { name: "Riječi" });
-    expect(words).toHaveAttribute("href", "/play/words");
-    expect(words).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("is headed Moje riječi, with every word counted in the badge", () => {
@@ -175,10 +174,6 @@ describe("WordsScreen", () => {
       screen.queryByRole("group", { name: "Vježbaj" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Sljedeće mjesto/)).not.toBeInTheDocument();
-    // The bottom nav stays.
-    expect(
-      screen.getByRole("navigation", { name: "Glavni meni" }),
-    ).toBeInTheDocument();
   });
 
   it("offers a retry, and neither words nor the empty state, when the words failed", () => {

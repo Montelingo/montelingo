@@ -1,8 +1,8 @@
 import { SkeletonScreen } from "@/components/ui/SkeletonScreen";
 
 // Stands in for MeScreen while /play/me loads: the cream page, with blocks
-// where the buddy's ring, the name, the title, the four tiles, the grown-ups
-// row and the bottom nav will be. `data-map-screen` drops LearnerShell's Back
+// where the buddy's ring, the name, the title, the four tiles and the
+// grown-ups row will be. The bottom nav (TabBar) stays on screen over it. `data-map-screen` drops LearnerShell's Back
 // and Home bar here too, as on the screen itself.
 export function MeScreenSkeleton() {
   return (
@@ -26,7 +26,6 @@ export function MeScreenSkeleton() {
             </div>
             <div className="h-20 rounded-kid-xl bg-white" />
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-24 rounded-t-kid-lg bg-white lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-bottom-nav lg:-translate-x-1/2 lg:rounded-kid-lg" />
         </div>
       </SkeletonScreen>
     </div>
