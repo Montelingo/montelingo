@@ -78,7 +78,7 @@ memory game by its URL, so the server renders it, and checks that both cards of
 a pair show the same picture and that both games save. After a reload the lesson is done, the memory game has a star
 and Obala's map shows Budva in progress. Right after the match game is saved,
 Back to the chapter shows it completed, and the learner bar's Back link to
-Budva, which the router has cached since the lesson, shows "2 of 3 done": the
+Budva, which the router has cached since the lesson, shows "2 od 3 urađeno": the
 place picks up the save without a reload (#225). The same account checks the Riječi tab
 (#236): before the lesson it shows the empty state, whose "Na mapu" leads to the
 map, and Sastavi riječi by its URL says there are no words to learn from yet

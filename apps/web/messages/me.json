@@ -241,11 +241,55 @@
     "notices": {
       "lockedRegion": "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
       "lockedPlace": "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega."
-    }
+    },
+    "pageTitle": "Mapa",
+    "inRegion": "Regija: <link>{name}</link>",
+    "inPlace": "Mjesto: <link>{name}</link>",
+    "chapters": "Poglavlja",
+    "words": "Riječi",
+    "wordCount": "{count, plural, one {# riječ} few {# riječi} other {# riječi}}",
+    "chapterBadge": {
+      "start": "Počni ovdje",
+      "allDone": "Sve urađeno",
+      "someDone": "{done} od {total} urađeno"
+    },
+    "games": "Igre",
+    "lessonAndGames": "{chapter}: lekcija i igre",
+    "gamesNotLoaded": "Igre se nisu učitale.",
+    "gameStates": {
+      "locked": "Prvo pogledaj lekciju",
+      "available": "Spremno za igru",
+      "completed": "Završeno"
+    },
+    "lessonStates": {
+      "todo": "Počni ovdje",
+      "done": "Urađeno",
+      "unknown": "Pogledaj"
+    },
+    "levelCard": {
+      "placeOf": "<word>{region}</word> · mjesto {order}",
+      "close": "Zatvori",
+      "go": "Kreni!",
+      "stars": "Zvjezdice: {stars} od {total}",
+      "starsNotLoaded": "Zvjezdice: nije učitano"
+    },
+    "save": {
+      "failed": "Ovo još nije sačuvano.",
+      "saving": "Čuvam…",
+      "saved": "Sačuvano!",
+      "retry": "Pokušaj ponovo"
+    },
+    "heartsEarned": "{count, plural, one {+# srce} other {+# srca}}",
+    "nextActivity": "Sljedeće"
   },
   "common": {
     "loading": "Učitavam…",
     "notLoaded": "nije učitano",
     "pageLoading": "Učitava se…"
+  },
+  "activities": {
+    "lesson": "Lekcija",
+    "memory": "Memorija",
+    "match": "Spoji riječi"
   }
 }

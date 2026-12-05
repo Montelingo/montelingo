@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -11,6 +11,8 @@ import {
   vi,
 } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { serveApi } from "../../../test-api";
 import ChapterPage, { generateMetadata } from "./page";
@@ -79,7 +81,9 @@ describe("ChapterPage", () => {
   ])(
     "shows %s: its games in the server's states, the next one marked, and its words",
     async (id, title, games) => {
-      render(await ChapterPage(pageProps("central", "podgorica", id)));
+      render(await ChapterPage(pageProps("central", "podgorica", id)), {
+        locale: "en",
+      });
 
       expect(
         screen.getByRole("heading", { level: 1, name: title }),

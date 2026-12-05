@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import type { MapData } from "../model/map-view";
 import type { MapNotice } from "../model/notices";
 import { needsProgressRetry } from "../model/screens";
@@ -19,9 +21,10 @@ export function MapHome({
   hearts,
   notice,
 }: MapHomeProps) {
+  const t = useTranslations("map");
   return (
     <MapScreen
-      title="Mapa"
+      title={t("pageTitle")}
       regions={regions}
       places={places}
       explorer={explorer}

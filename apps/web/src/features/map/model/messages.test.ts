@@ -19,6 +19,7 @@ function mapT(locale: Locale) {
       t.markup("finishFirst", { id, name, word }),
     placesDone: (completed: number, total: number) =>
       t("placesDone", { completed, total }),
+    wordCount: (count: number) => t("wordCount", { count }),
   };
 }
 
@@ -64,5 +65,22 @@ describe("a region's places done", () => {
     expect(mapT("me").placesDone(2, 6)).toBe("2 od 6 mjesta");
     expect(mapT("en").placesDone(2, 6)).toBe("2 of 6 places");
     expect(mapT("en").placesDone(0, 1)).toBe("0 of 1 place");
+  });
+});
+
+describe("a chapter's word count (ICU plurals)", () => {
+  it.each([
+    [1, "1 riječ"],
+    [2, "2 riječi"],
+    [5, "5 riječi"],
+    [11, "11 riječi"],
+    [21, "21 riječ"],
+  ])("counts %i words in Montenegrin", (count, text) => {
+    expect(mapT("me").wordCount(count)).toBe(text);
+  });
+
+  it("counts them in English", () => {
+    expect(mapT("en").wordCount(1)).toBe("1 word");
+    expect(mapT("en").wordCount(10)).toBe("10 words");
   });
 });

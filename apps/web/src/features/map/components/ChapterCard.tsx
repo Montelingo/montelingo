@@ -1,5 +1,6 @@
 import { StarIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { WordImage } from "@/components/ui/WordImage";
@@ -29,6 +30,7 @@ type ChapterCardProps = {
 // chapter is never locked, so the card always opens, also when progress has no
 // state for it.
 export function ChapterCard({ chapter, href }: ChapterCardProps) {
+  const t = useTranslations("map");
   const { title, words, chapterState } = chapter;
   return (
     <Link
@@ -73,7 +75,7 @@ export function ChapterCard({ chapter, href }: ChapterCardProps) {
         <span className="sr-only">, </span>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <span className="text-lg text-kid-muted">
-            {words.length} {words.length === 1 ? "word" : "words"}
+            {t("wordCount", { count: words.length })}
           </span>
           {chapterState !== null ? (
             <>
@@ -88,12 +90,15 @@ export function ChapterCard({ chapter, href }: ChapterCardProps) {
 }
 
 function ProgressBadge({ state }: { state: ChapterState }) {
+  const t = useTranslations("map.chapterBadge");
   const { done, total } = chapterSteps(state);
   if (done === 0) {
-    return <TileBadge state="available" label="Start here" />;
+    return <TileBadge state="available" label={t("start")} />;
   }
   if (done === total) {
-    return <TileBadge state="completed" label="All done" Icon={StarIcon} />;
+    return <TileBadge state="completed" label={t("allDone")} Icon={StarIcon} />;
   }
-  return <TileBadge state="in-progress" label={`${done} of ${total} done`} />;
+  return (
+    <TileBadge state="in-progress" label={t("someDone", { done, total })} />
+  );
 }

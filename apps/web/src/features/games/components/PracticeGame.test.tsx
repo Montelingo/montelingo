@@ -1,10 +1,12 @@
 import { createApiClient } from "@app/api-client";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { GameId } from "@/features/map";
 import { endNavigation } from "@/lib/navigation-progress";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { type PracticePlace, PRACTICE_ROUNDS } from "../model/practice";
 import { RIGHT_DELAY_MS, SETTLE_DELAY_MS } from "./MatchGame";

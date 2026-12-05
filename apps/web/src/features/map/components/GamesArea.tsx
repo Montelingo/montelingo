@@ -4,6 +4,7 @@ import {
   Squares2X2Icon,
   StarIcon,
 } from "@heroicons/react/24/solid";
+import { useTranslations } from "next-intl";
 import { type ComponentProps, useId } from "react";
 
 import { cn } from "@/lib/cn";
@@ -15,7 +16,6 @@ import {
   type ChapterState,
   type GameId,
   type GameState,
-  LOCKED_GAME_MESSAGE,
   nextActivity,
   type WithChapterState,
 } from "../model/progress";
@@ -34,14 +34,12 @@ export type GamesAreaProps = {
 };
 
 type CardProps = ComponentProps<typeof ActivityCard>;
-type Activity = Pick<CardProps, "title" | "ActivityIcon" | "fill">;
-type StateLook = Pick<CardProps, "state" | "label" | "Icon">;
+type Activity = Pick<CardProps, "ActivityIcon" | "fill">;
+// A state's look; its words are the catalogs' (`map.gameStates`,
+// `map.lessonStates`).
+type StateLook = Pick<CardProps, "state" | "Icon">;
 
-const LESSON: Activity = {
-  title: "Lesson",
-  ActivityIcon: BookOpenIcon,
-  fill: "bg-kid-yellow",
-};
+const LESSON: Activity = { ActivityIcon: BookOpenIcon, fill: "bg-kid-yellow" };
 
 /** Each game's icon and fill, on a chapter's card and on Riječi's Vježbaj. */
 export const GAME_ART: Record<
@@ -52,27 +50,22 @@ export const GAME_ART: Record<
   match: { ActivityIcon: PuzzlePieceIcon, fill: "bg-kid-land" },
 };
 
-const GAMES: Record<GameId, Activity> = {
-  memory: { title: "Memory", ...GAME_ART.memory },
-  match: { title: "Match", ...GAME_ART.match },
-};
-
 // A game in the server's state. Each game state is drawn as the tile state of
 // the same name.
 const GAME_STATES: Record<GameState, StateLook> = {
-  locked: { state: "locked", label: LOCKED_GAME_MESSAGE },
-  available: { state: "available", label: "Ready to play" },
-  completed: { state: "completed", label: "Completed", Icon: StarIcon },
+  locked: { state: "locked" },
+  available: { state: "available" },
+  completed: { state: "completed", Icon: StarIcon },
 };
 
 const LESSON_STATES: Record<ChapterState["lesson"], StateLook> = {
-  todo: { state: "available", label: "Start here" },
-  done: { state: "completed", label: "Done" },
+  todo: { state: "available" },
+  done: { state: "completed" },
 };
 
 // The lesson when progress has no state for its chapter: it is never locked,
 // so it still opens, without claiming it is seen or not.
-const LESSON_STATE_UNKNOWN: StateLook = { state: "available", label: "Watch" };
+const LESSON_STATE_UNKNOWN: StateLook = { state: "available" };
 
 // A chapter's lesson and games, a labelled region above its words: a card
 // each, in the state the server sent. The lesson's card always links to the
@@ -84,6 +77,7 @@ const LESSON_STATE_UNKNOWN: StateLook = { state: "available", label: "Watch" };
 // load, with nothing that looks locked or open. One card, the chapter's next
 // step (nextActivity), carries the "Next" mark (#344).
 export function GamesArea({ location, chapter }: GamesAreaProps) {
+  const t = useTranslations();
   const titleId = useId();
   const { chapterState } = chapter;
   const ids = [location.regionId, location.id, chapter.id] as const;
@@ -94,22 +88,26 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
         id={titleId}
         className={cn(fredoka.className, "text-2xl font-semibold text-kid-ink")}
       >
-        Games
+        {t("map.games")}
       </h2>
-      <LockedNudgeArea message={LOCKED_GAME_MESSAGE}>
+      <LockedNudgeArea message={t("map.gameStates.locked")}>
         {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from a <ul> whose list-style is none (Tailwind's preflight), so the role is restated */}
         <ul
           role="list"
-          aria-label={`${chapter.title} lesson and games`}
+          aria-label={t("map.lessonAndGames", { chapter: chapter.title })}
           className="grid gap-4 sm:grid-cols-3"
         >
           <li className="flex min-w-0">
             <NudgeTarget>
               <ActivityCard
                 {...LESSON}
+                title={t("activities.lesson")}
                 {...(chapterState === null
                   ? LESSON_STATE_UNKNOWN
                   : LESSON_STATES[chapterState.lesson])}
+                label={t(
+                  `map.lessonStates.${chapterState?.lesson ?? "unknown"}`,
+                )}
                 href={lessonPath(...ids)}
                 isNext={next === "lesson"}
               />
@@ -118,8 +116,10 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
           {chapterState?.games.map(({ id, state }) => (
             <li key={id} className="flex min-w-0">
               <ActivityCard
-                {...GAMES[id]}
+                {...GAME_ART[id]}
+                title={t(`activities.${id}`)}
                 {...GAME_STATES[state]}
+                label={t(`map.gameStates.${state}`)}
                 href={state === "locked" ? null : gamePath(...ids, id)}
                 isNext={next === id}
               />
@@ -128,7 +128,7 @@ export function GamesArea({ location, chapter }: GamesAreaProps) {
         </ul>
       </LockedNudgeArea>
       {chapterState === null ? (
-        <p className="text-lg text-kid-ink">Its games did not load.</p>
+        <p className="text-lg text-kid-ink">{t("map.gamesNotLoaded")}</p>
       ) : null}
     </section>
   );

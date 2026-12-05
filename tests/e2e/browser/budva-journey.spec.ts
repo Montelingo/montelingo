@@ -134,7 +134,7 @@ test("a new learner reaches Budva's first words, and a grown-up opens the grown-
   });
 
   await test.step("open Na plaži from its card", async () => {
-    const chapters = page.getByRole("list", { name: "Chapters" });
+    const chapters = page.getByRole("list", { name: "Poglavlja" });
     await expect(chapters.getByRole("link")).toHaveCount(2);
     await chapters.getByRole("link", { name: /^Na plaži/ }).click();
 
@@ -145,15 +145,15 @@ test("a new learner reaches Budva's first words, and a grown-up opens the grown-
   });
 
   await test.step("see Na plaži's 10 words", async () => {
-    const words = page.getByRole("list", { name: "Words" });
+    const words = page.getByRole("list", { name: "Riječi" });
     await expect(words.getByRole("listitem")).toHaveCount(10);
     await expect(words.locator("figcaption")).toHaveText(NA_PLAZI_WORDS);
   });
 
   await test.step("go Back from the lesson to the chapter", async () => {
     await page
-      .getByRole("list", { name: "Na plaži lesson and games" })
-      .getByRole("link", { name: /^Lesson/ })
+      .getByRole("list", { name: "Na plaži: lekcija i igre" })
+      .getByRole("link", { name: /^Lekcija/ })
       .click();
     await expect(page).toHaveURL("/play/coast/budva/budva-beach/lesson");
 

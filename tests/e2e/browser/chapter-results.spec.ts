@@ -30,13 +30,13 @@ const STAR_PATH = "M10.788 3.21";
 
 /** Na plaži's lesson and games, on its chapter's screen. */
 function naPlazi(page: Page) {
-  return page.getByRole("list", { name: "Na plaži lesson and games" });
+  return page.getByRole("list", { name: "Na plaži: lekcija i igre" });
 }
 
 /** Na plaži's card, on Budva's screen. */
 function naPlaziCard(page: Page) {
   return page
-    .getByRole("list", { name: "Chapters" })
+    .getByRole("list", { name: "Poglavlja" })
     .getByRole("link", { name: /^Na plaži/ });
 }
 
@@ -52,7 +52,7 @@ async function openNaPlazi(page: Page) {
  * the comma, so any is matched.
  */
 function card(title: string, state: string, isNext = false): RegExp {
-  const next = isNext ? "\\s*,\\s*Next" : "";
+  const next = isNext ? "\\s*,\\s*Sljedeće" : "";
   return new RegExp(`^${title}\\s*,\\s*${state}${next}$`);
 }
 
@@ -267,23 +267,23 @@ function learnerBack(page: Page) {
  */
 async function expectLessonNextAndMemoryLocked(page: Page) {
   const lesson = naPlazi(page).getByRole("link", {
-    name: card("Lesson", "Start here", true),
+    name: card("Lekcija", "Počni ovdje", true),
   });
   await expect(lesson).toBeVisible();
-  await expect(lesson.getByText("Next", { exact: true })).toBeInViewport();
+  await expect(lesson.getByText("Sljedeće", { exact: true })).toBeInViewport();
 
   const memory = naPlazi(page)
     .getByRole("listitem")
-    .filter({ hasText: "Memory" });
-  await expect(memory).toContainText("First watch the lesson");
+    .filter({ hasText: "Memorija" });
+  await expect(memory).toContainText("Prvo pogledaj lekciju");
   await expect(memory.getByRole("link")).toHaveCount(0);
   // aria-disabled, so Playwright would wait for it to be enabled: forced,
   // as a child's tap does not wait.
   await memory.getByRole("button").click({ force: true });
   await expect(page).toHaveURL(NA_PLAZI);
   await expect(
-    page.getByRole("region", { name: "Games" }).getByRole("status"),
-  ).toHaveText("First watch the lesson");
+    page.getByRole("region", { name: "Igre" }).getByRole("status"),
+  ).toHaveText("Prvo pogledaj lekciju");
 }
 
 /** The learner's progress, as `GET /progress` answers it. */
@@ -374,12 +374,12 @@ async function newLearnerOnNaPlazi(page: Page) {
   await openNaPlazi(page);
   await expect(
     naPlazi(page).getByRole("link", {
-      name: card("Lesson", "Start here", true),
+      name: card("Lekcija", "Počni ovdje", true),
     }),
   ).toBeVisible();
-  await expect(naPlazi(page).getByRole("link", { name: /^Match/ })).toHaveCount(
-    0,
-  );
+  await expect(
+    naPlazi(page).getByRole("link", { name: /^Spoji riječi/ }),
+  ).toHaveCount(0);
 }
 
 /**
@@ -388,7 +388,7 @@ async function newLearnerOnNaPlazi(page: Page) {
  */
 async function watchLesson(page: Page) {
   await naPlazi(page)
-    .getByRole("link", { name: /^Lesson/ })
+    .getByRole("link", { name: /^Lekcija/ })
     .click();
   await expect(page).toHaveURL(`${BUDVA}/budva-beach/lesson`);
 
@@ -405,7 +405,7 @@ async function watchLesson(page: Page) {
 /** From Na plaži's screen, every round of its match game, to "Bravo!". */
 async function playMatch(page: Page) {
   await naPlazi(page)
-    .getByRole("link", { name: /^Match/ })
+    .getByRole("link", { name: /^Spoji riječi/ })
     .click();
   await expect(page).toHaveURL(`${BUDVA}/budva-beach/match`);
 
@@ -532,22 +532,24 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await learnerBack(page).click();
     await expect(page).toHaveURL(NA_PLAZI);
     await expect(
-      naPlazi(page).getByRole("link", { name: card("Lesson", "Done") }),
+      naPlazi(page).getByRole("link", { name: card("Lekcija", "Urađeno") }),
     ).toBeVisible();
     await expect(
       naPlazi(page).getByRole("link", {
-        name: card("Memory", "Ready to play", true),
+        name: card("Memorija", "Spremno za igru", true),
       }),
     ).toBeVisible();
     await expect(
-      naPlazi(page).getByRole("link", { name: card("Match", "Ready to play") }),
+      naPlazi(page).getByRole("link", {
+        name: card("Spoji riječi", "Spremno za igru"),
+      }),
     ).toBeVisible();
   });
 
   await test.step("back on the place, the chapter has one step done", async () => {
     await learnerBack(page).click();
     await expect(page).toHaveURL(BUDVA);
-    await expect(naPlaziCard(page)).toContainText("1 of 3 done");
+    await expect(naPlaziCard(page)).toContainText("1 od 3 urađeno");
     await openNaPlazi(page);
   });
 
@@ -652,7 +654,9 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await page.goBack();
     await expect(page).toHaveURL(NA_PLAZI);
     await expect(
-      naPlazi(page).getByRole("link", { name: card("Match", "Completed") }),
+      naPlazi(page).getByRole("link", {
+        name: card("Spoji riječi", "Završeno"),
+      }),
     ).toBeVisible();
   });
 
@@ -660,7 +664,7 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
   await test.step("by a link to the place visited before, it shows the game too (#225)", async () => {
     await learnerBack(page).click();
     await expect(page).toHaveURL(BUDVA);
-    await expect(naPlaziCard(page)).toContainText("2 of 3 done");
+    await expect(naPlaziCard(page)).toContainText("2 od 3 urađeno");
   });
 
   await test.step("play the memory game, opened by its URL: it saves, and its Bravo's yellow Spoji riječi leads to Match (#372)", async () => {
@@ -681,10 +685,10 @@ test("the lesson opens the games, both games are saved, Riječi lists and practi
     await page.reload();
 
     await expect(
-      naPlazi(page).getByRole("link", { name: card("Lesson", "Done") }),
+      naPlazi(page).getByRole("link", { name: card("Lekcija", "Urađeno") }),
     ).toBeVisible();
     const memory = naPlazi(page).getByRole("link", {
-      name: card("Memory", "Completed"),
+      name: card("Memorija", "Završeno"),
     });
     await expect(memory).toBeVisible();
     await expect(memory.locator(`path[d^="${STAR_PATH}"]`)).toBeVisible();

@@ -1,7 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { LocationDetail } from "../model/content";
 import {
@@ -66,8 +68,9 @@ const tivatWithPicture = openChapter("coast", {
   })),
 });
 
-function renderScreen(data: ChapterScreenData) {
-  return render(<ChapterScreen {...data} />);
+function renderScreen(data: ChapterScreenData, locale: "me" | "en" = "en") {
+  // These tests read the English copy; one below checks the Montenegrin.
+  return render(<ChapterScreen {...data} />, { locale });
 }
 
 function words() {
@@ -236,5 +239,23 @@ describe("ChapterScreen", () => {
     const { container } = renderScreen(data);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("ChapterScreen, in Montenegrin", () => {
+  it("names its place, games and words in Montenegrin", () => {
+    renderScreen(tivat, "me");
+
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent === "Mjesto: Tivat",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tivat" })).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+    expect(screen.getByRole("heading", { name: "Igre" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Riječi" })).toBeInTheDocument();
   });
 });

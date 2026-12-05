@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import {
@@ -33,9 +34,6 @@ type ActivityCardProps = {
    */
   isNext?: boolean;
 };
-
-/** The next card's ribbon, and the end of its accessible name. */
-export const NEXT_ACTIVITY_LABEL = "Next";
 
 // One of a chapter's lesson and games, as a big card: its picture, its name
 // and its state as a badge, so the state never rests on colour alone. A card
@@ -100,6 +98,7 @@ export function ActivityCard({
 // where motion is allowed, and a "Next" ribbon on the top edge. The ribbon
 // ends the card's accessible name ("Lesson, Start here, Next").
 function NextMark() {
+  const t = useTranslations("map");
   return (
     <>
       <span
@@ -110,7 +109,7 @@ function NextMark() {
       <span className="sr-only">, </span>
       <span className="absolute -top-3.5 right-4 inline-flex items-center gap-1 rounded-badge border-2 border-kid-ink bg-kid-yellow px-2.5 py-0.5 text-sm font-semibold text-kid-ink">
         <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
-        {NEXT_ACTIVITY_LABEL}
+        {t("nextActivity")}
       </span>
     </>
   );

@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { toMapData } from "../model/map-view";
 import {
@@ -33,9 +35,11 @@ beforeAll(() => {
 
 const map = toMapData(seedRegionDetails(), newAccountProgress());
 
-function renderAt(url: string) {
+function renderAt(url: string, locale: "me" | "en" = "me") {
   window.history.replaceState(null, "", url);
-  return render(<LevelCard regions={map.regions} places={map.places} />);
+  return render(<LevelCard regions={map.regions} places={map.places} />, {
+    locale,
+  });
 }
 
 afterEach(() => {
@@ -127,5 +131,29 @@ describe("LevelCard", () => {
     const { container } = renderAt("/play/coast?place=budva");
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LevelCard, in English (ADR 0011)", () => {
+  it("is in English, only the region and place names marked Montenegrin", () => {
+    renderAt("/play?place=budva", "en");
+
+    const dialog = screen.getByRole("dialog", { name: "Budva" });
+    const line = within(dialog).getByText(
+      (_, element) =>
+        element?.tagName === "SPAN" &&
+        element.textContent === "Obala · place 1",
+    );
+    expect(line).not.toHaveAttribute("lang");
+    expect(within(line).getByText("Obala")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "Close" }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("link", { name: "Let’s go!" }),
+    ).toBeInTheDocument();
   });
 });
