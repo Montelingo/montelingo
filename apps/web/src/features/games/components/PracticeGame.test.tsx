@@ -196,7 +196,7 @@ describe("PracticeGame", () => {
     renderPractice("memory");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memory" }),
+      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memorija" }),
     ).toBeInTheDocument();
     // more, riba (Budva's), kuća and mačka: four pairs.
     expect(
@@ -248,9 +248,7 @@ describe("PracticeGame", () => {
     renderPractice("memory", null);
 
     expect(
-      screen.getByText(
-        "This game didn’t load. Something went wrong on our side.",
-      ),
+      screen.getByText("Ova igra se nije učitala. Nešto nije u redu kod nas."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Nazad na riječi" }),

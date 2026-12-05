@@ -198,7 +198,10 @@
   "learner": {
     "welcomeFrame": {
       "tagline": "Little explorers, big words"
-    }
+    },
+    "label": "Learner",
+    "back": "Back",
+    "home": "Home"
   },
   "map": {
     "states": {
@@ -342,5 +345,38 @@
     "memory": "Memory",
     "match": "Match",
     "spell": "Spell it"
+  },
+  "games": {
+    "backToPlace": "Back to the place",
+    "backToWords": "Back to the words",
+    "playAgain": "Play again",
+    "roadOpen": "A new road is open!",
+    "bravo": "Great job!",
+    "bravoName": "Great job, {name}!",
+    "newSticker": "New sticker",
+    "stars": "{count, plural, one {+# star} other {+# stars}}",
+    "wordsLearned": "You learned {count, plural, one {# new word} other {# new words}}.",
+    "practiceTitle": "Practise: {game}",
+    "gameTitle": "{game}: <word>{chapter}</word>",
+    "unavailable": {
+      "locked": "First watch the lesson. Then you can play.",
+      "watchLesson": "Watch the lesson",
+      "notLoaded": "This game didn’t load. Something went wrong on our side.",
+      "noPictures": "This game’s pictures are coming soon.",
+      "tooFewWords": "Learn more words, then come back!"
+    },
+    "allPairs": "You found every pair!",
+    "allWords": "You found every word!",
+    "pageTitle": "{game}: {chapter}"
+  },
+  "lesson": {
+    "done": "Now it’s time to play!",
+    "play": "Play!",
+    "watchAgain": "Watch again",
+    "readAloud": "Read each word aloud to your child.",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Continue",
+    "position": "<word>{text}</word>, {index} of {count}"
   }
 }

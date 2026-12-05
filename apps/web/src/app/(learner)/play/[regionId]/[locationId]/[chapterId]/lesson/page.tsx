@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { ChapterLesson } from "@/features/lessons";
 import { CONTENT_LANG } from "@/features/map/edge";
@@ -18,7 +19,13 @@ export async function generateMetadata(
   props: LessonPageProps,
 ): Promise<Metadata> {
   const { chapter } = await loadLesson(props);
-  return { title: `Lesson: ${chapter.title}` };
+  const t = await getTranslations();
+  return {
+    title: t("games.pageTitle", {
+      game: t("activities.lesson"),
+      chapter: chapter.title,
+    }),
+  };
 }
 
 // A chapter's lesson (ADR 0006). The gate renders the not-found page for an
@@ -29,12 +36,17 @@ export async function generateMetadata(
 // is its h2. Reaching the last card records the lesson as seen (#136), and
 // its "Igraj!" leads to the chapter's Memory game (#342).
 export default async function LessonPage(props: LessonPageProps) {
+  const t = await getTranslations();
   const { chapter, placeHref, learnerName, firstGameHref } =
     await loadLesson(props);
   return (
     <>
       <h1 className="sr-only">
-        Lesson: <span lang={CONTENT_LANG}>{chapter.title}</span>
+        {t.rich("games.gameTitle", {
+          game: t("activities.lesson"),
+          chapter: chapter.title,
+          word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
+        })}
       </h1>
       <ChapterLesson
         key={chapter.id}

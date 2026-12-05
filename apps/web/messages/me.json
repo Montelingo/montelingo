@@ -198,7 +198,10 @@
   "learner": {
     "welcomeFrame": {
       "tagline": "Mali istraživači, velike riječi"
-    }
+    },
+    "label": "Navigacija",
+    "back": "Nazad",
+    "home": "Početna"
   },
   "map": {
     "states": {
@@ -342,5 +345,38 @@
     "memory": "Memorija",
     "match": "Spoji riječi",
     "spell": "Sastavi riječi"
+  },
+  "games": {
+    "backToPlace": "Nazad na mjesto",
+    "backToWords": "Nazad na riječi",
+    "playAgain": "Igraj ponovo",
+    "roadOpen": "Otvorio se put!",
+    "bravo": "Bravo!",
+    "bravoName": "Bravo, {name}!",
+    "newSticker": "Nova naljepnica",
+    "stars": "{count, plural, one {+# zvjezdica} few {+# zvjezdice} other {+# zvjezdica}}",
+    "wordsLearned": "Sad znaš još {count, plural, one {# novu riječ} few {# nove riječi} other {# novih riječi}}.",
+    "practiceTitle": "Vježbaj: {game}",
+    "gameTitle": "{game}: <word>{chapter}</word>",
+    "unavailable": {
+      "locked": "Prvo pogledaj lekciju. Onda možeš igrati.",
+      "watchLesson": "Pogledaj lekciju",
+      "notLoaded": "Ova igra se nije učitala. Nešto nije u redu kod nas.",
+      "noPictures": "Slike za ovu igru stižu uskoro.",
+      "tooFewWords": "Nauči još riječi pa se vrati!"
+    },
+    "allPairs": "Svi parovi su pronađeni!",
+    "allWords": "Sve riječi su pronađene!",
+    "pageTitle": "{game}: {chapter}"
+  },
+  "lesson": {
+    "done": "Sad je vrijeme za igru!",
+    "play": "Igraj!",
+    "watchAgain": "Pogledaj ponovo",
+    "readAloud": "Pročitajte djetetu svaku riječ naglas.",
+    "start": "Počni",
+    "pause": "Pauza",
+    "resume": "Nastavi",
+    "position": "<word>{text}</word>, {index} od {count}"
   }
 }

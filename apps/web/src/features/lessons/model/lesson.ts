@@ -124,14 +124,3 @@ export function isFirstCard(state: LessonState, wordCount: number): boolean {
 export function isLastCard(state: LessonState, wordCount: number): boolean {
   return cardIndex(state, wordCount) === wordCount * CARDS_PER_WORD - 1;
 }
-
-/**
- * The word's place in the lesson, as screen readers hear it: "3 od 10", the
- * same on its picture and on its word.
- */
-export function cardPositionLabel(
-  state: LessonState,
-  wordCount: number,
-): string {
-  return `${currentCard(state, wordCount).wordIndex + 1} od ${wordCount}`;
-}

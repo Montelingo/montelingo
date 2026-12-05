@@ -1,7 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { LearnerShell } from "./LearnerShell";
 
@@ -38,12 +40,12 @@ describe("LearnerShell", () => {
     renderShell("/play/kotor");
 
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
-    const nav = screen.getByRole("navigation", { name: "Learner" });
-    expect(within(nav).getByRole("link", { name: "Back" })).toHaveAttribute(
+    const nav = screen.getByRole("navigation", { name: "Navigacija" });
+    expect(within(nav).getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       "/play",
     );
-    expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Početna" })).toHaveAttribute(
       "href",
       "/play",
     );
@@ -52,11 +54,11 @@ describe("LearnerShell", () => {
   it("leads out of the area from the map", () => {
     renderShell("/play");
 
-    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -72,9 +74,9 @@ describe("LearnerShell", () => {
     );
 
     await user.tab();
-    expect(screen.getByRole("link", { name: "Back" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Nazad" })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("link", { name: "Old Town" })).toHaveFocus();
   });
@@ -87,4 +89,20 @@ describe("LearnerShell", () => {
       expect(await axe(container)).toHaveNoViolations();
     },
   );
+});
+
+describe("LearnerShell, in English (ADR 0011)", () => {
+  it("names its controls in English", () => {
+    usePathname.mockReturnValue("/play/coast");
+    render(
+      <LearnerShell homeHref="/play" exitHref="/">
+        <h1>Your map</h1>
+      </LearnerShell>,
+      { locale: "en" },
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Learner" });
+    expect(within(nav).getByRole("link", { name: "Back" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Home" })).toBeInTheDocument();
+  });
 });

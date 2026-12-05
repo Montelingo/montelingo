@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { serveApi } from "../../../../test-api";
 import LessonPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real gate runs, over the fake API in play/test-api.ts. With Podgorica
 // open, "Kod kuće"'s lesson is done and "U kuhinji"'s is not, its games
@@ -67,7 +74,7 @@ describe("LessonPage", () => {
     await renderPage("podgorica-home");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Lesson: Kod kuće" }),
+      screen.getByRole("heading", { level: 1, name: "Lekcija: Kod kuće" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Kod kuće")).toHaveAttribute("lang", "sr-Latn-ME");
     expect(screen.getByRole("img", { name: "riječ 101" })).toBeInTheDocument();
@@ -81,7 +88,7 @@ describe("LessonPage", () => {
     await renderPage("podgorica-kitchen");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Lesson: U kuhinji" }),
+      screen.getByRole("heading", { level: 1, name: "Lekcija: U kuhinji" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("riječ 141, 1 od 10");
   });
@@ -158,7 +165,7 @@ describe("generateMetadata", () => {
   it("titles the page with the lesson's chapter", async () => {
     await expect(
       generateMetadata(pageProps("central", "podgorica", "podgorica-home")),
-    ).resolves.toEqual({ title: "Lesson: Kod kuće" });
+    ).resolves.toEqual({ title: "Lekcija: Kod kuće" });
   });
 
   it("renders the not-found page for an unknown chapter", async () => {

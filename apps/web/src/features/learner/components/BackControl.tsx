@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,12 +18,13 @@ export function BackControl({
   exitHref,
   screenlessDepths,
 }: BackControlProps) {
+  const t = useTranslations("learner");
   const pathname = usePathname();
 
   return (
     <Link
       href={backHref(pathname, { homeHref, exitHref, screenlessDepths })}
-      aria-label="Back"
+      aria-label={t("back")}
       className={controlClassName}
     >
       <ArrowLeftIcon aria-hidden="true" className="size-8" />

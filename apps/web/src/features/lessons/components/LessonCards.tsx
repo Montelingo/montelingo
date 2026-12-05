@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 import {
   type Dispatch,
@@ -14,7 +15,7 @@ import { preload } from "react-dom";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
-import { BACK_TO_PLACE, BravoScreen } from "@/features/games";
+import { BravoScreen } from "@/features/games";
 import { SoundToggle } from "@/features/map";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
@@ -23,7 +24,6 @@ import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
 import {
   CARD_MS,
-  cardPositionLabel,
   currentCard,
   INITIAL_LESSON,
   isLastCard,
@@ -65,26 +65,14 @@ export type LessonCardsProps = {
   saveNotice?: ReactNode;
 };
 
-/** What the lesson's "Bravo!" says: every word seen, the games are next. */
-export const LESSON_DONE = "Sad je vrijeme za igru!";
-
-/** The lesson's step forward, to the chapter's first game. */
-const PLAY = "Igraj!";
-
-/** Watches the lesson again, from its first card. */
-const WATCH_AGAIN = "Pogledaj ponovo";
-
-/** The sound button's name: the lesson's copy is Montenegrin. */
-const SOUND = "Zvuk";
-
 /** The play button's words and icon in each phase: Start, Pause, Go on. */
 const PLAY_BUTTON: Record<
   LessonPhase,
-  { label: string; Icon: typeof PlayIcon; fill: string }
+  { label: "start" | "pause" | "resume"; Icon: typeof PlayIcon; fill: string }
 > = {
-  ready: { label: "Počni", Icon: PlayIcon, fill: "bg-kid-yellow" },
-  playing: { label: "Pauza", Icon: PauseIcon, fill: "bg-white" },
-  paused: { label: "Nastavi", Icon: PlayIcon, fill: "bg-kid-yellow" },
+  ready: { label: "start", Icon: PlayIcon, fill: "bg-kid-yellow" },
+  playing: { label: "pause", Icon: PauseIcon, fill: "bg-white" },
+  paused: { label: "resume", Icon: PlayIcon, fill: "bg-kid-yellow" },
 };
 
 /**
@@ -113,6 +101,7 @@ export function LessonCards({
   onFinished,
   saveNotice,
 }: LessonCardsProps) {
+  const t = useTranslations("lesson");
   const count = words.length;
   // The reducer reads the current number of words, so it is never stale.
   const [state, dispatch] = useReducer(
@@ -142,22 +131,20 @@ export function LessonCards({
   }
 
   return (
-    <div
-      lang={CONTENT_LANG}
-      className={cn(fredoka.className, "flex flex-1 flex-col text-kid-ink")}
-    >
+    <div className={cn(fredoka.className, "flex flex-1 flex-col text-kid-ink")}>
       {finished ? (
         <BravoScreen
-          message={LESSON_DONE}
+          message={t("done")}
           placeHref={placeHref}
-          backLabel={BACK_TO_PLACE}
           learnerName={learnerName}
           reward={null}
           saveNotice={saveNotice}
           next={
-            nextHref === undefined ? undefined : { label: PLAY, href: nextHref }
+            nextHref === undefined
+              ? undefined
+              : { label: t("play"), href: nextHref }
           }
-          againLabel={WATCH_AGAIN}
+          againLabel={t("watchAgain")}
           onPlayAgain={() => {
             sound.unlock(words[0]?.audioUrl ?? null);
             setRestarted(true);
@@ -216,6 +203,8 @@ function LessonScreen({
   focusPlayOnMount,
   sound,
 }: LessonScreenProps) {
+  const t = useTranslations("lesson");
+  const tMap = useTranslations("map");
   const count = words.length;
   const card = currentCard(state, count);
   const word = words[card.wordIndex];
@@ -343,14 +332,18 @@ function LessonScreen({
       {/* Announced when the card changes, as text: screen readers announce a
           live region's text, not a picture's name. */}
       <p role="status" className="sr-only">
-        {word.text}, {cardPositionLabel(state, count)}
+        {t.rich("position", {
+          text: word.text,
+          index: card.wordIndex + 1,
+          count,
+          // The word is Montenegrin on any screen (ADR 0011).
+          word: (text) => <span lang={CONTENT_LANG}>{text}</span>,
+        })}
       </p>
 
       <div className="flex flex-col items-center gap-3 text-center">
         <CardDots count={count} current={card.wordIndex} />
-        <p className="text-base font-medium text-kid-muted">
-          Pročitajte djetetu svaku riječ naglas.
-        </p>
+        <p className="text-base font-medium text-kid-muted">{t("readAloud")}</p>
         <div className="flex w-full max-w-sm items-center justify-center gap-3">
           <PlayButton
             ref={playButtonRef}
@@ -360,7 +353,7 @@ function LessonScreen({
               dispatch({ type: phase === "playing" ? "pause" : "play" });
             }}
           />
-          <SoundToggle label={SOUND} />
+          <SoundToggle label={tMap("sound")} />
         </div>
       </div>
     </div>
@@ -381,7 +374,12 @@ type PictureCardProps = CardProps & {
 // not even a letter on the placeholder.
 function PictureCard({ word, isFirst }: PictureCardProps) {
   return (
-    <div role="img" aria-label={word.text} className="absolute inset-4">
+    <div
+      role="img"
+      aria-label={word.text}
+      lang={CONTENT_LANG}
+      className="absolute inset-4"
+    >
       <WordImage
         src={word.imageUrl}
         src512={word.imageUrl512}
@@ -401,7 +399,10 @@ function PictureCard({ word, isFirst }: PictureCardProps) {
 // in portrait; two-word ones wrap.
 function WordText({ word }: CardProps) {
   return (
-    <p className="m-auto text-balance break-words px-8 text-center text-7xl font-semibold leading-tight md:text-8xl lg:text-9xl">
+    <p
+      lang={CONTENT_LANG}
+      className="m-auto text-balance break-words px-8 text-center text-7xl font-semibold leading-tight md:text-8xl lg:text-9xl"
+    >
       {word.text.toLocaleLowerCase(CONTENT_LANG)}
     </p>
   );
@@ -448,6 +449,7 @@ type PlayButtonProps = {
 // button, its words and icon following the phase. A held Enter presses once:
 // its repeats would otherwise pause and play again and again.
 function PlayButton({ ref, phase, onPress }: PlayButtonProps) {
+  const t = useTranslations("lesson");
   const { label, Icon, fill } = PLAY_BUTTON[phase];
   return (
     <button
@@ -462,7 +464,7 @@ function PlayButton({ ref, phase, onPress }: PlayButtonProps) {
       className={cn(BIG_BUTTON, "max-w-xs gap-3", fill)}
     >
       <Icon aria-hidden="true" className="size-8" />
-      {label}
+      {t(label)}
     </button>
   );
 }

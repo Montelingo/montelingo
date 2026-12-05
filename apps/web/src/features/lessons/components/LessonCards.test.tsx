@@ -2,16 +2,17 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { CARD_MS, type LessonWord } from "../model/lesson";
 import {
-  LESSON_DONE,
   LessonCards,
   type LessonCardsProps,
   SETTLE_DELAY_MS,
@@ -105,9 +106,12 @@ function picture(name: string) {
   return screen.getByRole("img", { name });
 }
 
-/** The word card's text: `text`, written on the card. */
+/**
+ * The word card's text: `text`, written on the card (a <p>; the status line
+ * says the word too, in its own span).
+ */
 function wordCard(text: string) {
-  return screen.getByText(text);
+  return screen.getByText(text, { selector: "p" });
 }
 
 /** Checks the word card shows `text` alone: no picture beside it. */
@@ -338,7 +342,8 @@ describe("LessonCards", () => {
     expect(
       screen.queryByRole("button", { name: "Pauza" }),
     ).not.toBeInTheDocument();
-    expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+    // In the interface language: it inherits <html lang> (ADR 0011).
+    expect(bravo()?.closest("[lang]")).toBeNull();
   });
 
   it("ends on the games' Bravo!, its yellow Igraj! leading to the first game (#342)", async () => {
@@ -350,7 +355,7 @@ describe("LessonCards", () => {
     await finishLesson(user);
 
     expect(screen.getByRole("heading", { name: "Bravo, Mia!" })).toHaveFocus();
-    expect(screen.getByText(LESSON_DONE)).toBeVisible();
+    expect(screen.getByText("Sad je vrijeme za igru!")).toBeVisible();
     const link = screen.getByRole("link", { name: "Igraj!" });
     expect(link).toHaveAttribute("href", MEMORY_HREF);
     expect(link).toHaveClass("bg-kid-yellow");
@@ -506,7 +511,7 @@ describe("LessonCards", () => {
 
     const card = picture("majica");
     expect(card).toHaveTextContent(/^$/);
-    expect(screen.queryByText("majica")).not.toBeInTheDocument();
+    expect(within(card).queryByText("majica")).not.toBeInTheDocument();
     expect(card.querySelector("img")).toHaveAttribute(
       "src",
       "/media/words/0061.webp",
@@ -574,7 +579,9 @@ describe("LessonCards", () => {
     expectWordAlone("šešir");
     const word = wordCard("šešir");
     expect(word.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
-    expect(screen.queryByText("Šešir")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Šešir", { selector: "p" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders nothing and leaves the arrow keys alone with no words", () => {
@@ -742,5 +749,22 @@ describe("LessonCards sound", () => {
     const { container } = renderLesson({ words: wordsWithSound() });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LessonCards, in English (ADR 0011)", () => {
+  it("is in English around the Montenegrin word", () => {
+    render(<LessonCards words={makeWords()} placeHref={PLACE_HREF} />, {
+      locale: "en",
+    });
+
+    expect(
+      screen.getByText("Read each word aloud to your child."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/, 1 of \d+$/);
+    expect(
+      within(screen.getByRole("status")).getByText("majica"),
+    ).toHaveAttribute("lang", "sr-Latn-ME");
   });
 });

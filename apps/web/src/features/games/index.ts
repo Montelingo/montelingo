@@ -11,18 +11,13 @@ export {
 export { MatchGame, type MatchGameProps } from "./components/MatchGame";
 export { MemoryGame, type MemoryGameProps } from "./components/MemoryGame";
 export {
-  BACK_TO_PLACE,
   BravoScreen,
   type BravoNext,
   type GameReward,
 } from "./components/BravoScreen";
 export { canDealMatchGame, type MatchWord } from "./model/match";
 export { canDealMemoryGame, type MemoryWord } from "./model/memory";
-export {
-  PRACTICE_ROUNDS,
-  practiceTitle,
-  practiceWords,
-} from "./model/practice";
+export { PRACTICE_ROUNDS, practiceWords } from "./model/practice";
 export { SpellGame, type SpellGameProps } from "./components/SpellGame";
 export { canDealSpellGame, spellLetters, type SpellWord } from "./model/spell";
 export {

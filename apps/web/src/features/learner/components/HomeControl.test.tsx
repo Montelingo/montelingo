@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { HomeControl } from "./HomeControl";
 
@@ -23,7 +25,7 @@ describe("HomeControl", () => {
   it("goes to the map", () => {
     renderHome("/play/kotor/old-town");
 
-    const home = screen.getByRole("link", { name: "Home" });
+    const home = screen.getByRole("link", { name: "Početna" });
     expect(home).toHaveAttribute("href", "/play");
     expect(home).not.toHaveAttribute("aria-current");
   });
@@ -31,7 +33,7 @@ describe("HomeControl", () => {
   it.each(["/play", "/play/"])("is the current page on %j", (pathname) => {
     renderHome(pathname);
 
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -43,7 +45,7 @@ describe("HomeControl", () => {
 
     await user.tab();
 
-    expect(screen.getByRole("link", { name: "Home" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveFocus();
   });
 
   it.each(["/play", "/play/kotor"])(
