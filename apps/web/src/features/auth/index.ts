@@ -18,6 +18,7 @@ export { DeleteAccountConfirm } from "./components/DeleteAccountConfirm";
 export { DownloadAccountData } from "./components/DownloadAccountData";
 export { ForgotPasswordForm } from "./components/ForgotPasswordForm";
 export { InvalidResetLink } from "./components/InvalidResetLink";
+export { LanguageSwitch } from "./components/LanguageSwitch";
 export { ResetPasswordForm } from "./components/ResetPasswordForm";
 export { SignInForm } from "./components/SignInForm";
 export { SignInFormSkeleton } from "./components/SignInFormSkeleton";

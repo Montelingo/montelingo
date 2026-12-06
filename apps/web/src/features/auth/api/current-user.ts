@@ -7,5 +7,6 @@ export function toCurrentUser(resource: Schemas["CurrentUser"]): CurrentUser {
     id: resource.id,
     email: resource.email,
     createdAt: resource.created_at,
+    locale: resource.locale,
   };
 }

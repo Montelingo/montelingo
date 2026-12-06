@@ -22,6 +22,7 @@ import {
   signOut,
   signUp,
   signUpAndSignIn,
+  updateAccountLocale,
 } from "./auth-api";
 
 const fetchMock = vi.hoisted(() =>
@@ -34,7 +35,17 @@ vi.mock("@/lib/browser-api", () => ({
 }));
 
 const credentials = { email: "ana@example.com", password: "correct horse" };
-const signUpDetails = { ...credentials, privacyPolicyVersion: "2026-12-01" };
+const signUpDetails = {
+  ...credentials,
+  privacyPolicyVersion: "2026-12-01",
+  locale: "en" as const,
+};
+
+// The cookie is the browser's; these tests run in Node.
+const { writeLocaleCookie } = vi.hoisted(() => ({
+  writeLocaleCookie: vi.fn(),
+}));
+vi.mock("@/lib/locale-cookie", () => ({ writeLocaleCookie }));
 
 function makeUserResource(
   overrides: Partial<Schemas["CurrentUser"]> = {},
@@ -155,7 +166,7 @@ describe("auth API adapters", () => {
   });
 
   describe("signUp", () => {
-    it("posts the credentials, the consent and the policy version to the sign-up endpoint", async () => {
+    it("posts the credentials, the consent, the policy version and the language to the sign-up endpoint", async () => {
       fetchMock.mockResolvedValue(jsonResponse(201, makeUserResource()));
 
       await signUp(signUpDetails);
@@ -168,6 +179,7 @@ describe("auth API adapters", () => {
         password: "correct horse",
         parental_consent: true,
         privacy_policy_version: "2026-12-01",
+        locale: "en",
       });
     });
 
@@ -178,6 +190,7 @@ describe("auth API adapters", () => {
         id: "8f14e45f-ceea-4e7a-9b1c-3c5d2a6f0b11",
         email: "ana@example.com",
         createdAt: "2026-09-01T10:00:00Z",
+        locale: "me",
       });
     });
 
@@ -232,6 +245,7 @@ describe("auth API adapters", () => {
         id: "8f14e45f-ceea-4e7a-9b1c-3c5d2a6f0b11",
         email: "ana@example.com",
         createdAt: "2026-09-01T10:00:00Z",
+        locale: "me",
       });
     });
 
@@ -355,6 +369,7 @@ describe("auth API adapters", () => {
         ...credentials,
         parental_consent: true,
         privacy_policy_version: "2026-12-01",
+        locale: "en",
       });
       expect(sentRequest(1).url).toBe("http://web.test/api/v1/auth/sign-in");
       expect(await sentRequest(1).json()).toEqual(credentials);
@@ -396,6 +411,60 @@ describe("auth API adapters", () => {
         formError: authErrorMessages.signInAfterSignUp,
         retryAfterSeconds: 30,
       });
+    });
+  });
+
+  describe("signIn and the interface language (ADR 0011)", () => {
+    beforeEach(() => {
+      writeLocaleCookie.mockClear();
+    });
+
+    it("keeps the account's language in the cookie, over the browser's", async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse(200, makeUserResource({ locale: "en" })),
+      );
+
+      await signIn(credentials);
+
+      expect(writeLocaleCookie).toHaveBeenCalledOnce();
+      expect(writeLocaleCookie).toHaveBeenCalledWith("en");
+    });
+
+    it("leaves the cookie as it was when sign-in fails", async () => {
+      fetchMock.mockResolvedValue(errorResponse(401, "invalid_credentials"));
+
+      await apiErrorFrom(signIn(credentials));
+
+      expect(writeLocaleCookie).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("updateAccountLocale", () => {
+    it("patches the account with the language", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, makeUserResource()));
+
+      await updateAccountLocale("en");
+
+      const request = sentRequest();
+      expect(request.method).toBe("PATCH");
+      expect(request.url).toBe("http://web.test/api/v1/account");
+      expect(await request.json()).toEqual({ locale: "en" });
+    });
+
+    it.each<ErrorCase>([
+      {
+        name: "authentication_error",
+        response: () => errorResponse(401, "authentication_error"),
+        status: 401,
+        code: "authentication_error",
+      },
+      internalServerError,
+    ])("throws an ApiClientError on $name", async (errorCase) => {
+      fetchMock.mockResolvedValue(errorCase.response());
+
+      const error = await apiErrorFrom(updateAccountLocale("en"));
+
+      expect(error.status).toBe(errorCase.status);
     });
   });
 

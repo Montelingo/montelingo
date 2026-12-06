@@ -36,3 +36,10 @@ export type LanguageTag = (typeof LANGUAGE_TAGS)[Locale];
 export function languageTag(locale: Locale): LanguageTag {
   return LANGUAGE_TAGS[locale];
 }
+
+/** The interface language of a tag, as next-intl's `useLocale()` gives it. */
+export function localeOfTag(tag: string): Locale {
+  return (
+    LOCALES.find((locale) => LANGUAGE_TAGS[locale] === tag) ?? DEFAULT_LOCALE
+  );
+}

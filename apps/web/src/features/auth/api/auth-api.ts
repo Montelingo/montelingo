@@ -1,6 +1,8 @@
 import { ApiClientError, unwrap } from "@app/api-client";
 
 import { getBrowserApiClient } from "@/lib/browser-api";
+import type { Locale } from "@/lib/locale";
+import { writeLocaleCookie } from "@/lib/locale-cookie";
 
 import { SignInAfterSignUpError } from "../errors";
 import type { CurrentUser } from "../model/user";
@@ -15,12 +17,14 @@ export type Credentials = {
 };
 
 /**
- * What sign-up sends: the credentials, and the version of the privacy policy
- * the page showed. Only call `signUp()` once the grown-up has ticked the
- * consent checkbox: the request always says they did (ADR 0008).
+ * What sign-up sends: the credentials, the version of the privacy policy the
+ * page showed, and the interface language, which the account keeps. Only call
+ * `signUp()` once the grown-up has ticked the consent checkbox: the request
+ * always says they did (ADR 0008).
  */
 export type SignUpDetails = Credentials & {
   privacyPolicyVersion: string;
+  locale: Locale;
 };
 
 export type PasswordResetConfirmation = {
@@ -37,6 +41,7 @@ export async function signUp({
   email,
   password,
   privacyPolicyVersion,
+  locale,
 }: SignUpDetails): Promise<CurrentUser> {
   const user = await unwrap(
     getBrowserApiClient().POST("/api/v1/auth/sign-up", {
@@ -45,23 +50,42 @@ export async function signUp({
         password,
         parental_consent: true,
         privacy_policy_version: privacyPolicyVersion,
+        locale,
       },
     }),
   );
   return toCurrentUser(user);
 }
 
-/** Signs in. The API sets the session cookie on the response. */
+/**
+ * Signs in. The API sets the session cookie on the response; the account's
+ * interface language then replaces the browser's (ADR 0011), so the next
+ * render is in it.
+ */
 export async function signIn({
   email,
   password,
 }: Credentials): Promise<CurrentUser> {
-  const user = await unwrap(
-    getBrowserApiClient().POST("/api/v1/auth/sign-in", {
-      body: { email, password },
-    }),
+  const user = toCurrentUser(
+    await unwrap(
+      getBrowserApiClient().POST("/api/v1/auth/sign-in", {
+        body: { email, password },
+      }),
+    ),
   );
-  return toCurrentUser(user);
+  writeLocaleCookie(user.locale);
+  return user;
+}
+
+/**
+ * Saves the interface language on the account (ADR 0011). It does not touch
+ * the cookie: the caller sets it once the save succeeded. A session that has
+ * ended is a `401`.
+ */
+export async function updateAccountLocale(locale: Locale): Promise<void> {
+  await unwrap(
+    getBrowserApiClient().PATCH("/api/v1/account", { body: { locale } }),
+  );
 }
 
 /**

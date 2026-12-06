@@ -142,6 +142,10 @@
       "confirm": "Delete for good",
       "pending": "Deleting…",
       "cancel": "Cancel"
+    },
+    "language": {
+      "label": "Language",
+      "failed": "The language wasn’t saved. Try again."
     }
   },
   "pageError": {
