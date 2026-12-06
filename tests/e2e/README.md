@@ -122,10 +122,24 @@ out, a fresh browser context that picked English signs in and gets Montenegrin,
 because the account's choice replaces the cookie. The gate's helpers read the
 number in either language.
 
+[`offline.spec.ts`](browser/offline.spec.ts) proves offline play end to end
+(#219, ADR 0010), in `tablet-portrait` only, on one fresh account and the
+production build the stack serves. Through the API it records everything of
+Budva but Na plaži's memory game, so the lesson is already recorded (only the
+server opens a game) and the game is Budva's last step. Budva's screen, opened
+online, has an active service worker controlling the page, and keeps the place
+on the device: its pack in IndexedDB and both files of every word image in the
+cache. Then `context.setOffline(true)`: Kotor, never opened, shows "Nema
+interneta"; the offline map lists Budva and opens it and Na plaži; the lesson
+plays all ten pictures, the memory game shows all twelve, and their Bravo
+screens claim no reward. Nothing reaches the API while offline. Back online,
+the queue sends the lesson and then the game, each with the active player's
+`player_id`, both `200`, and Obala's map shows Budva completed and Kotor open.
+
 Sign-up is limited to 10 an hour per IP. CI raises that to 20 for the test
 stack only (`MONTELINGO_SIGN_UP_IP_LIMIT` in `.env`, written by `e2e.yml`);
 production keeps 10. One CI run shares it: `auth.sh` uses 1 and the browser
-tests 11, which leaves 8 for retries. A sign-up the request schema refuses
+tests 12, which leaves 7 for retries. A sign-up the request schema refuses
 (`422`, such as `auth.sh`'s one without consent) is not counted (ADR 0004).
 
 | Test                        | Sign-ups                                   |
@@ -137,9 +151,10 @@ tests 11, which leaves 8 for retries. A sign-up the request schema refuses
 | `second-account-signed-out` | 2 (`tablet-portrait` only, it is API only) |
 | `earl`                      | 2 (one per project)                        |
 | `english-interface`         | 1 (`tablet-portrait` only)                 |
+| `offline`                   | 1 (`tablet-portrait` only)                 |
 
 A new test that signs up must fit in that budget, or reuse an account another
-test made. Locally the limit is 10, so a full run (12 sign-ups) needs the same
+test made. Locally the limit is 10, so a full run (13 sign-ups) needs the same
 line in `.env` (`MONTELINGO_SIGN_UP_IP_LIMIT=20`) and the API restarted. If
 repeated local runs hit the limit, run `docker compose restart api` to reset the
 in-memory limiter.

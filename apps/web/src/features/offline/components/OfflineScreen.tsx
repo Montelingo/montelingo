@@ -15,8 +15,16 @@ import { reloadDocument } from "@/lib/navigation";
 // as the network is back, or with the button.
 export function OfflineScreen() {
   useEffect(() => {
-    window.addEventListener("online", reloadDocument);
-    return () => window.removeEventListener("online", reloadDocument);
+    // Only when the browser says it is online: Chromium can fire `online` as
+    // a navigation leaves the page while it is still offline (#219), and that
+    // reload would cancel the navigation and show this screen again.
+    const reloadIfOnline = () => {
+      if (navigator.onLine) {
+        reloadDocument();
+      }
+    };
+    window.addEventListener("online", reloadIfOnline);
+    return () => window.removeEventListener("online", reloadIfOnline);
   }, []);
 
   return (
