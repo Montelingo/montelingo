@@ -18,6 +18,11 @@ export type MatchWord = {
   imageUrl512: string | null;
   /** The word's recording (#397), said when it is found (#407). */
   audioUrl?: string | null;
+  /**
+   * The recording number: the counting words show their numeral instead of
+   * their picture (#374). Left out, the word shows its picture.
+   */
+  number?: number;
 };
 
 /** A word the child can tap. */
@@ -33,6 +38,8 @@ export type MatchRound = {
   imageUrl512: string | null;
   /** The word's recording, said when the round is solved. */
   audioUrl: string | null;
+  /** The recording number, `null` when the word came without one. */
+  number: number | null;
   /** `OPTIONS` words, the right one among them, in random order. */
   options: readonly MatchOption[];
 };
@@ -110,6 +117,7 @@ export function createMatchGame(
       imageUrl: word.imageUrl,
       imageUrl512: word.imageUrl512,
       audioUrl: word.audioUrl ?? null,
+      number: word.number ?? null,
       options: shuffle(options, random).map(({ id, text }) => ({
         wordId: id,
         text,

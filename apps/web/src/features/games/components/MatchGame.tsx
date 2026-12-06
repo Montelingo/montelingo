@@ -14,7 +14,7 @@ import {
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { useWordPicturesReady } from "@/components/ui/use-word-pictures-ready";
 import { WordImage } from "@/components/ui/WordImage";
-import { CONTENT_LANG } from "@/features/map/edge";
+import { CONTENT_LANG, wordNumeral } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import type { Random } from "@/lib/random";
@@ -224,11 +224,14 @@ function Rounds({
   const round = currentRound(state);
   const isGameComplete = isComplete(state);
   const count = state.rounds.length;
+  // A counting word shows its numeral (#374): no picture to wait for.
   const isReady = useWordPicturesReady(
-    state.rounds.map((dealt) => ({
-      src: dealt.imageUrl,
-      src512: dealt.imageUrl512,
-    })),
+    state.rounds
+      .filter((dealt) => wordNumeral(dealt.number) === null)
+      .map((dealt) => ({
+        src: dealt.imageUrl,
+        src512: dealt.imageUrl512,
+      })),
     PICTURE_SIZES,
   );
 
@@ -292,6 +295,7 @@ function Rounds({
             src512={round.imageUrl512}
             sizes={PICTURE_SIZES}
             placeholderId={round.wordId}
+            numeral={wordNumeral(round.number)}
             withInitial={false}
             className="size-full object-contain"
             placeholderClassName="rounded-kid"

@@ -8,7 +8,7 @@ import { TileBadge } from "@/components/ui/TileBadge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import type { Chapter } from "../model/content";
+import { type Chapter, wordNumeral } from "../model/content";
 import {
   type ChapterState,
   chapterSteps,
@@ -58,6 +58,7 @@ export function ChapterCard({ chapter, href }: ChapterCardProps) {
                 src512={imageUrl512}
                 sizes="10rem"
                 placeholderId={`word-${number}`}
+                numeral={wordNumeral(number)}
                 withInitial={false}
                 className="block size-full object-contain"
               />

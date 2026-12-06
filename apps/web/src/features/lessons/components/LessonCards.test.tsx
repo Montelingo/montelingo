@@ -793,3 +793,65 @@ describe("LessonCards, in English (ADR 0011)", () => {
     ).toHaveAttribute("lang", "sr-Latn-ME");
   });
 });
+
+describe("LessonCards in the counting chapter (#374)", () => {
+  // "Brojimo" in Berane: words 281 (jedan) to 290 (deset), all with pictures.
+  const COUNTING = [
+    "jedan",
+    "dva",
+    "tri",
+    "četiri",
+    "pet",
+    "šest",
+    "sedam",
+    "osam",
+    "devet",
+    "deset",
+  ];
+
+  function countingWords(): LessonWord[] {
+    return COUNTING.map((text, index) => {
+      const number = 281 + index;
+      return {
+        id: `word-${number}`,
+        number,
+        text,
+        // Files no other test uses: React keeps its preload links in the head.
+        imageUrl: `/counting/${number}.webp`,
+        imageUrl512: `/counting/${number}-512.webp`,
+      };
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows each word's numeral in place of its picture, still named by the word", async () => {
+    const { user } = renderLesson({ words: countingWords() });
+
+    expect(picture("jedan")).toHaveTextContent("1");
+    expect(picture("jedan").querySelector("img")).toBeNull();
+
+    await goToCard(user, 19);
+    expect(picture("deset")).toHaveTextContent("10");
+    expect(picture("deset").querySelector("img")).toBeNull();
+  });
+
+  it("fetches no picture ahead for a word that shows its numeral", () => {
+    renderLesson({ words: countingWords() });
+
+    expect(preloaded()).not.toContain("/counting/");
+  });
+
+  it("keeps the pictures of every other chapter", () => {
+    renderLesson();
+
+    expect(picture("majica").querySelector("img")).not.toBeNull();
+    expect(picture("majica")).not.toHaveTextContent(/\d/);
+  });
+});

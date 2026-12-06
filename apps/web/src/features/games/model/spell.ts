@@ -29,6 +29,8 @@ export type SpellRound = {
   imageUrl512: string | null;
   /** The word's recording, said when it is spelled. */
   audioUrl: string | null;
+  /** The recording number, `null` when the word came without one. */
+  number: number | null;
   /** The word's letters, in order: one slot each. */
   letters: readonly string[];
   /** The same letters, shuffled, never already in order. */
@@ -124,6 +126,7 @@ export function createSpellGame(
         imageUrl: word.imageUrl,
         imageUrl512: word.imageUrl512,
         audioUrl: word.audioUrl ?? null,
+        number: word.number ?? null,
         letters,
         tiles: dealTiles(word.id, letters, random),
       }),

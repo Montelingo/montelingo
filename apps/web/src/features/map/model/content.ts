@@ -118,6 +118,29 @@ export function toRegionDetail(
   };
 }
 
+// The counting chapter, Brojimo in Berane (#374): its words are the numbers
+// one to ten, recordings 281 (jedan) to 290 (deset). A picture of three things
+// is hard to count at a glance, so these words show their numeral instead.
+const FIRST_COUNTING_WORD = 281;
+const LAST_COUNTING_WORD = 290;
+
+/**
+ * The numeral a word shows in place of its picture: "1" to "10" for the
+ * counting words, keyed on the recording number (stable in every
+ * environment); `null` for every other word, which shows its picture, and
+ * for a word whose number is not known.
+ */
+export function wordNumeral(number: number | null): string | null {
+  if (
+    number === null ||
+    number < FIRST_COUNTING_WORD ||
+    number > LAST_COUNTING_WORD
+  ) {
+    return null;
+  }
+  return String(number - FIRST_COUNTING_WORD + 1);
+}
+
 export function toWord(data: Schemas["Word"]): Word {
   return {
     id: data.id,

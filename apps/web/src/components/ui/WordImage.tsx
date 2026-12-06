@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { fredoka } from "@/lib/fonts";
 
 import { PlaceholderArt } from "./PlaceholderArt";
 
@@ -47,12 +48,21 @@ export type WordImageProps = {
   className?: string;
   /** Layout for the placeholder only, added to `className`. */
   placeholderClassName?: string;
+  /**
+   * A numeral to show instead of the picture, such as "3" for "tri" (#374):
+   * written in the app's font, as large as the box allows. `null` or left out
+   * shows the picture.
+   */
+  numeral?: string | null;
 };
 
 // A word's picture (#206): one place for how every screen shows it. Both files
 // in `srcSet`, so a board's small tiles load the 512 px file; a fixed 1024 ×
 // 1024 box, so nothing shifts while it loads; and `PlaceholderArt` when the
 // word has no picture or its file fails, never a broken-image icon.
+//
+// A counting word shows its numeral instead (#374), and its picture is not
+// loaded at all.
 //
 // Decorative: the word is named by a wrapper (an aria-label, a caption), so a
 // screen reader does not hear it twice.
@@ -67,6 +77,7 @@ export function WordImage({
   fetchPriority,
   className,
   placeholderClassName,
+  numeral = null,
 }: WordImageProps) {
   // The file that failed, so a new `src` gets its own try.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -80,6 +91,10 @@ export function WordImage({
       setFailedSrc(src);
     }
   }, [src]);
+
+  if (numeral !== null) {
+    return <WordNumeral numeral={numeral} className={className} />;
+  }
 
   if (src === null || failedSrc === src) {
     return (
@@ -111,5 +126,30 @@ export function WordImage({
       onError={() => setFailedSrc(src)}
       className={className}
     />
+  );
+}
+
+type WordNumeralProps = {
+  numeral: string;
+  className?: string;
+};
+
+// The numeral is in Fredoka SemiBold, the learner area's font for numbers,
+// and fills the picture's box: the box is a size container, so the
+// numeral is sized on it, whatever the screen. Two digits ("10") still fit
+// its width. Decorative, as the picture is.
+function WordNumeral({ numeral, className }: WordNumeralProps) {
+  return (
+    <span
+      aria-hidden="true"
+      data-numeral={numeral}
+      className={cn(
+        fredoka.className,
+        "flex items-center justify-center font-semibold tabular-nums leading-none text-kid-ink [container-type:size]",
+        className,
+      )}
+    >
+      <span className="text-[length:min(70cqh,55cqw)]">{numeral}</span>
+    </span>
   );
 }

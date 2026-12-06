@@ -92,6 +92,8 @@ The column says which file the screen's `sizes` picks on a tablet at 2×; the br
 
 **When an image is missing** (`image_url` is `null`, or the file fails to load): show `PlaceholderArt`, as the place screen already does, and never a broken-image icon. An `onError` on the `<img>` switches to the placeholder, and so does a file that failed before the page hydrated (`complete` with no `naturalWidth`).
 
+**Numerals instead of pictures** (#374): the counting chapter, "Brojimo" in Berane, teaches the numbers one to ten (recordings 281–290, `jedan` to `deset`). A picture of three things is hard to count at a glance, so on every screen those words show their numeral, 1 to 10, in place of the picture: `wordNumeral(number)` in the map feature's content model picks it by recording number, and `WordImage` takes it as `numeral`. The numeral is text in Fredoka SemiBold, sized on the picture's box (a size container), and decorative as the picture is. Its picture file is not loaded, preloaded or waited for. Every other word is unchanged.
+
 **Accessibility:** the picture stays `alt=""` where the word is given by a wrapper's `aria-label` (as in `LessonCards`), so a screen reader doesn't read it twice.
 
 ## 5. Checks in CI

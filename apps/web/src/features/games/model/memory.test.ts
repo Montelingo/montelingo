@@ -53,6 +53,16 @@ function flip(state: MemoryState, ...cardIds: string[]): MemoryState {
 }
 
 describe("createMemoryGame", () => {
+  it("gives both cards of a pair the word's recording number (#374)", () => {
+    const numbered = TEN_WORDS.map((w, i) => ({ ...w, number: 281 + i }));
+    const game = newGame(numbered);
+
+    for (const card of game.cards) {
+      expect(card.number).toBe(281 + Number(card.wordId.slice(5)) - 1);
+    }
+    expect(newGame().cards.every((card) => card.number === null)).toBe(true);
+  });
+
   it(`deals ${PAIRS} pairs: each chosen word twice, with its picture`, () => {
     const game = newGame();
 
