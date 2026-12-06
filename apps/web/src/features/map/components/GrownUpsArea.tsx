@@ -8,7 +8,6 @@ import { avatarSrc } from "@/features/profile/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import { CONTENT_LANG } from "../model/content";
 import type { GrownUpsData, RegionProgress } from "../model/grown-ups";
 import { ME_PATH } from "../model/paths";
 import { ChromeIcon } from "./ChromeIcon";
@@ -164,12 +163,7 @@ function RegionRow({ region }: { region: RegionProgress }) {
           aria-hidden="true"
           className="flex items-start justify-between gap-2 font-semibold leading-tight"
         >
-          <span
-            lang={CONTENT_LANG}
-            className="min-w-0 break-words text-kid-ink"
-          >
-            {name}
-          </span>
+          <span className="min-w-0 break-words text-kid-ink">{name}</span>
           <span className="shrink-0 text-kid-muted">
             {completed ?? "–"}/{total}
           </span>

@@ -113,13 +113,17 @@ export function MontenegroMap({
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
   // Why a locked place or region does not open (#373). Montenegrin puts the
-  // name in the accusative, an ICU select on the content id in me.json; the
-  // name is content (<Word>).
-  function lockedMessage(locked: { id: string; name: string }): ReactNode {
+  // name in the accusative, an ICU select on the content id in me.json. A
+  // place's name is Montenegrin content (<Word>); a region's is in the
+  // interface language (ADR 0011).
+  function lockedMessage(
+    locked: { id: string; name: string },
+    isPlace: boolean,
+  ): ReactNode {
     return t.rich("lockedRoad", {
       id: locked.id,
       name: locked.name,
-      word: (text) => <Word>{text}</Word>,
+      word: (text) => (isPlace ? <Word>{text}</Word> : text),
     });
   }
   function say(text: ReactNode) {
@@ -225,7 +229,7 @@ export function MontenegroMap({
                 activate(
                   () => navigate.push(region.href),
                   isOpenState(region.state),
-                  lockedMessage(region),
+                  lockedMessage(region, false),
                 )
               }
             />
@@ -247,7 +251,7 @@ export function MontenegroMap({
                       activate(
                         () => openLevelCard(levelCardHref(place), navigate),
                         isOpenState(place.state),
-                        lockedMessage(place),
+                        lockedMessage(place, true),
                       )
                     }
                   />
@@ -343,7 +347,6 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
           </g>
         ) : null}
         <text
-          lang={CONTENT_LANG}
           textAnchor="middle"
           fontSize={fontSize}
           fill={INK}

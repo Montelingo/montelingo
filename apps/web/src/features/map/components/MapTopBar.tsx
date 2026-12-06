@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { CONTENT_LANG } from "../model/content";
 import type { MapRegion } from "../model/map-view";
 import { ChromeIcon } from "./ChromeIcon";
 import { ICON_BUTTON_CLASS } from "./chrome-styles";
@@ -61,9 +60,7 @@ function RegionPill({ region }: { region: MapRegion }) {
         aria-hidden="true"
         className="flex items-start justify-between gap-2 font-semibold leading-tight"
       >
-        <span lang={CONTENT_LANG} className="truncate text-kid-ink">
-          {region.name}
-        </span>
+        <span className="truncate text-kid-ink">{region.name}</span>
         <span className="text-kid-muted">
           {region.completedCount}/{region.placeCount}
         </span>

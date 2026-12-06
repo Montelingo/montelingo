@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ChapterLesson } from "@/features/lessons";
-import { CONTENT_LANG } from "@/features/map/edge";
 import { loadLessonScreen } from "@/features/map/server";
 
 type LessonPageProps = {
@@ -42,10 +41,9 @@ export default async function LessonPage(props: LessonPageProps) {
   return (
     <>
       <h1 className="sr-only">
-        {t.rich("games.gameTitle", {
+        {t("games.pageTitle", {
           game: t("activities.lesson"),
           chapter: chapter.title,
-          word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
         })}
       </h1>
       <ChapterLesson

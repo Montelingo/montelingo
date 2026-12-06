@@ -7,7 +7,6 @@ import {
   GameUnavailable,
   gameUnavailableReason,
 } from "@/features/games";
-import { CONTENT_LANG } from "@/features/map/edge";
 import { loadGameScreen } from "@/features/map/server";
 
 type MatchPageProps = {
@@ -56,10 +55,9 @@ export default async function MatchPage(props: MatchPageProps) {
   } = await loadMatch(props);
   const heading = (
     <>
-      {t.rich("games.gameTitle", {
+      {t("games.pageTitle", {
         game: t("activities.match"),
         chapter: chapter.title,
-        word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
       })}
     </>
   );

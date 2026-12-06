@@ -76,7 +76,10 @@ describe("LessonPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Lekcija: Kod kuće" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Kod kuće")).toHaveAttribute("lang", "sr-Latn-ME");
+    // The chapter's title is in the interface language (#324), unmarked.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Lekcija: Kod kuće" }),
+    ).not.toHaveAttribute("lang");
     expect(screen.getByRole("img", { name: "riječ 101" })).toBeInTheDocument();
     // The first of the chapter's ten words, 101 to 110.
     expect(screen.getByRole("status")).toHaveTextContent("riječ 101, 1 od 10");

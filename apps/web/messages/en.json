@@ -196,7 +196,7 @@
     },
     "ready": {
       "title": "Ready to explore!",
-      "firstStop": "First stop: <word>{place}</word>, <word>{region}</word>.",
+      "firstStop": "First stop: <word>{place}</word>, {region}.",
       "start": "Let’s go!"
     },
     "explorer": {
@@ -293,7 +293,7 @@
       "unknown": "Watch"
     },
     "levelCard": {
-      "placeOf": "<word>{region}</word> · place {order}",
+      "placeOf": "{region} · place {order}",
       "close": "Close",
       "go": "Let’s go!",
       "stars": "Stars: {stars} of {total}",
@@ -379,7 +379,6 @@
     "stars": "{count, plural, one {+# star} other {+# stars}}",
     "wordsLearned": "You learned {count, plural, one {# new word} other {# new words}}.",
     "practiceTitle": "Practise: {game}",
-    "gameTitle": "{game}: <word>{chapter}</word>",
     "unavailable": {
       "locked": "First watch the lesson. Then you can play.",
       "watchLesson": "Watch the lesson",

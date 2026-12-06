@@ -196,7 +196,7 @@
     },
     "ready": {
       "title": "Spremni za istraživanje!",
-      "firstStop": "Prva stanica: <word>{place}</word>, <word>{region}</word>.",
+      "firstStop": "Prva stanica: <word>{place}</word>, {region}.",
       "start": "Krenimo!"
     },
     "explorer": {
@@ -293,7 +293,7 @@
       "unknown": "Pogledaj"
     },
     "levelCard": {
-      "placeOf": "<word>{region}</word> · mjesto {order}",
+      "placeOf": "{region} · mjesto {order}",
       "close": "Zatvori",
       "go": "Kreni!",
       "stars": "Zvjezdice: {stars} od {total}",
@@ -379,7 +379,6 @@
     "stars": "{count, plural, one {+# zvjezdica} few {+# zvjezdice} other {+# zvjezdica}}",
     "wordsLearned": "Sad znaš još {count, plural, one {# novu riječ} few {# nove riječi} other {# novih riječi}}.",
     "practiceTitle": "Vježbaj: {game}",
-    "gameTitle": "{game}: <word>{chapter}</word>",
     "unavailable": {
       "locked": "Prvo pogledaj lekciju. Onda možeš igrati.",
       "watchLesson": "Pogledaj lekciju",

@@ -55,9 +55,8 @@ export function ReadyScreen({
       {firstStop !== null ? (
         <>
           <p className="text-xl font-medium text-kid-ink">
-            {/* The place's name is content, never translated (ADR 0011).
-                The region's is still the API's Montenegrin name until #324
-                shows name_en. */}
+            {/* The place's name is content, never translated (ADR 0011);
+                the region's is in the interface language. */}
             {t.rich("firstStop", {
               place: firstStop.name,
               region: firstStop.regionName,

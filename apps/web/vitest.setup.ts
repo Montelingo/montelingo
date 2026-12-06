@@ -29,6 +29,15 @@ vi.mock("next/font/local", () => ({
   default: () => ({ className: "font-fredoka", style: {} }),
 }));
 
+// Server code reads the request's interface language from its cookie, which
+// only a real request has. Tests get Montenegrin, unless one sets
+// `vi.mocked(getRequestLocale).mockResolvedValue("en")`. The rest of the
+// module is real: getRequestIntl() reads its own getRequestLocale().
+vi.mock("@/i18n/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/i18n/server")>()),
+  getRequestLocale: vi.fn(() => Promise.resolve("me")),
+}));
+
 // jsdom has no canvas: getContext() logs "not implemented" and returns nothing.
 // axe asks for one to measure SVG text, so answer the same nothing quietly.
 if (typeof HTMLCanvasElement !== "undefined") {
