@@ -24,6 +24,15 @@ const nextConfig: NextConfig = {
   // @app/api-client ships TypeScript source, so Next.js must compile it.
   transpilePackages: ["@app/api-client"],
   env: { NEXT_PUBLIC_DEPLOY_VERSION: DEPLOY_VERSION },
+  experimental: {
+    // The router keeps a page it has shown for 5 minutes (Next's default for
+    // a dynamic page is 0), so going back to a screen, by a tab, a link or
+    // Back, shows it at once instead of its skeleton, and refreshes nothing.
+    // It is never stale where it matters: saving a result (useSaveResult) and
+    // adding a player refresh the router, which drops its cache, and switching
+    // players and signing out load a new document.
+    staleTimes: { dynamic: 300 },
+  },
   // Headers apply before any of the page is parsed. Next.js renders the page's
   // own <meta name="referrer"> after the stylesheet and scripts in <head>,
   // which the browser may already be requesting with the full URL as Referer.

@@ -12,7 +12,7 @@ import { fredoka } from "@/lib/fonts";
 import type { MeData } from "../model/me";
 import { GROWN_UPS_PATH } from "../model/paths";
 import { ChromeIcon, type ChromeIconName } from "./ChromeIcon";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
 type Tile = {
@@ -139,7 +139,7 @@ export function MeScreen({
         </div>
       </div>
       <div className="flex flex-col lg:items-center lg:pb-5">
-        <MapBottomNav current="me" />
+        <BottomNavRoom />
       </div>
     </div>
   );

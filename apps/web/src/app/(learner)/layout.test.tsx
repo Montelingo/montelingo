@@ -30,4 +30,16 @@ describe("LearnerLayout", () => {
       screen.getByRole("heading", { name: "Page" }),
     );
   });
+
+  it("draws the tab screens' bottom nav itself, so it stays while a tab loads", () => {
+    render(
+      <LearnerLayout>
+        <h1>Page</h1>
+      </LearnerLayout>,
+    );
+
+    expect(
+      screen.getByRole("navigation", { name: "Glavni meni" }),
+    ).toBeInTheDocument();
+  });
 });
