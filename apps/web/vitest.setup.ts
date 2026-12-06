@@ -5,6 +5,8 @@ import { afterEach, expect, vi } from "vitest";
 import type { AxeMatchers } from "vitest-axe/matchers";
 import * as axeMatchers from "vitest-axe/matchers";
 
+import type * as I18nServer from "@/i18n/server";
+
 expect.extend(axeMatchers);
 
 // vitest-axe only augments the legacy `Vi` namespace, so register its matcher types for Vitest 2.
@@ -34,7 +36,7 @@ vi.mock("next/font/local", () => ({
 // `vi.mocked(getRequestLocale).mockResolvedValue("en")`. The rest of the
 // module is real: getRequestIntl() reads its own getRequestLocale().
 vi.mock("@/i18n/server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/i18n/server")>()),
+  ...(await importOriginal<typeof I18nServer>()),
   getRequestLocale: vi.fn(() => Promise.resolve("me")),
 }));
 
