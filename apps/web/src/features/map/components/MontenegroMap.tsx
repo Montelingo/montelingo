@@ -407,6 +407,13 @@ function PlaceDot({ place }: { place: MapPlace }) {
 // build script makes both smaller in the map's units.
 const BASE_LABEL_HEIGHT = 28.5;
 
+// The states a place shows no marker in: open and finished (#409). Their
+// accessible names still tell them apart.
+const UNMARKED_STATES: ReadonlySet<MapElementState> = new Set([
+  "available",
+  "completed",
+]);
+
 type PlaceProps = {
   place: MapPlace;
   geometry: LocationGeometry;
@@ -415,17 +422,21 @@ type PlaceProps = {
 
 // A town in a zoomed-in region: its marker on the town's very spot, its name
 // just above (over the marker's top), and its building (in the art) behind
-// the name.
+// the name. An open or finished place has no marker, only its building and
+// name (#409): the region's map is crowded, and a disc on every town hid the
+// art. The lock still marks a closed one.
 function Place({ place, geometry, onActivate }: PlaceProps) {
   const t = useTranslations("map");
   const { marker, label, card } = geometry;
   const scale = label.height / BASE_LABEL_HEIGHT;
   const isOpen = isOpenState(place.state);
+  const hasMarker = !UNMARKED_STATES.has(place.state);
   const name = place.name.toLocaleUpperCase(CONTENT_LANG);
   // A tap hits what is drawn for the place: its building and name (which
   // can sit to one side, clear of a neighbour), and its marker below them.
-  // Two boxes, not one around both, so neighbours never share a spot.
-  const hitBoxes = [card, markerBox(marker)];
+  // Two boxes, not one around both, so neighbours never share a spot. With
+  // no marker, the name and building are all there is to tap.
+  const hitBoxes = hasMarker ? [card, markerBox(marker)] : [card];
   const accessibleName = [
     place.name,
     t(`states.${place.state}`),
@@ -452,15 +463,17 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
       ))}
     >
       <g aria-hidden="true">
-        <g
-          transform={`translate(${marker.cx} ${marker.cy}) scale(${marker.r / BASE_MARKER_RADIUS})`}
-        >
-          <Marker
-            state={place.state}
-            order={place.order}
-            isNext={place.isNext}
-          />
-        </g>
+        {hasMarker ? (
+          <g
+            transform={`translate(${marker.cx} ${marker.cy}) scale(${marker.r / BASE_MARKER_RADIUS})`}
+          >
+            <Marker
+              state={place.state}
+              order={place.order}
+              isNext={place.isNext}
+            />
+          </g>
+        ) : null}
         <rect
           x={label.cx - label.width / 2}
           y={label.cy - label.height / 2}
@@ -504,11 +517,9 @@ type MarkerProps = {
 };
 
 // One place's badge, per the handoff's location states, drawn around the
-// origin at the export's size. Every state has its own shape or symbol,
-// never colour alone, except a finished place: it looks like an open one, a
-// white disc with its number, on purpose (#409). A check beside the closed
-// places' lock read as one more symbol to a child, and hid the place's number
-// on the road. Its accessible name still says it is done.
+// origin at the export's size, for the states that have one: open and
+// finished places have none (UNMARKED_STATES, #409). Every state has its own
+// shape or symbol, never colour alone.
 function Marker({ state, order, isNext }: MarkerProps) {
   const r = BASE_MARKER_RADIUS;
   const arc = r + MARKER_ARC.gap;
