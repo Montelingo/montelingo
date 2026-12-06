@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none"><g id="location-budva-visual">
-<g id="illustration-budva" transform="translate(633.28 720.69) scale(0.59) translate(-610.54 -755.89)">
+<g id="illustration-budva" transform="translate(657.19 714.72) scale(0.58) translate(-610.54 -755.89)">
 <path d="M 595.39 786.13 C 595.39 783.06 602.16 780.58 610.54 780.58 C 618.92 780.58 625.69 783.06 625.69 786.13 C 625.69 789.2 618.92 791.69 610.54 791.69 C 602.16 791.69 595.39 789.2 595.39 786.13 Z" fill="#E0B886" stroke="#2B2D42" stroke-width="2.32" id="illustration-budva-art-1" />
   <path d="M 596.91 786.13 C 597.51 780.07 599.94 775.02 603.98 773.0 C 608.02 771.49 613.06 771.49 617.1 773.0 C 621.14 775.02 623.57 780.07 624.17 786.13 Z" fill="#8FA3B5" stroke="#2B2D42" stroke-width="2.83" stroke-linejoin="round" id="illustration-budva-art-2" />
   <path d="M 615.08 772.6 C 619.63 773.61 622.15 777.04 623.16 781.08 L 623.57 784.62 L 617.1 784.62 C 617.61 780.07 617.1 776.03 615.08 772.6 Z" fill="#717F95" id="illustration-budva-art-3" />
@@ -15,7 +15,7 @@
 </g>
 </g>
 <g id="location-tivat-visual">
-<g id="illustration-tivat" transform="translate(597.22 623.29) scale(0.5) translate(-584.4 -695.94)">
+<g id="illustration-tivat" transform="translate(586.95 662.96) scale(0.49) translate(-584.4 -695.94)">
 <path d="M 552.74 719.68 C 552.74 716.78 566.92 714.41 584.4 714.41 C 601.88 714.41 616.06 716.78 616.06 719.68 C 616.06 722.59 601.88 724.96 584.4 724.96 C 566.92 724.96 552.74 722.59 552.74 719.68 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="3.03" id="illustration-tivat-art-1" />
   <path d="M 584.4 698.58 L 584.4 666.92" stroke="#2B2D42" stroke-width="3.03" stroke-linecap="round" id="illustration-tivat-art-2" />
   <path d="M 587.04 670.22 L 587.04 695.94 L 605.51 695.94 Z" fill="white" stroke="#2B2D42" stroke-width="3.03" stroke-linejoin="round" id="illustration-tivat-art-3" />
@@ -27,7 +27,7 @@
 </g>
 </g>
 <g id="location-kotor-visual">
-<g id="illustration-kotor" transform="translate(639.01 623.26) scale(0.43) translate(-648.48 -634.29)">
+<g id="illustration-kotor" transform="translate(633.36 646.91) scale(0.43) translate(-648.48 -634.29)">
 <path id="illustration-kotor-shape" d="M668.64 636.96H627.6V670.8H668.64V636.96Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-kotor-shape-2" d="M631.92 611.04H616.8V670.8H631.92V611.04Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-kotor-shape-3" d="M680.16 611.04H665.04V670.8H680.16V611.04Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
@@ -40,7 +40,7 @@
 </g>
 </g>
 <g id="location-herceg-novi-visual">
-<g id="illustration-herceg-novi" transform="translate(526.63 609.71) scale(0.4) translate(-459.12 -676.56)">
+<g id="illustration-herceg-novi" transform="translate(532.6 628.88) scale(0.39) translate(-459.12 -676.56)">
 <path id="illustration-herceg-novi-shape" d="M419.808 714V691.536H425.424V685.92H431.04V691.536H436.656V685.92H442.272V714H419.808Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-herceg-novi-shape-2" d="M469.92 652.08H447.6V714H469.92V652.08Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-herceg-novi-shape-3" d="M445.08 652.224L459.12 639.12L473.16 652.224H445.08Z" fill="#FF6B4A" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
@@ -54,7 +54,7 @@
 </g>
 </g>
 <g id="location-bar-visual">
-<g id="illustration-bar" transform="translate(742.5 787.08) scale(0.4) translate(-749.57 -820.05)">
+<g id="illustration-bar" transform="translate(758.95 822.73) scale(0.39) translate(-749.57 -820.05)">
 <path id="illustration-bar-shape" d="M739.92 856.56C743.664 845.328 743.016 835.968 738.048 828.48M758.64 856.56C753.672 846.552 754.248 837.192 760.512 828.48M747.408 856.56C749.928 844.104 750.504 833.448 749.28 824.736" stroke-width="6.552" stroke-linecap="round" stroke="#8B5A2B" />
 <path id="illustration-bar-shape-2" d="M711.84 822.864C709.32 806.664 716.232 797.88 732.432 796.656C739.92 785.424 749.928 783.552 762.384 791.04C779.88 791.04 787.368 798.528 784.848 813.504C789.816 824.736 783.624 830.352 766.128 830.352C754.896 835.32 744.312 835.32 734.304 830.352C718.104 834.096 710.616 831.576 711.84 822.864Z" fill="#9DB07C" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="illustration-bar-shape-3" d="M730.56 811.92C732.946 811.92 734.88 810.953 734.88 809.76C734.88 808.567 732.946 807.6 730.56 807.6C728.174 807.6 726.24 808.567 726.24 809.76C726.24 810.953 728.174 811.92 730.56 811.92Z" fill="#7E9460" />
@@ -69,7 +69,7 @@
 </g>
 </g>
 <g id="location-ulcinj-visual">
-<g id="illustration-ulcinj" transform="translate(830.31 897.65) scale(0.51) translate(-830.42 -891.99)">
+<g id="illustration-ulcinj" transform="translate(809.38 908.58) scale(0.5) translate(-830.42 -891.99)">
 <path d="M 817.45 928.06 C 817.45 925.15 823.85 922.78 831.74 922.78 C 839.64 922.78 846.04 925.15 846.04 928.06 C 846.04 930.98 839.64 933.34 831.74 933.34 C 823.85 933.34 817.45 930.98 817.45 928.06 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="2.53" id="illustration-ulcinj-art-1" />
   <path d="M 836.14 929.16 C 838.34 928.06 840.54 928.06 842.74 929.16" stroke="white" stroke-width="1.76" stroke-linecap="round" id="illustration-ulcinj-art-2" />
   <path d="M 831.74 902.77 L 832.29 926.96" stroke="#2B2D42" stroke-width="5.06" stroke-linecap="round" id="illustration-ulcinj-art-3" />
