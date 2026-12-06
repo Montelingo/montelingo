@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { earlBox, earlSpot } from "./earl";
+import { earlBox, earlSpot, earlToward } from "./earl";
 import { MAP_GEOMETRY } from "./map-geometry";
 import { dotReach, markerReach, regionLabel } from "./map-marks";
 import type { MapElementState } from "./map-state";
@@ -138,5 +138,34 @@ describe("earlSpot", () => {
         );
       }
     });
+  });
+});
+
+describe("earlToward", () => {
+  it("points from Earl to the next place's marker in its region, on either side", () => {
+    const places = placesWithNext("kotor");
+    const { marker } = MAP_GEOMETRY.locations.kotor;
+    const left = { cx: marker.cx - 30, cy: marker.cy, height: 40 };
+    const right = { cx: marker.cx + 30, cy: marker.cy, height: 40 };
+    expect(earlToward(left, places, "coast")).toEqual({ x: 1, y: 0 });
+    expect(earlToward(right, places, "coast")).toEqual({ x: -1, y: 0 });
+  });
+
+  it("points to the next place's dot outside its region, as a unit vector", () => {
+    const places = placesWithNext("kotor");
+    const { dot } = MAP_GEOMETRY.locations.kotor;
+    const toward = earlToward(
+      { cx: dot.cx - 3, cy: dot.cy - 4, height: 40 },
+      places,
+      null,
+    );
+    expect(toward.x).toBeCloseTo(0.6);
+    expect(toward.y).toBeCloseTo(0.8);
+  });
+
+  it("faces right when there is no next place", () => {
+    expect(
+      earlToward({ cx: 0, cy: 0, height: 40 }, placesWithNext(null), null),
+    ).toEqual({ x: 1, y: 0 });
   });
 });

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { EarlState } from "../hooks/use-earl-flight";
 import { EARL_ART_HEIGHT, EARL_ART_WIDTH } from "../model/earl";
 
@@ -18,33 +20,88 @@ const CHEEK = "#FF8FA3";
 // Where each wing joins the body, in his art's units: the middle of the
 // wing's edge under the body.
 const SHOULDERS = { left: [26, 77], right: [94, 77] } as const;
+// Where his head turns (his neck) and his eyes blink (their middle).
+const NECK = "60px 56px";
+const EYES = "60px 35px";
+
+/**
+ * How he greets the child when he lands at the next place: which side of
+ * him it is on (the wing he opens), and the way he glances there, a unit
+ * vector (x to the right, y down).
+ */
+export type EarlArrival = {
+  side: "left" | "right";
+  look: { x: number; y: number };
+};
+
+// His arrival, once, after touchdown (see the earl-arrive-* keyframes): he
+// glances at the place, looks back at the child with a blink, then opens
+// the wing on its side, "Come see!", and is back at rest. Only with motion.
+const ARRIVE = {
+  head: "motion-safe:animate-earl-arrive-head",
+  eyes: "motion-safe:animate-earl-arrive-eyes",
+  wing: "motion-safe:animate-earl-arrive-wing",
+};
+
+type ArrivalStyle = CSSProperties & {
+  "--earl-side": number;
+  "--earl-look-x": number;
+  "--earl-look-y": number;
+};
 
 /**
  * Earl's art, his wings raised by `wing` degrees from rest: the left one
- * turns clockwise about its shoulder, the right one the other way.
+ * turns clockwise about its shoulder, the right one the other way. With
+ * `arrival`, he plays his greeting once.
  */
-export function EarlArt({ wing = 0 }: { wing?: number }) {
+export function EarlArt({
+  wing = 0,
+  arrival,
+}: {
+  wing?: number;
+  arrival?: EarlArrival;
+}) {
+  const style: ArrivalStyle | undefined =
+    arrival === undefined
+      ? undefined
+      : {
+          "--earl-side": arrival.side === "right" ? 1 : -1,
+          "--earl-look-x": arrival.look.x,
+          "--earl-look-y": arrival.look.y,
+        };
+  const opens = (side: "left" | "right") =>
+    arrival?.side === side ? ARRIVE.wing : undefined;
   return (
-    <g>
+    <g style={style}>
       <g transform={`rotate(${wing} ${SHOULDERS.left.join(" ")})`}>
-        <path
-          data-earl-wing="left"
-          d="M22 70C8 74 2 88 6 100C16 98 24 92 30 84L22 70Z"
-          fill={WING}
-          stroke={INK}
-          strokeWidth={3}
-          strokeLinejoin="round"
-        />
+        <g
+          className={opens("left")}
+          style={{ transformOrigin: `${SHOULDERS.left.join("px ")}px` }}
+        >
+          <path
+            data-earl-wing="left"
+            d="M22 70C8 74 2 88 6 100C16 98 24 92 30 84L22 70Z"
+            fill={WING}
+            stroke={INK}
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+        </g>
       </g>
       <g transform={`rotate(${-wing} ${SHOULDERS.right.join(" ")})`}>
-        <path
-          data-earl-wing="right"
-          d="M98 70C112 74 118 88 114 100C104 98 96 92 90 84L98 70Z"
-          fill={WING}
-          stroke={INK}
-          strokeWidth={3}
-          strokeLinejoin="round"
-        />
+        <g
+          className={opens("right")}
+          style={{ transformOrigin: `${SHOULDERS.right.join("px ")}px` }}
+        >
+          <path
+            data-earl-wing="right"
+            d="M98 70C112 74 118 88 114 100C104 98 96 92 90 84L98 70Z"
+            fill={WING}
+            stroke={INK}
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+        </g>
       </g>
       <path
         d="M60 44C82 44 94 62 94 84C94 104 80 114 60 114C40 114 26 104 26 84C26 62 38 44 60 44Z"
@@ -67,41 +124,53 @@ export function EarlArt({ wing = 0 }: { wing?: number }) {
         strokeWidth={3.5}
         strokeLinecap="round"
       />
-      <circle
-        cx={60}
-        cy={38}
-        r={25}
-        fill="white"
-        stroke={INK}
-        strokeWidth={3}
-      />
-      <path
-        d="M46 16C50 8 56 6 60 4C60 9 62 12 66 14C70 11 74 11 77 13C74 15 73 18 73 21"
-        fill="white"
-        stroke={INK}
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
-      <circle cx={51} cy={35} r={5} fill={INK} />
-      <circle cx={69} cy={35} r={5} fill={INK} />
-      <circle cx={52.6} cy={33.4} r={1.6} fill="white" />
-      <circle cx={70.6} cy={33.4} r={1.6} fill="white" />
-      <path
-        d="M52 44H68C68 50 65 55 60 58C55 55 52 50 52 44Z"
-        fill={BEAK}
-        stroke={INK}
-        strokeWidth={2.6}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M60 58C59 60 60 62 62 62"
-        fill="none"
-        stroke={INK}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-      />
-      <ellipse cx={42} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
-      <ellipse cx={78} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+      <g
+        data-earl-head
+        className={arrival && ARRIVE.head}
+        style={{ transformOrigin: NECK }}
+      >
+        <circle
+          cx={60}
+          cy={38}
+          r={25}
+          fill="white"
+          stroke={INK}
+          strokeWidth={3}
+        />
+        <path
+          d="M46 16C50 8 56 6 60 4C60 9 62 12 66 14C70 11 74 11 77 13C74 15 73 18 73 21"
+          fill="white"
+          stroke={INK}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+        <g
+          data-earl-eyes
+          className={arrival && ARRIVE.eyes}
+          style={{ transformOrigin: EYES }}
+        >
+          <circle cx={51} cy={35} r={5} fill={INK} />
+          <circle cx={69} cy={35} r={5} fill={INK} />
+          <circle cx={52.6} cy={33.4} r={1.6} fill="white" />
+          <circle cx={70.6} cy={33.4} r={1.6} fill="white" />
+        </g>
+        <path
+          d="M52 44H68C68 50 65 55 60 58C55 55 52 50 52 44Z"
+          fill={BEAK}
+          stroke={INK}
+          strokeWidth={2.6}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M60 58C59 60 60 62 62 62"
+          fill="none"
+          stroke={INK}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+        />
+        <ellipse cx={42} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+        <ellipse cx={78} cy={46} rx={5} ry={3} fill={CHEEK} opacity={0.7} />
+      </g>
     </g>
   );
 }
@@ -122,7 +191,11 @@ const PHASE_MOTION: Record<EarlState["phase"], string | undefined> = {
  * below, even mid-flight.
  */
 export function EarlOnMap({ earl }: { earl: EarlState }) {
-  const { frame, phase } = earl;
+  const { frame, phase, toward } = earl;
+  const arrival: EarlArrival | undefined =
+    phase === "landed"
+      ? { side: toward.x < 0 ? "left" : "right", look: toward }
+      : undefined;
   const { cx, cy, height, tilt, shadow } = frame;
   return (
     <g
@@ -146,7 +219,7 @@ export function EarlOnMap({ earl }: { earl: EarlState }) {
         transform={`translate(${cx} ${cy}) rotate(${tilt}) scale(${height / EARL_ART_HEIGHT}) translate(${-EARL_ART_WIDTH / 2} ${-EARL_ART_HEIGHT / 2})`}
       >
         <g className={PHASE_MOTION[phase]}>
-          <EarlArt wing={frame.wing} />
+          <EarlArt wing={frame.wing} arrival={arrival} />
         </g>
       </g>
     </g>

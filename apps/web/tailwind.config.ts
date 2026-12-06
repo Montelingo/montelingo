@@ -240,6 +240,37 @@ const config: Config = {
           "40%": { transform: "translateY(5px)" },
           "70%": { transform: "translateY(-2px)" },
         },
+        // Earl's greeting when he lands (Earl.tsx), one timeline in three
+        // parts, in his art's units. --earl-side is 1 when the place is on
+        // his right, -1 on his left; --earl-look-x/y the way to it. After
+        // the dip he glances there (24-48%), looks back at the child with a
+        // blink (48-62%), opens that wing, "Come see!" (62-86%), and rests.
+        "earl-arrive-head": {
+          "0%, 24%, 56%, 100%": { transform: "translateX(0) rotate(0deg)" },
+          "36%, 48%": {
+            transform:
+              "translateX(calc(var(--earl-look-x) * 2px)) rotate(calc(var(--earl-side) * 10deg))",
+          },
+          "66%, 84%": {
+            transform: "translateX(0) rotate(calc(var(--earl-side) * -7deg))",
+          },
+        },
+        "earl-arrive-eyes": {
+          "0%, 24%, 56%, 62%, 100%": {
+            transform: "translate(0, 0) scaleY(1)",
+          },
+          "36%, 48%": {
+            transform:
+              "translate(calc(var(--earl-look-x) * 4.5px), calc(var(--earl-look-y) * 3px)) scaleY(1)",
+          },
+          "59%": { transform: "translate(0, 0) scaleY(0.1)" },
+        },
+        "earl-arrive-wing": {
+          "0%, 58%, 100%": { transform: "rotate(0deg)" },
+          "68%, 80%": { transform: "rotate(calc(var(--earl-side) * -80deg))" },
+          "74%": { transform: "rotate(calc(var(--earl-side) * -60deg))" },
+          "86%": { transform: "rotate(calc(var(--earl-side) * -20deg))" },
+        },
         // The same answers without movement, for prefers-reduced-motion.
         "locked-flash": {
           "0%, 100%": { boxShadow: `0 0 0 0 ${colors.slate[500]}` },
@@ -254,6 +285,10 @@ const config: Config = {
         nudge: "nudge 600ms ease-in-out",
         pop: "pop 300ms ease-out 300ms",
         "earl-bob": "earl-bob 2.4s ease-in-out infinite",
+        // His greeting: once, from touchdown, about 1.45 s.
+        "earl-arrive-head": "earl-arrive-head 1450ms ease-in-out",
+        "earl-arrive-eyes": "earl-arrive-eyes 1450ms ease-in-out",
+        "earl-arrive-wing": "earl-arrive-wing 1450ms ease-in-out",
         // Earl landing: he settles, then bobs while he waits.
         "earl-land":
           "earl-settle 400ms ease-out, earl-bob 2.4s ease-in-out 400ms infinite",

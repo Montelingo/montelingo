@@ -58,8 +58,13 @@ async function completePlace(page: Page, placeId: string) {
   expect(locations.find(({ id }) => id === placeId)?.state).toBe("completed");
 }
 
+/**
+ * Earl as drawn. The server draws him too, so on a full load the streamed
+ * page holds a hidden copy until React reveals it: only the visible one has
+ * a phase worth waiting for, and a box.
+ */
 function earl(page: Page): Locator {
-  return page.getByTestId("earl");
+  return page.getByTestId("earl").filter({ visible: true });
 }
 
 /** A zoomed region's place, by its name. */

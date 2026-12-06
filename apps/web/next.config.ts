@@ -10,6 +10,14 @@ const RESET_PASSWORD_PATH = "/reset-password";
 // may keep a file for a year without asking again.
 const WORD_IMAGES_PATH = "/media/words/:path*";
 
+// The learner's icons (public/learner) and the map's art (public/maps). Their
+// URLs carry no hash, so they are not cached for long, but long enough that a
+// reload draws them from the cache at once instead of blanking them while the
+// browser asks the server whether each one changed. After an hour, the browser
+// still draws the cached file and checks for a new one behind it.
+const ART_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
+const ART_PATHS = ["/learner/:path*", "/maps/:path*"];
+
 // The service worker (public/sw.js). The browser checks it for an update on
 // every navigation, so it is never served from the HTTP cache.
 const SERVICE_WORKER_PATH = "/sw.js";
@@ -52,6 +60,10 @@ const nextConfig: NextConfig = {
         source: SERVICE_WORKER_PATH,
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
+      ...ART_PATHS.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: ART_CACHE_CONTROL }],
+      })),
       {
         source: WORD_IMAGES_PATH,
         headers: [
