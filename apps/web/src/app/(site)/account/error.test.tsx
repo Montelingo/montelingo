@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import AccountError from "./error";
 
@@ -30,7 +32,7 @@ describe("AccountError", () => {
     renderError();
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "We couldn’t load your account.",
+      "Nalog se nije učitao.",
     );
     expect(screen.queryByText(/secret server detail/)).not.toBeInTheDocument();
   });
@@ -39,7 +41,7 @@ describe("AccountError", () => {
     const user = userEvent.setup();
     const { reset } = renderError();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(reset).toHaveBeenCalledTimes(1);
@@ -49,5 +51,18 @@ describe("AccountError", () => {
     const { container } = renderError();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("AccountError, in English (ADR 0011)", () => {
+  it("explains the failure in English", () => {
+    render(<AccountError error={new Error("x")} reset={vi.fn()} />, {
+      locale: "en",
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "We couldn’t load your account.",
+    );
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 });

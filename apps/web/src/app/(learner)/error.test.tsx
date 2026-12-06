@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import LearnerError from "./error";
 
@@ -31,13 +33,16 @@ describe("LearnerError", () => {
 
     const alert = screen.getByRole("alert");
     expect(
-      screen.getByRole("heading", { level: 1, name: "This page didn’t open." }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Stranica se nije otvorila.",
+      }),
     ).toBeInTheDocument();
     expect(alert).toHaveTextContent(
-      "Something went wrong on our side. Let’s try again.",
+      "Nešto nije u redu kod nas. Pokušajmo ponovo.",
     );
     // Nothing that suggests the learner or their device is to blame.
-    expect(alert).not.toHaveTextContent(/your connection|you|wrong answer/i);
+    expect(alert).not.toHaveTextContent(/internet|vez/i);
     expect(screen.queryByText(/secret server detail/)).not.toBeInTheDocument();
   });
 
@@ -45,7 +50,7 @@ describe("LearnerError", () => {
     const user = userEvent.setup();
     const { reset } = renderError();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(reset).toHaveBeenCalledTimes(1);
@@ -65,5 +70,23 @@ describe("LearnerError", () => {
     const { container } = renderError();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LearnerError, in English (ADR 0011)", () => {
+  it("explains calmly, in English, that the problem is on our side", () => {
+    render(<LearnerError error={new Error("x")} reset={vi.fn()} />, {
+      locale: "en",
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "This page didn’t open." }),
+    ).toBeInTheDocument();
+    expect(alert).toHaveTextContent(
+      "Something went wrong on our side. Let’s try again.",
+    );
+    expect(alert).not.toHaveTextContent(/your connection/i);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 });

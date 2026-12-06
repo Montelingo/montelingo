@@ -129,12 +129,27 @@
     "downloadData": {
       "label": "Download data",
       "hint": "A file with the account and every player’s progress (JSON)."
+    },
+    "account": {
+      "title": "Account",
+      "lead": "The details of your Montelingo account."
+    },
+    "deleteAccount": {
+      "label": "Delete account",
+      "confirmTitle": "Delete the account?",
+      "confirmBody": "This deletes the account and every player’s progress for good. It can’t be undone.",
+      "password": "Type your password to confirm",
+      "confirm": "Delete for good",
+      "pending": "Deleting…",
+      "cancel": "Cancel"
     }
   },
   "pageError": {
     "title": "This page didn’t open.",
     "description": "Check your internet connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "ourSide": "Something went wrong on our side. Let’s try again.",
+    "account": "We couldn’t load your account."
   },
   "profile": {
     "setup": {
@@ -417,5 +432,13 @@
       "counts": "{words, plural, one {# word learned} other {# words learned}} · {stickers, plural, one {# sticker} other {# stickers}}",
       "account": "Account"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you’re looking for doesn’t exist or has moved.",
+    "home": "Go to the home page",
+    "learnerTitle": "We couldn’t find that page.",
+    "learnerBody": "Let’s go back to your map.",
+    "learnerAction": "Go to your map"
   }
 }

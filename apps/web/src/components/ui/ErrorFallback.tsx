@@ -1,13 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { startTransition } from "react";
 
 import { cn } from "@/lib/cn";
 
 import { ACTION_SIZE_STYLES, ACTION_STYLE } from "./action-style";
-
-const DEFAULT_DESCRIPTION = "Check your connection and try again in a moment.";
 
 // "large" is for touch-first screens: a bigger heading and a retry button at
 // least as tall as the larger touch target.
@@ -25,13 +24,11 @@ const SIZE_STYLES = {
 } as const;
 
 type ErrorFallbackProps = {
-  /** What could not be shown, such as "We couldn’t load this page." */
+  /** What could not be shown, such as "Stranica se nije otvorila." */
   title: string;
   /** The line under the title. Defaults to advice to check the connection. */
   description?: string;
   size?: keyof typeof SIZE_STYLES;
-  /** The retry button's label, for a page in another language. */
-  retryLabel?: string;
   /** The `reset` an `error.tsx` boundary receives. */
   reset: () => void;
 };
@@ -40,11 +37,11 @@ type ErrorFallbackProps = {
 // shows the error's own message, which may carry server details.
 export function ErrorFallback({
   title,
-  description = DEFAULT_DESCRIPTION,
+  description,
   size = "default",
-  retryLabel = "Try again",
   reset,
 }: ErrorFallbackProps) {
+  const t = useTranslations("pageError");
   const router = useRouter();
   const styles = SIZE_STYLES[size];
 
@@ -60,13 +57,15 @@ export function ErrorFallback({
   return (
     <div role="alert" className="flex flex-col items-start gap-4">
       <h1 className={cn("font-bold text-ink", styles.title)}>{title}</h1>
-      <p className={cn("text-ink-muted", styles.description)}>{description}</p>
+      <p className={cn("text-ink-muted", styles.description)}>
+        {description ?? t("description")}
+      </p>
       <button
         type="button"
         onClick={handleRetry}
         className={cn(ACTION_STYLE, styles.button)}
       >
-        {retryLabel}
+        {t("retry")}
       </button>
     </div>
   );

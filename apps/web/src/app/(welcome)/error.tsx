@@ -12,13 +12,5 @@ type WelcomeErrorProps = {
 // Inside the welcome frame, so a failed page keeps the art and the panel.
 export default function WelcomeError({ reset }: WelcomeErrorProps) {
   const t = useTranslations("pageError");
-  return (
-    <ErrorFallback
-      title={t("title")}
-      description={t("description")}
-      retryLabel={t("retry")}
-      size="large"
-      reset={reset}
-    />
-  );
+  return <ErrorFallback title={t("title")} size="large" reset={reset} />;
 }

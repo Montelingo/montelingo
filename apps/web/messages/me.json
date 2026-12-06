@@ -129,12 +129,27 @@
     "downloadData": {
       "label": "Preuzmi podatke",
       "hint": "Fajl sa nalogom i napretkom svih igrača (JSON)."
+    },
+    "account": {
+      "title": "Nalog",
+      "lead": "Podaci tvog Montelingo naloga."
+    },
+    "deleteAccount": {
+      "label": "Obriši nalog",
+      "confirmTitle": "Obrisati nalog?",
+      "confirmBody": "Ovo trajno briše nalog i napredak svih igrača. Ne može se poništiti.",
+      "password": "Upiši lozinku da potvrdiš",
+      "confirm": "Obriši zauvijek",
+      "pending": "Brišem…",
+      "cancel": "Otkaži"
     }
   },
   "pageError": {
     "title": "Stranica se nije otvorila.",
     "description": "Provjeri internet vezu i pokušaj ponovo.",
-    "retry": "Pokušaj ponovo"
+    "retry": "Pokušaj ponovo",
+    "ourSide": "Nešto nije u redu kod nas. Pokušajmo ponovo.",
+    "account": "Nalog se nije učitao."
   },
   "profile": {
     "setup": {
@@ -417,5 +432,13 @@
       "counts": "{words, plural, one {# naučena riječ} few {# naučene riječi} other {# naučenih riječi}} · {stickers, plural, one {# naljepnica} few {# naljepnice} other {# naljepnica}}",
       "account": "Nalog"
     }
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "body": "Stranica koju tražiš ne postoji ili je premještena.",
+    "home": "Idi na početnu stranicu",
+    "learnerTitle": "Nismo našli tu stranicu.",
+    "learnerBody": "Vratimo se na tvoju mapu.",
+    "learnerAction": "Idi na mapu"
   }
 }
