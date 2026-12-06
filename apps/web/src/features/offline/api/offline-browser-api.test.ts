@@ -24,13 +24,24 @@ function sentUrl(): string | undefined {
   return fetchMock.mock.calls[0]?.[0].url;
 }
 
+// What recording a chapter's lesson answers (`ChapterResult`).
+const KOTOR_1_DONE = {
+  id: "kotor-1",
+  lesson: "done",
+  games: [
+    { id: "memory", state: "available" },
+    { id: "match", state: "available" },
+  ],
+  heart_earned: false,
+};
+
 beforeEach(() => {
   fetchMock.mockReset();
 });
 
 describe("sendQueuedResult", () => {
   it("records a lesson for the player who made it", async () => {
-    fetchMock.mockResolvedValue(json(200, {}));
+    fetchMock.mockResolvedValue(json(200, KOTOR_1_DONE));
 
     await sendQueuedResult(queued("kotor-1"));
 
@@ -41,13 +52,26 @@ describe("sendQueuedResult", () => {
   });
 
   it("records a game for the player who made it", async () => {
-    fetchMock.mockResolvedValue(json(200, {}));
+    fetchMock.mockResolvedValue(json(200, KOTOR_1_DONE));
 
     await sendQueuedResult(queued("kotor-1", "match"));
 
     expect(sentUrl()).toBe(
       `http://web.test/api/v1/chapters/kotor-1/games/match/result?player_id=${MIA}`,
     );
+  });
+
+  it("resolves to the chapter's state as the server now has it", async () => {
+    fetchMock.mockResolvedValue(json(200, KOTOR_1_DONE));
+
+    expect(await sendQueuedResult(queued("kotor-1"))).toEqual({
+      id: "kotor-1",
+      lesson: "done",
+      games: [
+        { id: "memory", state: "available" },
+        { id: "match", state: "available" },
+      ],
+    });
   });
 
   it("rejects with the API's error", async () => {

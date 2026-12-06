@@ -417,5 +417,12 @@
       "counts": "{words, plural, one {# naučena riječ} few {# naučene riječi} other {# naučenih riječi}} · {stickers, plural, one {# naljepnica} few {# naljepnice} other {# naljepnica}}",
       "account": "Nalog"
     }
+  },
+  "offline": {
+    "map": {
+      "title": "Igraj bez interneta",
+      "intro": "Ova mjesta su sačuvana na ovom uređaju. Ostala mjesta trebaju internet.",
+      "places": "Mjesta na ovom uređaju"
+    }
   }
 }

@@ -417,5 +417,12 @@
       "counts": "{words, plural, one {# word learned} other {# words learned}} · {stickers, plural, one {# sticker} other {# stickers}}",
       "account": "Account"
     }
+  },
+  "offline": {
+    "map": {
+      "title": "Play without the internet",
+      "intro": "These places are kept on this device. Other places need the internet.",
+      "places": "Places on this device"
+    }
   }
 }

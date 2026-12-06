@@ -8,11 +8,11 @@ describe("OfflinePage", () => {
     expect(dynamic).toBe("force-static");
   });
 
-  it("shows the offline screen", () => {
+  it("shows the offline screen when this device kept nothing to play", async () => {
     render(<OfflinePage />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Nema interneta" }),
+      await screen.findByRole("heading", { level: 1, name: "Nema interneta" }),
     ).toBeInTheDocument();
   });
 });
