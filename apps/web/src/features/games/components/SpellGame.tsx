@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { preload } from "react-dom";
 import {
   type ReactNode,
@@ -11,6 +12,7 @@ import {
 } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
+import { Word } from "@/components/ui/Word";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
@@ -92,6 +94,7 @@ export function SpellGame({
   saveNotice,
   random = Math.random,
 }: SpellGameProps) {
+  const t = useTranslations("games");
   const isHydrated = useIsHydrated();
   const [isDone, setIsDone] = useState(false);
   const { game, isReplay, playAgain } = useGameVisit(isDone, onCompleted, true);
@@ -103,7 +106,7 @@ export function SpellGame({
   if (isDone) {
     return (
       <BravoScreen
-        message="Sve riječi su složene!"
+        message={t("spell.allSpelled")}
         placeHref={placeHref}
         backLabel={backLabel}
         learnerName={learnerName}
@@ -147,6 +150,7 @@ function Rounds({
   shouldFocusFirstOnMount,
   onComplete,
 }: RoundsProps) {
+  const t = useTranslations("games");
   const [state, dispatch] = useReducer(
     spellReducer,
     undefined,
@@ -196,8 +200,7 @@ function Rounds({
   return (
     <div
       role="group"
-      aria-label="Sastavi riječ za sliku"
-      lang={CONTENT_LANG}
+      aria-label={t("spell.board")}
       className={cn(
         fredoka.className,
         "flex min-h-0 flex-1 flex-col gap-4 text-kid-ink",
@@ -206,7 +209,12 @@ function Rounds({
       <Steps count={state.rounds.length} current={state.current} />
 
       <div className="relative min-h-0 flex-1 rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4">
-        <div role="img" aria-label={word} className="absolute inset-4">
+        <div
+          role="img"
+          aria-label={word}
+          lang={CONTENT_LANG}
+          className="absolute inset-4"
+        >
           {/* No letter on a placeholder: it would give the word away. */}
           <WordImage
             key={round.wordId}
@@ -225,6 +233,7 @@ function Rounds({
 
       <div
         ref={tilesRef}
+        lang={CONTENT_LANG}
         className="flex flex-wrap items-center justify-center gap-3"
       >
         {round.tiles.map((tile) => (
@@ -242,28 +251,48 @@ function Rounds({
         ))}
       </div>
 
-      <p role="status" className="sr-only">
-        {statusText(state, round)}
-      </p>
+      <SpellStatus state={state} round={round} />
     </div>
   );
 }
 
+type SpellStatusProps = {
+  state: SpellState;
+  round: SpellRound;
+};
+
 /**
  * What a screen reader hears: the word so far, a wrong tile, the spelled
  * word, or which word it is, since the steps and slots are hidden from it.
+ * The word and its letters are Montenegrin on any screen (ADR 0011).
  */
-function statusText(state: SpellState, round: SpellRound): string {
+function SpellStatus({ state, round }: SpellStatusProps) {
+  const t = useTranslations("games");
+  let text: ReactNode;
   if (state.isSolved) {
-    return `Tačno! ${lower(round.letters.join(""))}`;
+    text = t.rich("spell.solved", {
+      text: lower(round.letters.join("")),
+      word: (chunks) => <Word>{chunks}</Word>,
+    });
+  } else if (state.bounced !== null) {
+    text = t("tryAgain");
+  } else if (state.placed.length > 0) {
+    text = (
+      <Word>
+        {lower(round.letters.slice(0, state.placed.length).join(" "))}
+      </Word>
+    );
+  } else {
+    text = t("spell.round", {
+      index: state.current + 1,
+      count: state.rounds.length,
+    });
   }
-  if (state.bounced !== null) {
-    return "Pokušaj ponovo.";
-  }
-  if (state.placed.length > 0) {
-    return lower(round.letters.slice(0, state.placed.length).join(" "));
-  }
-  return `Riječ ${state.current + 1} od ${state.rounds.length}`;
+  return (
+    <p role="status" className="sr-only">
+      {text}
+    </p>
+  );
 }
 
 function lower(text: string): string {
@@ -282,6 +311,7 @@ function Slots({ round, state }: SlotsProps) {
   return (
     <div
       aria-hidden="true"
+      lang={CONTENT_LANG}
       data-testid="spell-slots"
       className="flex flex-wrap items-center justify-center gap-2"
     >

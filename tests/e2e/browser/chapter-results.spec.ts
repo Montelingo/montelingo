@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import { expect, type Page, type Request, test } from "@playwright/test";
+import {
+  expect,
+  type Locator,
+  type Page,
+  type Request,
+  test,
+} from "@playwright/test";
 
 import { setUpProfileAndOpenMap } from "./profile";
 
@@ -87,13 +93,13 @@ async function findAllPairs(page: Page, cardCount: number) {
   const seenAt = new Map<string, number>();
   for (let index = 0; index <= last; index += 1) {
     const first = cards.nth(index);
-    const name = await first.getAttribute("aria-label");
+    const name = await cardName(first);
     if (name !== null && PAIR_FOUND.test(name)) {
       continue;
     }
     await first.click();
     await expect(first).not.toHaveAccessibleName(FACE_DOWN);
-    const word = await first.getAttribute("aria-label");
+    const word = await cardName(first);
     if (word === null) {
       throw new Error("the card has no name");
     }
@@ -110,7 +116,7 @@ async function findAllPairs(page: Page, cardCount: number) {
     await expect(first).toHaveAccessibleName(
       pairIndex === undefined ? TURN_ENDED : PAIR_FOUND,
     );
-    if (PAIR_FOUND.test((await first.getAttribute("aria-label")) ?? "")) {
+    if (PAIR_FOUND.test((await cardName(first)) ?? "")) {
       await expect(cards.nth(otherIndex).locator("img")).toHaveAttribute(
         "src",
         (await first.locator("img").getAttribute("src")) ?? "",
@@ -119,6 +125,14 @@ async function findAllPairs(page: Page, cardCount: number) {
   }
 
   await expect(page.getByRole("heading", { name: /^Bravo/ })).toBeVisible();
+}
+
+/**
+ * A memory card's name, as its screen-reader text: the card's own text, so
+ * the word in it is marked Montenegrin (ADR 0011).
+ */
+function cardName(card: Locator): Promise<string | null> {
+  return card.locator(".sr-only").textContent();
 }
 
 /** The match game's picture's name, its word, or `null` once it is gone. */

@@ -215,6 +215,7 @@ function Rounds({
   shouldFocusFirstOnMount,
   onComplete,
 }: RoundsProps) {
+  const t = useTranslations("games");
   const [state, dispatch] = useReducer(
     matchReducer,
     undefined,
@@ -267,8 +268,7 @@ function Rounds({
   return (
     <div
       role="group"
-      aria-label="Spoji riječ i sliku"
-      lang={CONTENT_LANG}
+      aria-label={t("match.board")}
       className={cn(
         fredoka.className,
         "flex min-h-0 flex-1 flex-col gap-4 text-kid-ink",
@@ -279,7 +279,12 @@ function Rounds({
       <div className="relative min-h-0 flex-1 rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4">
         {/* Named by its word, as the lesson's picture is, so a screen reader
             hears what the child sees. */}
-        <div role="img" aria-label={word?.text} className="absolute inset-4">
+        <div
+          role="img"
+          aria-label={word?.text}
+          lang={CONTENT_LANG}
+          className="absolute inset-4"
+        >
           {/* No letter on a placeholder: it would give the word away. */}
           <WordImage
             key={round.wordId}
@@ -295,7 +300,7 @@ function Rounds({
       </div>
 
       <p className="text-center text-base font-medium text-kid-muted">
-        Koja riječ ide uz sliku?
+        {t("match.prompt")}
       </p>
 
       <div ref={optionsRef} className="grid gap-3 landscape:grid-cols-3">
@@ -313,9 +318,7 @@ function Rounds({
         ))}
       </div>
 
-      <p role="status" className="sr-only">
-        {statusText(state)}
-      </p>
+      <MatchStatus state={state} />
     </div>
   );
 }
@@ -323,10 +326,11 @@ function Rounds({
 // A round while the pictures load: the picture's card and the three words, as
 // plain blocks. Marked busy, it says "Loading…" once to screen readers.
 function RoundSkeleton() {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className="flex min-h-0 flex-1 flex-col gap-4">
       <span role="status" className="sr-only">
-        Loading…
+        {t("loading")}
       </span>
       <div
         aria-hidden="true"
@@ -359,18 +363,32 @@ function optionLook(
   return state.isSolved && wordId === round.wordId ? "right" : "open";
 }
 
+type MatchStatusProps = {
+  state: MatchState;
+};
+
 /**
  * What a screen reader hears, as text: how the pick went, or which round it
  * is, since the dots are hidden from it.
  */
-function statusText(state: MatchState): string {
+function MatchStatus({ state }: MatchStatusProps) {
+  const t = useTranslations("games");
+  let text: string;
   if (state.isSolved) {
-    return "Tačno!";
+    text = t("right");
+  } else if (state.wrong.length > 0) {
+    text = t("tryAgain");
+  } else {
+    text = t("match.round", {
+      index: state.current + 1,
+      count: state.rounds.length,
+    });
   }
-  if (state.wrong.length > 0) {
-    return "Pokušaj ponovo.";
-  }
-  return `Slika ${state.current + 1} od ${state.rounds.length}`;
+  return (
+    <p role="status" className="sr-only">
+      {text}
+    </p>
+  );
 }
 
 type OptionButtonProps = {
@@ -390,6 +408,7 @@ function OptionButton({ option, look, isLocked, onPick }: OptionButtonProps) {
   return (
     <button
       type="button"
+      lang={CONTENT_LANG}
       aria-disabled={isDisabled}
       onClick={isDisabled ? undefined : onPick}
       className={cn(

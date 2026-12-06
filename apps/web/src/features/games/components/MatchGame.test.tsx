@@ -187,7 +187,8 @@ describe("MatchGame", () => {
     renderGame();
 
     expect(option("more")).toBeVisible();
-    expect(game()).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(option("more")).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(picture()).toHaveAttribute("lang", "sr-Latn-ME");
   });
 
   it("sets a wrong word aside, and stays on the picture to pick again", () => {
@@ -407,6 +408,48 @@ describe("MatchGame", () => {
 });
 
 // The right word's recording (#407): see stubAudio.
+describe("MatchGame, in English (ADR 0011)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks and answers in English, the words in Montenegrin", () => {
+    render(
+      <MatchGame
+        words={makeWords()}
+        placeHref={PLACE_HREF}
+        random={NO_SHUFFLE}
+      />,
+      { locale: "en" },
+    );
+    const board = screen.getByRole("group", {
+      name: "Match the word to the picture",
+    });
+
+    expect(board).not.toHaveAttribute("lang");
+    expect(
+      within(board).getByText("Which word goes with the picture?"),
+    ).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Picture 1 of 6");
+    expect(within(board).getByRole("img")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+    const wrong = within(board).getByRole("button", { name: "plaža" });
+    expect(wrong).toHaveAttribute("lang", "sr-Latn-ME");
+
+    fireEvent.click(wrong);
+    expect(screen.getByRole("status")).toHaveTextContent("Try again.");
+
+    fireEvent.click(within(board).getByRole("button", { name: "more" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Correct!");
+  });
+});
+
 describe("MatchGame sound", () => {
   let audio: AudioStub;
 
@@ -593,7 +636,7 @@ describe("MatchGame while its pictures load", () => {
 
     expect(round()).not.toBeInTheDocument();
     expect(screen.getByTestId("match-skeleton")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toHaveTextContent("Učitavam…");
     expect(decode.requests.map(({ src }) => src)).toEqual(
       makeWords().map(({ imageUrl }) => imageUrl),
     );
