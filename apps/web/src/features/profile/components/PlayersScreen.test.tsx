@@ -21,7 +21,10 @@ vi.mock("@/lib/navigation", () => ({ replaceDocument }));
 const sendQueueNow = vi.hoisted(() =>
   vi.fn(() => Promise.resolve({ sent: 0, stopped: null })),
 );
-vi.mock("@/features/offline", () => ({ sendQueueNow }));
+const rememberActivePlayer = vi.hoisted(() =>
+  vi.fn<(playerId: string) => Promise<void>>(() => Promise.resolve()),
+);
+vi.mock("@/features/offline", () => ({ sendQueueNow, rememberActivePlayer }));
 
 const MIA: Player = {
   id: "player-mia",
@@ -113,6 +116,17 @@ describe("PlayersScreen", () => {
     expect(sendQueueNow.mock.invocationCallOrder[0]).toBeLessThan(
       selectPlayer.mock.invocationCallOrder[0] ?? 0,
     );
+  });
+
+  it("plays offline as the chosen player once the switch is taken", async () => {
+    const { user } = renderPlayers();
+
+    await user.click(screen.getByRole("button", { name: "Leo" }));
+
+    await waitFor(() => {
+      expect(replaceDocument).toHaveBeenCalledWith("/play");
+    });
+    expect(rememberActivePlayer).toHaveBeenCalledWith("player-leo");
   });
 
   it("sends one choice for a double tap, and waits meanwhile", async () => {

@@ -26,7 +26,7 @@ import {
 
 const pack = (id: string, openedAt = 1) =>
   toOfflinePack(
-    { location: place(id, [word(1)]), states: [] },
+    { location: place(id, [word(1)]), regionName: "Obala", states: [] },
     MIA,
     null,
     openedAt,

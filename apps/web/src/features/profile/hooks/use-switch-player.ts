@@ -4,7 +4,7 @@ import { ApiClientError } from "@app/api-client";
 import { useCallback, useRef, useState } from "react";
 
 import { PLAY_PATH, signInHref } from "@/features/auth/edge";
-import { sendQueueNow } from "@/features/offline";
+import { rememberActivePlayer, sendQueueNow } from "@/features/offline";
 import { replaceDocument } from "@/lib/navigation";
 
 import { selectPlayer } from "../api/profile-browser-api";
@@ -40,6 +40,8 @@ export function useSwitchPlayer(): {
     setStatus("switching");
     sendQueueNow()
       .then(() => selectPlayer(playerId))
+      // Offline, the device plays as the new player from now on.
+      .then(() => rememberActivePlayer(playerId))
       .then(
         () => replaceDocument(PLAY_PATH),
         (error: unknown) => {

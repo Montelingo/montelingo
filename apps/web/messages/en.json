@@ -436,6 +436,13 @@
       "account": "Account"
     }
   },
+  "offline": {
+    "map": {
+      "title": "Play without the internet",
+      "intro": "These places are kept on this device. Other places need the internet.",
+      "places": "Places on this device"
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "body": "The page you’re looking for doesn’t exist or has moved.",

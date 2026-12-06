@@ -8,6 +8,8 @@ import {
   toOfflinePack,
   toOpenedPlace,
   unusedImageUrls,
+  withFinishedOffline,
+  withServerState,
 } from "./offline-pack";
 import { LUKA, MIA, place, word } from "./test-fixtures";
 
@@ -46,10 +48,16 @@ describe("toOfflinePack", () => {
 
   it("keeps the place with the opening player's states", () => {
     expect(
-      toOfflinePack({ location: KOTOR, states: kotorStates }, MIA, null, 5),
+      toOfflinePack(
+        { location: KOTOR, regionName: "Obala", states: kotorStates },
+        MIA,
+        null,
+        5,
+      ),
     ).toEqual({
       v: 1,
       location: KOTOR,
+      region_name: "Obala",
       opened_at: 5,
       states: { [MIA]: kotorStates },
     });
@@ -57,14 +65,23 @@ describe("toOfflinePack", () => {
 
   it("replaces this player's states and keeps every other player's", () => {
     const previous = toOfflinePack(
-      { location: KOTOR, states: [state("kotor-1", "todo")] },
+      {
+        location: KOTOR,
+        regionName: "Obala",
+        states: [state("kotor-1", "todo")],
+      },
       MIA,
-      toOfflinePack({ location: KOTOR, states: kotorStates }, LUKA, null, 1),
+      toOfflinePack(
+        { location: KOTOR, regionName: "Obala", states: kotorStates },
+        LUKA,
+        null,
+        1,
+      ),
       2,
     );
 
     const pack = toOfflinePack(
-      { location: KOTOR, states: kotorStates },
+      { location: KOTOR, regionName: "Obala", states: kotorStates },
       MIA,
       previous,
       3,
@@ -75,11 +92,23 @@ describe("toOfflinePack", () => {
   });
 
   it.each([
-    ["progress failed", { location: KOTOR, states: null }, MIA],
-    ["the player is not known", { location: KOTOR, states: kotorStates }, null],
+    [
+      "progress failed",
+      { location: KOTOR, regionName: "Obala", states: null },
+      MIA,
+    ],
+    [
+      "the player is not known",
+      { location: KOTOR, regionName: "Obala", states: kotorStates },
+      null,
+    ],
   ])("keeps the states it had when %s", (_case, opened, playerId) => {
     const previous = toOfflinePack(
-      { location: KOTOR, states: [state("kotor-1", "todo")] },
+      {
+        location: KOTOR,
+        regionName: "Obala",
+        states: [state("kotor-1", "todo")],
+      },
       MIA,
       null,
       1,
@@ -101,8 +130,9 @@ describe("toOpenedPlace", () => {
   };
 
   it("keeps the content apart from the states", () => {
-    expect(toOpenedPlace(screen)).toEqual({
+    expect(toOpenedPlace(screen, "Obala")).toEqual({
       location: KOTOR,
+      regionName: "Obala",
       states: [state("kotor-1", "done"), state("kotor-2", "done")],
     });
   });
@@ -113,13 +143,18 @@ describe("toOpenedPlace", () => {
       chapters: screen.chapters.map((c) => ({ ...c, chapterState: null })),
     };
 
-    expect(toOpenedPlace(failed).states).toBeNull();
+    expect(toOpenedPlace(failed, "Obala").states).toBeNull();
   });
 });
 
 describe("unusedImageUrls", () => {
   const pack = (location: LocationDetail): OfflinePack =>
-    toOfflinePack({ location, states: null }, null, null, 1);
+    toOfflinePack(
+      { location, regionName: "Obala", states: null },
+      null,
+      null,
+      1,
+    );
 
   it("drops the images no pack needs, such as a redrawn word's old file", () => {
     const cached = [
@@ -145,5 +180,68 @@ describe("unusedImageUrls", () => {
     const cached = [`${ORIGIN}/media/words/0001.webp?v=aa1`];
 
     expect(unusedImageUrls(cached, [], ORIGIN)).toEqual(cached);
+  });
+});
+
+describe("withFinishedOffline", () => {
+  const states = [state("kotor-1", "done"), state("kotor-2", "todo")];
+
+  it("marks a lesson done, and opens none of its games", () => {
+    expect(
+      withFinishedOffline(states, { chapter: "kotor-2", kind: "lesson" }),
+    ).toEqual([
+      state("kotor-1", "done"),
+      { ...state("kotor-2", "todo"), lesson: "done" },
+    ]);
+  });
+
+  it("marks an open game completed", () => {
+    const [kotor1] = withFinishedOffline(states, {
+      chapter: "kotor-1",
+      kind: "game",
+      game: "memory",
+    });
+
+    expect(kotor1?.games).toEqual([
+      { id: "memory", state: "completed" },
+      { id: "match", state: "locked" },
+    ]);
+  });
+
+  it("never opens a game the server has not opened", () => {
+    expect(
+      withFinishedOffline(states, {
+        chapter: "kotor-1",
+        kind: "game",
+        game: "match",
+      }),
+    ).toEqual(states);
+  });
+});
+
+describe("withServerState", () => {
+  const pack = toOfflinePack(
+    {
+      location: KOTOR,
+      regionName: "Obala",
+      states: [state("kotor-1", "todo"), state("kotor-2", "todo")],
+    },
+    MIA,
+    null,
+    1,
+  );
+
+  it("takes the server's answer as the player's state of that chapter", () => {
+    const answer = state("kotor-1", "done");
+
+    expect(withServerState(pack, MIA, answer)?.states[MIA]).toEqual([
+      answer,
+      state("kotor-2", "todo"),
+    ]);
+  });
+
+  it("changes nothing of a chapter or player the pack does not hold", () => {
+    expect(withServerState(pack, MIA, state("budva-1", "done"))).toBeNull();
+    expect(withServerState(pack, LUKA, state("kotor-1", "done"))).toBeNull();
   });
 });
