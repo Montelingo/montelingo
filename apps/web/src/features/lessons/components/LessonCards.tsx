@@ -177,7 +177,7 @@ type LessonScreenProps = {
 };
 
 /**
- * The word card's recording, as the tick sees it: none playing, playing
+ * The picture card's recording, as the tick sees it: none playing, playing
  * within the card's second, or holding the card past it until it ends.
  */
 type SoundHold =
@@ -189,8 +189,10 @@ type SoundHold =
 
 // The cards themselves: picture 1, word 1, picture 2, word 2, and so on, a
 // card a second (Doman's flash, #350) from Počni to the "Bravo!" screen after
-// the last word. A word card plays the word's recording, if it has one and
-// the sound is on, and stays until it ends (#397). One button starts, pauses
+// the last word. A picture card plays its word's recording, if it has one
+// and the sound is on, and stays until it ends (#397, #406): the child hears
+// the word while they look at the thing it names, and the word card is
+// silent. One button starts, pauses
 // and goes on, so a grown-up can stop
 // on a word to read it aloud (and the moving lesson can be stopped, WCAG
 // 2.2.2); the lesson pauses itself when the page is hidden. A row of dots
@@ -210,8 +212,11 @@ function LessonScreen({
   const word = words[card.wordIndex];
   const { phase } = state;
   const audioUrl = (sound.on ? word?.audioUrl : null) ?? null;
+  // The next word's recording, which this word's word card loads.
+  const nextAudioUrl =
+    (sound.on ? words[card.wordIndex + 1]?.audioUrl : null) ?? null;
 
-  // The word card's recording, which the tick waits on.
+  // The picture card's recording, which the tick waits on.
   const hold = useRef<SoundHold>({ state: "idle" });
   // Bumped when a recording that held its card ends: the interval starts
   // again, so the next card gets its whole second.
@@ -219,7 +224,7 @@ function LessonScreen({
 
   // A tick a second while it plays. The interval starts again at every Počni
   // and Nastavi, so each card gets its whole second, and Pauza clears it. A
-  // tick while the word's recording plays holds the card until it ends, for
+  // tick while the picture's recording plays holds the card until it ends, for
   // at most SOUND_GRACE_TICKS more ticks, then goes on without it.
   useEffect(() => {
     if (phase !== "playing") {
@@ -244,19 +249,24 @@ function LessonScreen({
     return () => clearInterval(timer);
   }, [phase, dispatch, timerRun, sound]);
 
-  // The word's picture loads its recording; the word card plays it while the
-  // lesson plays, from its start after Nastavi too. A recording that ends
-  // after the card's second lets the lesson go on at once.
+  // The picture card plays its word's recording while the lesson plays, from
+  // its start after Nastavi too; before Počni or while paused, it only loads
+  // it. The word card loads the next word's, so it is there for the next
+  // picture (Počni's unlock already has the first word's). A recording that
+  // ends after the card's second lets the lesson go on at once.
   const { face, wordIndex } = card;
   useEffect(() => {
+    if (face === "word") {
+      if (nextAudioUrl !== null) {
+        sound.prepare(nextAudioUrl);
+      }
+      return;
+    }
     if (audioUrl === null) {
       return;
     }
-    if (face === "picture") {
-      sound.prepare(audioUrl);
-      return;
-    }
     if (phase !== "playing") {
+      sound.prepare(audioUrl);
       return;
     }
     hold.current = { state: "playing" };
@@ -272,7 +282,7 @@ function LessonScreen({
       hold.current = { state: "idle" };
       sound.stop();
     };
-  }, [audioUrl, face, wordIndex, phase, sound, dispatch]);
+  }, [audioUrl, nextAudioUrl, face, wordIndex, phase, sound, dispatch]);
 
   // A hidden page (another app, a locked tablet) pauses the lesson, so the
   // child does not come back to "Bravo!" having seen nothing.
