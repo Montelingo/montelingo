@@ -30,7 +30,10 @@ export default async function LocationPage({ params }: LocationPageProps) {
   return (
     <>
       <LocationScreen {...screen} />
-      <KeepPlaceOffline location={screen.location} />
+      <KeepPlaceOffline
+        location={screen.location}
+        regionName={screen.region.name}
+      />
     </>
   );
 }

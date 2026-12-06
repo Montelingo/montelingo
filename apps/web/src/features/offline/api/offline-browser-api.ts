@@ -1,4 +1,6 @@
-import { ApiClientError, unwrap } from "@app/api-client";
+import { ApiClientError, type Schemas, unwrap } from "@app/api-client";
+
+import type { ChapterState } from "@/features/map";
 
 import { getBrowserApiClient } from "@/lib/browser-api";
 
@@ -36,25 +38,36 @@ export async function activePlayerId(): Promise<string | null> {
 /**
  * Records a queued result for the player who made it: with `player_id`, the
  * API refuses it (`409 player_not_active`) unless that player is the
- * session's active one. Rejects on any failure.
+ * session's active one. Resolves to the chapter's state as the server now
+ * has it, and rejects on any failure.
  */
-export async function sendQueuedResult(result: QueuedResult): Promise<void> {
+export async function sendQueuedResult(
+  result: QueuedResult,
+): Promise<ChapterState> {
   const client = getBrowserApiClient();
   const query = { player_id: result.player_id };
-  if (result.kind === "lesson") {
-    await unwrap(
-      client.POST("/api/v1/chapters/{chapter_id}/lesson", {
-        params: { path: { chapter_id: result.chapter }, query },
-      }),
-    );
-    return;
-  }
-  await unwrap(
-    client.POST("/api/v1/chapters/{chapter_id}/games/{game_id}/result", {
-      params: {
-        path: { chapter_id: result.chapter, game_id: result.game },
-        query,
-      },
-    }),
-  );
+  const answer =
+    result.kind === "lesson"
+      ? await unwrap(
+          client.POST("/api/v1/chapters/{chapter_id}/lesson", {
+            params: { path: { chapter_id: result.chapter }, query },
+          }),
+        )
+      : await unwrap(
+          client.POST("/api/v1/chapters/{chapter_id}/games/{game_id}/result", {
+            params: {
+              path: { chapter_id: result.chapter, game_id: result.game },
+              query,
+            },
+          }),
+        );
+  return toChapterState(answer);
+}
+
+function toChapterState({
+  id,
+  lesson,
+  games,
+}: Schemas["ChapterResult"]): ChapterState {
+  return { id, lesson, games: games.map(({ id, state }) => ({ id, state })) };
 }

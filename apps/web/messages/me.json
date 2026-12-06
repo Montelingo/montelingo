@@ -436,6 +436,13 @@
       "account": "Nalog"
     }
   },
+  "offline": {
+    "map": {
+      "title": "Igraj bez interneta",
+      "intro": "Ova mjesta su sačuvana na ovom uređaju. Ostala mjesta trebaju internet.",
+      "places": "Mjesta na ovom uređaju"
+    }
+  },
   "notFound": {
     "title": "Stranica nije pronađena",
     "body": "Stranica koju tražiš ne postoji ili je premještena.",

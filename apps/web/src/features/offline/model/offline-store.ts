@@ -12,6 +12,8 @@ const QUEUE = "queue";
 const META = "meta";
 const PACKS = "packs";
 const OWNER = "owner";
+// The account's active player when this device last knew it (#380).
+const PLAYER = "player";
 
 /** A queued result with its key, which orders the queue oldest first. */
 export type StoredResult = { key: IDBValidKey; result: QueuedResult };
@@ -119,6 +121,21 @@ export function resetStore(owner: string | null): Promise<void> {
   });
 }
 
+/** The player who plays offline, as this device last knew it, or `null`. */
+export function readActivePlayer(): Promise<string | null> {
+  return inTransaction("readonly", async (tx) => {
+    const player: unknown = await done(tx.objectStore(META).get(PLAYER));
+    return typeof player === "string" ? player : null;
+  });
+}
+
+/** Names `player` as the one who plays offline. */
+export function writeActivePlayer(player: string): Promise<void> {
+  return inTransaction("readwrite", async (tx) => {
+    await done(tx.objectStore(META).put(player, PLAYER));
+  });
+}
+
 /** Names `owner` as the data's account, keeping the data. */
 export function writeOwner(owner: string): Promise<void> {
   return inTransaction("readwrite", async (tx) => {
@@ -146,6 +163,13 @@ export function readPacks(): Promise<OfflinePack[]> {
 export function writePack(pack: OfflinePack): Promise<void> {
   return inTransaction("readwrite", async (tx) => {
     await done(tx.objectStore(PACKS).put(pack));
+  });
+}
+
+/** Deletes a place's pack. */
+export function deletePack(locationId: string): Promise<void> {
+  return inTransaction("readwrite", async (tx) => {
+    await done(tx.objectStore(PACKS).delete(locationId));
   });
 }
 

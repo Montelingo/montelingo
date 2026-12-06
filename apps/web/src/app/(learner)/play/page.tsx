@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { MapHome, parseMapNotice } from "@/features/map";
+import { DropRemovedPlaces } from "@/features/offline";
 import { loadMap } from "@/features/map/server";
 import { needsSetup, PROFILE_SETUP_PATH } from "@/features/profile/edge";
 import { getProfileResult } from "@/features/profile/server";
@@ -29,5 +30,12 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
   }
   const map = await loadMap();
 
-  return <MapHome {...map} notice={parseMapNotice(notice)} />;
+  // The map has every place there is (loadMap() fails rather than miss a
+  // region), so a place kept offline that is not on it was removed.
+  return (
+    <>
+      <MapHome {...map} notice={parseMapNotice(notice)} />
+      <DropRemovedPlaces placeIds={map.places.map(({ id }) => id)} />
+    </>
+  );
 }
