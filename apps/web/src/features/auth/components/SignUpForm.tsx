@@ -2,13 +2,14 @@
 
 import { EnvelopeIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { CheckboxField } from "@/components/ui/CheckboxField";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { PRIVACY_PATH } from "@/features/privacy/edge";
+import { localeOfTag } from "@/lib/locale";
 import { useNavigate } from "@/lib/use-navigate";
 import { claimDevice } from "@/features/offline";
 
@@ -44,6 +45,8 @@ export function SignUpForm({
   privacyPolicyVersion,
 }: SignUpFormProps) {
   const t = useTranslations("auth");
+  // The account keeps the language the grown-up signs up in (ADR 0011).
+  const locale = localeOfTag(useLocale());
   const router = useNavigate();
   const titleId = useId();
   // The value comes from the URL, so it is checked here too; a safe path is unchanged.
@@ -77,6 +80,7 @@ export function SignUpForm({
         email,
         password,
         privacyPolicyVersion,
+        locale,
       });
       // Another account's offline data goes before anything is shown.
       await claimDevice(user.id);

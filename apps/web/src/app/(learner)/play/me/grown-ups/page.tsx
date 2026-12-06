@@ -7,6 +7,7 @@ import { SMALL_LINK } from "@/components/ui/kid-styles";
 import {
   DeleteAccountConfirm,
   DownloadAccountData,
+  LanguageSwitch,
   signInHref,
   SignOutConfirm,
 } from "@/features/auth";
@@ -48,6 +49,7 @@ export default async function GrownUpsPage() {
             <PlayersCard players={players} art={<MapArt />} />
           )
         }
+        languageSwitch={<LanguageSwitch saveToAccount />}
         downloadData={<DownloadAccountData />}
         signOut={<SignOutConfirm email={user.email} />}
         deleteAccount={<DeleteAccountConfirm />}

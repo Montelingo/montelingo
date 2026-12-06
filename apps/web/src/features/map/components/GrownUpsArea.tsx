@@ -22,6 +22,8 @@ type GrownUpsAreaProps = Omit<GrownUpsData, "players"> & {
    * from the page (features may not import another's components), or none.
    */
   playersCard?: ReactNode;
+  /** Auth's language switch (#323), under the email, from the page. */
+  languageSwitch?: ReactNode;
   /** Auth's "Preuzmi podatke" link (#258), above sign-out, from the page. */
   downloadData?: ReactNode;
   /** Auth's sign-out control, from the page: features may not import it. */
@@ -45,6 +47,7 @@ export function GrownUpsArea({
   needsRetry,
   email,
   playersCard,
+  languageSwitch,
   downloadData,
   signOut,
   deleteAccount,
@@ -126,6 +129,7 @@ export function GrownUpsArea({
             />
             <span className="min-w-0 break-all">{email}</span>
           </p>
+          {languageSwitch}
           {downloadData}
           {signOut}
           {deleteAccount}

@@ -1,5 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type * as Navigation from "next/navigation";
 import {
   afterEach,
@@ -36,6 +37,16 @@ vi.mock("@/lib/api", () => ({
     createApiClient({ baseUrl: "http://api.test", fetch: fetchMock }),
 }));
 
+// The language switch's save, in the browser.
+const { updateAccountLocale } = vi.hoisted(() => ({
+  updateAccountLocale: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@/features/auth/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  updateAccountLocale,
+}));
+vi.mock("@/lib/locale-cookie", () => ({ writeLocaleCookie: vi.fn() }));
+
 // The account, as auth/me sends it; it needs the request's cookies.
 vi.mock("@/features/auth/server", () => ({ getCurrentUser: vi.fn() }));
 
@@ -60,6 +71,7 @@ beforeEach(() => {
     id: "user-1",
     email: "sam@family.com",
     createdAt: "2026-11-01T10:00:00Z",
+    locale: "me",
   });
   consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -131,6 +143,23 @@ describe("GrownUpsPage", () => {
         within(account).getByRole("button", { name: "Odjavi se" }),
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("offers the language switch in the account card, saving to the account (#323)", async () => {
+    const user = userEvent.setup();
+    await renderArea();
+
+    const account = screen.getByRole("region", { name: "Nalog" });
+    const languages = within(account).getByRole("group", { name: "Jezik" });
+    expect(
+      within(languages).getByRole("button", { name: "Crnogorski" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(
+      within(languages).getByRole("button", { name: "English" }),
+    );
+
+    await waitFor(() => expect(updateAccountLocale).toHaveBeenCalledWith("en"));
   });
 
   it("shows the account's email, Odjavi se, Obriši nalog, and Back to Ja", async () => {

@@ -142,6 +142,10 @@
       "confirm": "Obriši zauvijek",
       "pending": "Brišem…",
       "cancel": "Otkaži"
+    },
+    "language": {
+      "label": "Jezik",
+      "failed": "Jezik nije sačuvan. Pokušaj ponovo."
     }
   },
   "pageError": {

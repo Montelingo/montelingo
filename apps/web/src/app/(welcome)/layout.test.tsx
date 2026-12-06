@@ -1,9 +1,13 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import WelcomeLayout from "./layout";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}));
 
 describe("WelcomeLayout", () => {
   // In the interface language: <main> inherits <html lang> (ADR 0011).
@@ -30,5 +34,22 @@ describe("WelcomeLayout", () => {
     );
 
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+  });
+
+  it("offers the language switch before an account exists (#323)", () => {
+    render(
+      <WelcomeLayout>
+        <h1>Page</h1>
+      </WelcomeLayout>,
+    );
+
+    const languages = screen.getByRole("group", { name: "Jezik" });
+    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(languages).toContainElement(
+      screen.getByRole("button", { name: "Crnogorski" }),
+    );
   });
 });
