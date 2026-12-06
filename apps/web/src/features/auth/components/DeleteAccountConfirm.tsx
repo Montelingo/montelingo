@@ -1,6 +1,7 @@
 "use client";
 
 import { LockClosedIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { FormAlert } from "@/components/ui/FormAlert";
@@ -22,6 +23,7 @@ import { PendingLabel } from "./PendingLabel";
 // on the row, except while the request runs. Once deleted, the welcome screen
 // loads afresh and says so.
 export function DeleteAccountConfirm() {
+  const t = useTranslations("auth.deleteAccount");
   const [isOpen, setIsOpen] = useState(false);
   const rowRef = useRef<HTMLButtonElement>(null);
 
@@ -35,7 +37,7 @@ export function DeleteAccountConfirm() {
         className={`inline-flex min-h-touch items-center gap-2.5 self-start rounded-kid text-2xl font-semibold leading-tight text-kid-red ${FOCUS_RING}`}
       >
         <TrashIcon aria-hidden="true" className="size-[22px] shrink-0" />
-        Obriši nalog
+        {t("label")}
       </button>
       {isOpen ? (
         <DeleteAccountDialog
@@ -55,6 +57,7 @@ type DeleteAccountDialogProps = {
 };
 
 function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
+  const t = useTranslations("auth");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
@@ -140,10 +143,10 @@ function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
           id={titleId}
           className="text-3xl font-semibold leading-tight text-kid-ink"
         >
-          Obrisati nalog?
+          {t("deleteAccount.confirmTitle")}
         </h2>
         <p id={textId} className="text-lg font-medium text-kid-muted">
-          Ovo trajno briše nalog i napredak svih igrača. Ne može se poništiti.
+          {t("deleteAccount.confirmBody")}
         </p>
         <FormAlert
           key={attempt}
@@ -154,8 +157,8 @@ function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
           ref={passwordRef}
           appearance="kid"
           icon={LockClosedIcon}
-          label="Upiši lozinku da potvrdiš"
-          toggleLabel="Prikaži lozinku"
+          label={t("deleteAccount.password")}
+          toggleLabel={t("form.showPassword")}
           autoComplete="current-password"
           maxLength={PASSWORD_MAX_LENGTH}
           value={password}
@@ -182,8 +185,8 @@ function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
             )}
           >
             <PendingLabel
-              label="Obriši zauvijek"
-              pendingLabel="Brišem…"
+              label={t("deleteAccount.confirm")}
+              pendingLabel={t("deleteAccount.pending")}
               isPending={isPending}
             />
           </button>
@@ -197,7 +200,7 @@ function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
               isPending ? "cursor-wait opacity-60" : undefined,
             )}
           >
-            Otkaži
+            {t("deleteAccount.cancel")}
           </button>
         </div>
       </form>

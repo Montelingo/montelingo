@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { ErrorFallback } from "./ErrorFallback";
 
@@ -39,7 +41,7 @@ describe("ErrorFallback", () => {
     const user = userEvent.setup();
     const { reset } = renderFallback();
 
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(reset).toHaveBeenCalledTimes(1);
@@ -55,7 +57,7 @@ describe("ErrorFallback", () => {
     renderFallback();
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Check your connection and try again in a moment.",
+      "Provjeri internet vezu i pokušaj ponovo.",
     );
   });
 
@@ -78,14 +80,14 @@ describe("ErrorFallback", () => {
 
       const alert = screen.getByRole("alert");
       expect(alert).toHaveTextContent("Something went wrong on our side.");
-      expect(alert).not.toHaveTextContent(/connection/);
+      expect(alert).not.toHaveTextContent(/internet/);
     });
 
     it("refetches the page and resets the boundary on retry", async () => {
       const user = userEvent.setup();
       const { reset } = renderLarge();
 
-      await user.click(screen.getByRole("button", { name: "Try again" }));
+      await user.click(screen.getByRole("button", { name: "Pokušaj ponovo" }));
 
       expect(router.refresh).toHaveBeenCalledTimes(1);
       expect(reset).toHaveBeenCalledTimes(1);
@@ -96,5 +98,21 @@ describe("ErrorFallback", () => {
 
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("ErrorFallback, in English (ADR 0011)", () => {
+  it("advises checking the connection and retries, in English", () => {
+    render(
+      <ErrorFallback title="We couldn’t load this page." reset={vi.fn()} />,
+      {
+        locale: "en",
+      },
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Check your internet connection and try again.",
+    );
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 });

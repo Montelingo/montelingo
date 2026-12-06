@@ -11,12 +11,5 @@ type AuthErrorProps = {
 
 export default function AuthError({ reset }: AuthErrorProps) {
   const t = useTranslations("pageError");
-  return (
-    <ErrorFallback
-      title={t("title")}
-      description={t("description")}
-      retryLabel={t("retry")}
-      reset={reset}
-    />
-  );
+  return <ErrorFallback title={t("title")} reset={reset} />;
 }

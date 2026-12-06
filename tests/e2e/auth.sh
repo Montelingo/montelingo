@@ -217,7 +217,7 @@ check_new_account_map() {
   # payload. The marker tells it apart from the error boundary.
  unknown="$(signed_in_page /play/atlantis)"
 check_contains "Unknown region shows the learner not-found page" "$unknown" \
-  "We couldn’t find that page."
+  "Nismo našli tu stranicu."
 }
 
 echo "[e2e] Testing auth flow for $EMAIL"

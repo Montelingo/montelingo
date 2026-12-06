@@ -1,10 +1,18 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import type { CurrentUser } from "@/features/auth";
 
-import AccountPage, { metadata } from "./page";
+import AccountPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+const intl = vi.hoisted(() => ({ locale: "me" as "me" | "en" }));
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(() => intl.locale),
+);
 
 const { getCurrentUser } = vi.hoisted(() => ({
   getCurrentUser: vi.fn<() => Promise<CurrentUser | null>>(),
@@ -30,8 +38,17 @@ beforeEach(() => {
 });
 
 describe("AccountPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Account");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Nalog");
+  });
+
+  it("is titled in English when the interface is", async () => {
+    intl.locale = "en";
+    try {
+      expect((await generateMetadata()).title).toBe("Account");
+    } finally {
+      intl.locale = "me";
+    }
   });
 
   it("shows the signed-in user's email", async () => {
@@ -40,7 +57,7 @@ describe("AccountPage", () => {
     render(await AccountPage());
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Account" }),
+      screen.getByRole("heading", { level: 1, name: "Nalog" }),
     ).toBeInTheDocument();
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
