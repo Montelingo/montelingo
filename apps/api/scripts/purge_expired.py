@@ -32,7 +32,11 @@ sys.path.insert(0, str(API_DIR))
 from app.core.config import get_settings  # noqa: E402
 from app.core.security import Argon2PasswordHasher  # noqa: E402
 from app.db.transaction import SessionTransactionManager  # noqa: E402
-from app.infrastructure.email import EmailSender, create_email_sender  # noqa: E402
+from app.infrastructure.email import (  # noqa: E402
+    EmailSender,
+    LoggingEmailSender,
+    create_email_sender,
+)
 from app.modules.account.inactivity import InactiveAccounts, InactivityCounts  # noqa: E402
 from app.modules.account.models import AccountDeletion  # noqa: E402
 from app.modules.account.repository import SqlAlchemyAccountDeletionRepository  # noqa: E402
@@ -130,7 +134,9 @@ async def run(
             await engine.dispose()
 
     moment = now or datetime.now(UTC)
-    sender = email_sender or create_email_sender(get_settings())
+    # Wrapped so that a warning or deletion email that fails is logged as
+    # email_send_failed (request_id=purge), like a failure in an API request.
+    sender = LoggingEmailSender(email_sender or create_email_sender(get_settings()), "purge")
     async with session_factory() as session:
         counts = await purge(session, moment)
         inactive = await handle_inactive(session, moment, sender)

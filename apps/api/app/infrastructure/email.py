@@ -98,7 +98,13 @@ class SmtpEmailSender:
             raise EmailSendError(recipient_domain(message.to), exc) from exc
 
 
-class _RequestScopedEmailSender:
+class LoggingEmailSender:
+    """Logs a failed send as `email_send_failed`, then re-raises it.
+
+    `request_id` ties the line to an API request, or names the job that sent it
+    (the nightly purge passes "purge"). Only the recipient's domain is logged.
+    """
+
     def __init__(self, sender: EmailSender, request_id: str) -> None:
         self._sender = sender
         self._request_id = request_id
@@ -158,7 +164,7 @@ def _get_process_email_sender(
 
 
 def get_email_sender(request: Request, settings: Settings = Depends(get_settings)) -> EmailSender:
-    return _RequestScopedEmailSender(
+    return LoggingEmailSender(
         _get_process_email_sender(
             settings.env,
             settings.smtp_host,
