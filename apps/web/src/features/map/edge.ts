@@ -4,5 +4,5 @@
 export { PlaceStickerArt } from "./components/PlaceCloseUp";
 // Earl, the guide eagle, still: the offline screen shows him (#218).
 export { EarlPicture } from "./components/Earl";
-export { CONTENT_LANG } from "./model/content";
+export { CONTENT_LANG, wordNumeral } from "./model/content";
 export { ME_PATH } from "./model/paths";

@@ -857,3 +857,61 @@ describe("MemoryGame, in English (ADR 0011)", () => {
     }
   });
 });
+
+describe("MemoryGame in the counting chapter (#374)", () => {
+  // "Brojimo" in Berane: words 281 (jedan) to 286 (šest), with pictures.
+  const COUNTING = ["jedan", "dva", "tri", "četiri", "pet", "šest"];
+
+  function countingWords(): MemoryWord[] {
+    return COUNTING.map((text, index) => {
+      const number = 281 + index;
+      return {
+        id: `word-${number}`,
+        number,
+        text,
+        imageUrl: `/media/words/0${number}.webp`,
+        imageUrl512: `/media/words/0${number}-512.webp`,
+      };
+    });
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("turns a card to its numeral, not a picture, still named by its word", () => {
+    vi.useFakeTimers();
+    renderGame({ words: countingWords() });
+
+    tap(5);
+    tap(6);
+
+    expect(card(5)).toHaveAccessibleName(pairFound("tri"));
+    expect(card(5)).toHaveTextContent("3");
+    expect(card(6)).toHaveTextContent("3");
+    expect(card(5).querySelector("img")).toBeNull();
+  });
+
+  it("shows no picture on any card", () => {
+    renderGame({ words: countingWords() });
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button.querySelector("img")).toBeNull();
+    }
+  });
+
+  it("waits for no picture: the board is there at once", async () => {
+    const decode = stubImageDecode();
+    try {
+      renderGame({ words: countingWords() });
+      await act(() => Promise.resolve());
+
+      expect(decode.requests).toHaveLength(0);
+      expect(
+        screen.getByRole("group", { name: "Memorija" }),
+      ).toBeInTheDocument();
+    } finally {
+      decode.restore();
+    }
+  });
+});

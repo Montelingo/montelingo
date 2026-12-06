@@ -17,7 +17,7 @@ import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
 import { BravoScreen } from "@/features/games";
 import { SoundToggle } from "@/features/map";
-import { CONTENT_LANG } from "@/features/map/edge";
+import { CONTENT_LANG, wordNumeral } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
@@ -296,9 +296,10 @@ function LessonScreen({
   }, [focusPlayOnMount]);
 
   // Fetch the next word's picture while this word's picture or the word is on
-  // screen, so it is there at once: the same file the card will choose.
+  // screen, so it is there at once: the same file the card will choose. A
+  // counting word shows its numeral (#374), so it has none to fetch.
   const upcoming = words[card.wordIndex + 1];
-  if (upcoming?.imageUrl) {
+  if (upcoming?.imageUrl && wordNumeral(upcoming.number) === null) {
     preload(upcoming.imageUrl, {
       as: "image",
       imageSrcSet: wordImageSrcSet({
@@ -386,6 +387,7 @@ function PictureCard({ word, isFirst }: PictureCardProps) {
         sizes={PICTURE_SIZES}
         fetchPriority={isFirst ? "high" : undefined}
         placeholderId={`word-${word.number}`}
+        numeral={wordNumeral(word.number)}
         withInitial={false}
         className="size-full object-contain"
         placeholderClassName="rounded-kid"

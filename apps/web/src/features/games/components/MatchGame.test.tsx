@@ -688,3 +688,61 @@ describe("MatchGame while its pictures load", () => {
     expect(options()[0]).toHaveFocus();
   });
 });
+
+describe("MatchGame in the counting chapter (#374)", () => {
+  // "Brojimo" in Berane: words 281 (jedan) to 286 (šest), with pictures.
+  const COUNTING = ["jedan", "dva", "tri", "četiri", "pet", "šest"];
+
+  function countingWords(): MatchWord[] {
+    return COUNTING.map((text, index) => {
+      const number = 281 + index;
+      return {
+        id: `word-${number}`,
+        number,
+        text,
+        imageUrl: `/media/words/0${number}.webp`,
+        imageUrl512: `/media/words/0${number}-512.webp`,
+      };
+    });
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows the round's numeral, not a picture, named by its word", () => {
+    vi.useFakeTimers();
+    renderGame({ words: countingWords() });
+
+    expect(picture()).toHaveAccessibleName("jedan");
+    expect(picture()).toHaveTextContent("1");
+    expect(picture().querySelector("img")).toBeNull();
+
+    fireEvent.click(option("jedan"));
+    wait(RIGHT_DELAY_MS);
+
+    expect(picture()).toHaveAccessibleName("dva");
+    expect(picture()).toHaveTextContent("2");
+    expect(picture().querySelector("img")).toBeNull();
+  });
+
+  it("waits for no picture: the first round is there at once", async () => {
+    const decode = stubImageDecode();
+    try {
+      renderGame({ words: countingWords() });
+      await act(() => Promise.resolve());
+
+      expect(decode.requests).toHaveLength(0);
+      expect(picture()).toHaveTextContent("1");
+    } finally {
+      decode.restore();
+    }
+  });
+
+  it("keeps the pictures of every other chapter", () => {
+    renderGame();
+
+    expect(picture().querySelector("img")).not.toBeNull();
+    expect(picture()).not.toHaveTextContent(/\d/);
+  });
+});
