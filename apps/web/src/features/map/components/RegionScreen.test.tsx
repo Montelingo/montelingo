@@ -131,9 +131,7 @@ describe("RegionScreen", () => {
 
     expect(router.push).not.toHaveBeenCalled();
     expect(
-      screen.getByText(
-        lockedMessage("Put za Kotor još nije otvoren. Prvo završi Budvu."),
-      ),
+      screen.getByText(lockedMessage("Put za Kotor još nije otvoren.")),
     ).toBeVisible();
   });
 
@@ -211,7 +209,7 @@ describe("RegionScreen", () => {
 });
 
 describe("RegionScreen, in English (ADR 0011)", () => {
-  it("says why a locked place will not open in English, its names in Montenegrin", async () => {
+  it("says why a locked place will not open in English, its name in Montenegrin", async () => {
     const user = userEvent.setup();
     renderCoast(newAccountProgress(), null, "en");
     const map = screen.getByRole("group", { name: "Map of Montenegro, Obala" });
@@ -219,13 +217,13 @@ describe("RegionScreen, in English (ADR 0011)", () => {
     await user.click(within(map).getByRole("link", { name: "Kotor, locked" }));
 
     const message = screen.getByText(
-      lockedMessage("The road to Kotor isn’t open yet. First finish Budva."),
+      lockedMessage("The road to Kotor isn’t open yet."),
     );
     expect(
       [...message.querySelectorAll('[lang="sr-Latn-ME"]')].map(
         (word) => word.textContent,
       ),
-    ).toEqual(["Kotor", "Budva"]);
+    ).toEqual(["Kotor"]);
     expect(
       within(map).getByRole("link", { name: /^Budva, open, next place$/ }),
     ).toBeInTheDocument();

@@ -225,7 +225,6 @@
     "labelRegion": "Mapa Crne Gore, regija {region}",
     "places": "Mjesta",
     "lockedRoad": "Put za <word>{id, select, budva {Budvu} podgorica {Podgoricu} coast {Obalu} central {Centralnu Crnu Goru} other {{name}}}</word> još nije otvoren.",
-    "finishFirst": "Prvo završi <word>{id, select, budva {Budvu} podgorica {Podgoricu} coast {Obalu} central {Centralnu Crnu Goru} other {{name}}}</word>.",
     "regions": "Regije",
     "placesDone": "{completed} od {total} mjesta",
     "stillLocked": "Još zaključano",

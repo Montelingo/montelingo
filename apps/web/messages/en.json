@@ -225,7 +225,6 @@
     "labelRegion": "Map of Montenegro, {region}",
     "places": "Places",
     "lockedRoad": "The road to <word>{name}</word> isn’t open yet.",
-    "finishFirst": "First finish <word>{name}</word>.",
     "regions": "Regions",
     "placesDone": "{completed} of {total, plural, one {# place} other {# places}}",
     "stillLocked": "Still locked",

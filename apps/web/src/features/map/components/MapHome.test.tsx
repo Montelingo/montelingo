@@ -126,9 +126,7 @@ describe("MapHome", () => {
     expect(router.push).not.toHaveBeenCalled();
     expect(
       screen.getByText(
-        lockedMessage(
-          "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.",
-        ),
+        lockedMessage("Put za Centralnu Crnu Goru još nije otvoren."),
       ),
     ).toBeVisible();
   });
@@ -148,15 +146,13 @@ describe("MapHome", () => {
       throw new Error("Expected the map in its frame.");
     }
     expect(within(frame).getByRole("status")).toHaveTextContent(
-      "Put za Sjever i planine još nije otvoren. Prvo završi Budvu.",
+      "Put za Sjever i planine još nije otvoren.",
     );
   });
 
   describe("hiding its messages", () => {
-    const centralLocked =
-      "Put za Centralnu Crnu Goru još nije otvoren. Prvo završi Budvu.";
-    const northLocked =
-      "Put za Sjever i planine još nije otvoren. Prvo završi Budvu.";
+    const centralLocked = "Put za Centralnu Crnu Goru još nije otvoren.";
+    const northLocked = "Put za Sjever i planine još nije otvoren.";
     const regionNotice =
       "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.";
 

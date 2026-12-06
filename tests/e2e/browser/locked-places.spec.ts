@@ -82,10 +82,10 @@ test("locked regions and places cannot be opened, including by URL, and say why 
     await expect(kotor).toHaveAttribute("aria-disabled", "true");
     await kotor.dispatchEvent("click");
     await expect(page).toHaveURL("/play/coast");
-    // It says why, and which place to finish first (#373).
+    // It says why (#373).
     await expect(
       page.getByRole("status").filter({
-        hasText: "Put za Kotor još nije otvoren. Prvo završi Budvu.",
+        hasText: "Put za Kotor još nije otvoren.",
       }),
     ).toBeVisible();
   });
