@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -153,5 +153,54 @@ describe("MontenegroMap's buildings", () => {
     );
 
     expect(regionsWithArt(container)).toEqual(["coast"]);
+  });
+});
+
+// A finished place looks like an open one (#409): a white disc with its
+// number, no green and no check. Only its name says it is done.
+describe("MontenegroMap's finished places", () => {
+  function coastWithBudva(state: "completed" | "available") {
+    const { regions, places } = newAccountMap();
+    return {
+      regions,
+      places: places.map((place) =>
+        place.id === "budva" ? { ...place, state, isNext: false } : place,
+      ),
+    };
+  }
+
+  function budvaLink() {
+    return within(screen.getByRole("group", { name: "Mjesta" })).getByRole(
+      "link",
+      { name: /^Budva,/ },
+    );
+  }
+
+  it("shows the place's number, and no check", () => {
+    const { regions, places } = coastWithBudva("completed");
+    render(
+      <MontenegroMap regions={regions} places={places} focusRegionId="coast" />,
+    );
+
+    const link = budvaLink();
+    expect(link).toHaveAccessibleName("Budva, završeno");
+    const order = places.find((place) => place.id === "budva")?.order;
+    expect(link.querySelector("text")).toHaveTextContent(String(order));
+    expect(link.querySelector("path")).not.toBeInTheDocument();
+  });
+
+  it("is drawn exactly like an open place", () => {
+    const completed = coastWithBudva("completed");
+    const { rerender } = render(
+      <MontenegroMap {...completed} focusRegionId="coast" />,
+    );
+    const finishedMarker = budvaLink().innerHTML;
+
+    rerender(
+      <MontenegroMap {...coastWithBudva("available")} focusRegionId="coast" />,
+    );
+
+    expect(budvaLink()).toHaveAccessibleName("Budva, otvoreno");
+    expect(budvaLink().innerHTML).toBe(finishedMarker);
   });
 });

@@ -44,7 +44,6 @@ import { useHideMessage } from "./use-hide-message";
 // The designers' palette for the map.
 const INK = "#2B2D42";
 const YELLOW = "#FFC93C";
-const GREEN = "#2FA35A";
 const CORAL = "#FF8A7A";
 // The neighbours' names, on the muted land around Montenegro.
 const NEIGHBOUR = "#F3F6FB";
@@ -506,12 +505,14 @@ type MarkerProps = {
 
 // One place's badge, per the handoff's location states, drawn around the
 // origin at the export's size. Every state has its own shape or symbol,
-// never colour alone.
+// never colour alone, except a finished place: it looks like an open one, a
+// white disc with its number, on purpose (#409). A check beside the closed
+// places' lock read as one more symbol to a child, and hid the place's number
+// on the road. Its accessible name still says it is done.
 function Marker({ state, order, isNext }: MarkerProps) {
   const r = BASE_MARKER_RADIUS;
   const arc = r + MARKER_ARC.gap;
   const disc = {
-    completed: GREEN,
     error: CORAL,
     active: YELLOW,
   }[state as string];
@@ -571,17 +572,6 @@ function MarkerSymbol({
   switch (state) {
     case "locked":
       return <LockGlyph />;
-    case "completed":
-      return (
-        <path
-          d="M -9 0 l 6 6 l 12 -12"
-          fill="none"
-          stroke="white"
-          strokeWidth={4.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      );
     case "loading":
       return (
         <g fill={INK}>
