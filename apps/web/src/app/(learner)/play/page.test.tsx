@@ -12,14 +12,16 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { getRequestLocale } from "@/i18n/server";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import PlayPage, { generateMetadata } from "./page";
 import { errorResponse, serveApi } from "./test-api";
 
 // next-intl/server runs only in a React Server render.
+const intl = vi.hoisted(() => ({ locale: "me" as "me" | "en" }));
 vi.mock("next-intl/server", async () =>
-  (await import("@/i18n/testing")).nextIntlServerMock(),
+  (await import("@/i18n/testing")).nextIntlServerMock(() => intl.locale),
 );
 
 // The real loaders run, over a fake API.
@@ -94,6 +96,30 @@ describe("PlayPage", () => {
       "Sjever i planine, zaključano",
     ]);
     expect(regions[0]).toHaveAttribute("href", "/play/coast");
+  });
+
+  it("names the regions in English on an English map, unmarked (#324)", async () => {
+    intl.locale = "en";
+    vi.mocked(getRequestLocale).mockResolvedValue("en");
+    try {
+      visit("/play", {});
+      render(await PlayPage({ searchParams: Promise.resolve({}) }), {
+        locale: "en",
+      });
+    } finally {
+      intl.locale = "me";
+      vi.mocked(getRequestLocale).mockResolvedValue("me");
+    }
+
+    const coast = screen.getByRole("link", { name: /^The Coast, / });
+    expect(coast).toHaveAttribute("href", "/play/coast");
+    expect(coast.querySelector("[lang]")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /^The Heartland, / }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /^The Wild North, / }),
+    ).toBeInTheDocument();
   });
 
   it("says why the learner was sent back from a locked region", async () => {

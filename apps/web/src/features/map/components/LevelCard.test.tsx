@@ -135,7 +135,7 @@ describe("LevelCard", () => {
 });
 
 describe("LevelCard, in English (ADR 0011)", () => {
-  it("is in English, only the region and place names marked Montenegrin", () => {
+  it("is in English, only the place's name marked Montenegrin", () => {
     renderAt("/play?place=budva", "en");
 
     const dialog = screen.getByRole("dialog", { name: "Budva" });
@@ -144,11 +144,12 @@ describe("LevelCard, in English (ADR 0011)", () => {
         element?.tagName === "SPAN" &&
         element.textContent === "Obala · place 1",
     );
-    expect(line).not.toHaveAttribute("lang");
-    expect(within(line).getByText("Obala")).toHaveAttribute(
-      "lang",
-      "sr-Latn-ME",
-    );
+    // The region's name is in the interface language (#324).
+    expect(line.closest("[lang]")).toBeNull();
+    expect(line.querySelector("[lang]")).toBeNull();
+    expect(
+      within(dialog).getByRole("heading", { name: "Budva" }),
+    ).toHaveAttribute("lang", "sr-Latn-ME");
     expect(
       within(dialog).getByRole("button", { name: "Close" }),
     ).toBeInTheDocument();

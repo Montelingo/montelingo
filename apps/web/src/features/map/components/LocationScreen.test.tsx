@@ -180,7 +180,7 @@ describe("LocationScreen", () => {
     });
   });
 
-  it("marks the place's and the region's names as Montenegrin, and the English around them as not", () => {
+  it("marks the place's name as Montenegrin, and the region, the chapters and the English around them as not", () => {
     renderScreen(podgorica);
 
     expect(
@@ -189,16 +189,15 @@ describe("LocationScreen", () => {
     const regionLink = screen.getByRole("link", {
       name: "Centralna Crna Gora",
     });
-    expect(regionLink).toHaveAttribute("lang", "sr-Latn-ME");
-    // "In", before the link, stays in the page's English.
+    // In the interface language (#324), as is "In" before it.
+    expect(regionLink).not.toHaveAttribute("lang");
     expect(regionLink.parentElement).toHaveTextContent(
       /^In\s*Centralna Crna Gora$/,
     );
     expect(regionLink.parentElement?.closest("[lang]")).toBeNull();
 
     const title = screen.getByRole("heading", { level: 2, name: "Kod kuće" });
-    expect(title).toHaveAttribute("lang", "sr-Latn-ME");
-    expect(title.closest("a")?.closest("[lang]")).toBeNull();
+    expect(title.closest("[lang]")).toBeNull();
   });
 
   it("leads back to the region named by the location's own region id", () => {
@@ -253,9 +252,8 @@ describe("LocationScreen, in Montenegrin", () => {
         (_, element) => element?.textContent === "Regija: Obala",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Obala" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Obala" })).not.toHaveAttribute(
       "lang",
-      "sr-Latn-ME",
     );
     expect(screen.getByRole("list", { name: "Poglavlja" })).toBeInTheDocument();
     expect(screen.getByText("10 riječi")).toBeInTheDocument();

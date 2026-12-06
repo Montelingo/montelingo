@@ -6,7 +6,11 @@ import {
   type Schemas,
 } from "@app/api-client";
 import type * as React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { getRequestLocale } from "@/i18n/server";
+
+import { contentName } from "../model/content";
 
 import {
   fetchLocation,
@@ -431,5 +435,90 @@ describe("fetchLocation", () => {
     );
 
     await expect(fetchLocation("budva")).rejects.toThrow();
+  });
+});
+
+describe("in the interface language (ADR 0011, #324)", () => {
+  beforeEach(() => {
+    vi.mocked(getRequestLocale).mockResolvedValue("en");
+  });
+
+  afterEach(() => {
+    vi.mocked(getRequestLocale).mockResolvedValue("me");
+  });
+
+  it("names the regions in English on an English screen", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        items: [
+          {
+            id: "coast",
+            name: "Obala",
+            name_en: "The Coast",
+            location_count: 7,
+          },
+        ],
+        page: { has_more: false, next_cursor: null },
+      }),
+    );
+
+    await expect(fetchRegions()).resolves.toEqual([
+      { id: "coast", name: "The Coast", locationCount: 7 },
+    ]);
+  });
+
+  it("names a region in English, its places by their original names", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        id: "coast",
+        name: "Obala",
+        name_en: "The Coast",
+        locations: [makeLocationSummary()],
+      }),
+    );
+
+    const region = await fetchRegion("coast");
+
+    expect(region.name).toBe("The Coast");
+    expect(region.locations.map(({ name }) => name)).toEqual(["Budva"]);
+  });
+
+  it("titles the chapters in English, the place and the words as they are", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        200,
+        makeLocation({
+          chapters: [
+            {
+              id: "the-sea",
+              title: "Na plaži",
+              title_en: "At the beach",
+              position: 1,
+              words: [makeWord()],
+            },
+          ],
+        }),
+      ),
+    );
+
+    const location = await fetchLocation("budva");
+
+    expect(location.name).toBe("Budva");
+    expect(location.chapters[0]?.title).toBe("At the beach");
+    expect(location.chapters[0]?.words[0]?.text).toBe("more");
+  });
+});
+
+describe("contentName", () => {
+  it("is the Montenegrin on a Montenegrin screen", () => {
+    expect(contentName("me", "Obala", "The Coast")).toBe("Obala");
+  });
+
+  it("is the English on an English screen", () => {
+    expect(contentName("en", "Obala", "The Coast")).toBe("The Coast");
+  });
+
+  it("falls back to the Montenegrin while the English is empty", () => {
+    expect(contentName("en", "Obala", " ")).toBe("Obala");
   });
 });

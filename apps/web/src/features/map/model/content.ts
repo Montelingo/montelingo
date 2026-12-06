@@ -1,6 +1,6 @@
 import type { Schemas } from "@app/api-client";
 
-import { MONTENEGRIN } from "@/lib/locale";
+import { type Locale, MONTENEGRIN } from "@/lib/locale";
 
 // The map's content, the same for every account (ADR 0005), mapped from API
 // responses that schemas.ts has checked. Generated types stop here: screens
@@ -8,10 +8,10 @@ import { MONTENEGRIN } from "@/lib/locale";
 // word's, which is its UUID.
 
 /**
- * The language of the words and chapter titles, Montenegrin in Latin script,
- * for the `lang` of the elements that show them, so a screen reader speaks
- * them in the right voice. Some of the learner area's own copy is still in
- * English, so the content marks its language itself.
+ * The language of the words and the location names, Montenegrin in Latin
+ * script, for the `lang` of the elements that show them, so a screen reader
+ * speaks them in the right voice on an English screen too. Region names and
+ * chapter titles are in the interface language (`contentName()`), unmarked.
  */
 export const CONTENT_LANG = MONTENEGRIN;
 
@@ -72,8 +72,29 @@ export type LocationDetail = {
   chapters: readonly Chapter[];
 };
 
-export function toRegion(data: Schemas["RegionSummary"]): Region {
-  return { id: data.id, name: data.name, locationCount: data.location_count };
+/**
+ * A region's name or a chapter's title in the interface language (ADR 0011,
+ * #324): the API sends the Montenegrin and the English, and English screens
+ * show the English, or the Montenegrin while it is empty. Only these two are
+ * translated: location names and words are always the original.
+ */
+export function contentName(
+  locale: Locale,
+  montenegrin: string,
+  english: string,
+): string {
+  return locale === "en" && english.trim() !== "" ? english : montenegrin;
+}
+
+export function toRegion(
+  data: Schemas["RegionSummary"],
+  locale: Locale,
+): Region {
+  return {
+    id: data.id,
+    name: contentName(locale, data.name, data.name_en),
+    locationCount: data.location_count,
+  };
 }
 
 function toLocation(data: Schemas["LocationSummary"]): Location {
@@ -86,10 +107,13 @@ function toLocation(data: Schemas["LocationSummary"]): Location {
   };
 }
 
-export function toRegionDetail(data: Schemas["RegionDetail"]): RegionDetail {
+export function toRegionDetail(
+  data: Schemas["RegionDetail"],
+  locale: Locale,
+): RegionDetail {
   return {
     id: data.id,
-    name: data.name,
+    name: contentName(locale, data.name, data.name_en),
     locations: data.locations.map(toLocation),
   };
 }
@@ -109,10 +133,10 @@ export function toWord(data: Schemas["Word"]): Word {
 // The chapters and their words are put in the recording list's order (ADR
 // 0005). The API already sends them that way; sorting here means no screen
 // depends on it. Each sort is of a new array from map(), not of `data`.
-function toChapter(data: Schemas["Chapter"]): Chapter {
+function toChapter(data: Schemas["Chapter"], locale: Locale): Chapter {
   return {
     id: data.id,
-    title: data.title,
+    title: contentName(locale, data.title, data.title_en),
     position: data.position,
     words: data.words.map(toWord).sort((a, b) => a.number - b.number),
   };
@@ -120,13 +144,14 @@ function toChapter(data: Schemas["Chapter"]): Chapter {
 
 export function toLocationDetail(
   data: Schemas["LocationDetail"],
+  locale: Locale,
 ): LocationDetail {
   return {
     id: data.id,
     name: data.name,
     regionId: data.region_id,
     chapters: data.chapters
-      .map(toChapter)
+      .map((chapter) => toChapter(chapter, locale))
       .sort((a, b) => a.position - b.position),
   };
 }

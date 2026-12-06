@@ -17,6 +17,7 @@ import { getCurrentUser } from "@/features/auth/server";
 import type * as grownUps from "@/features/grown-ups";
 import { GrownUpsGate } from "@/features/grown-ups";
 
+import { getRequestLocale } from "@/i18n/server";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../../test-api";
@@ -181,9 +182,10 @@ describe("GrownUpsPage", () => {
     );
   });
 
-  it("speaks English when the interface is, the place names Montenegrin (ADR 0011)", async () => {
+  it("speaks English when the interface is, the region names too (ADR 0011, #324)", async () => {
     serveApi(fetchMock, "podgorica-open");
     intl.locale = "en";
+    vi.mocked(getRequestLocale).mockResolvedValue("en");
     try {
       vi.mocked(GrownUpsGate).mockImplementationOnce(({ children }) => (
         <>{children}</>
@@ -191,6 +193,7 @@ describe("GrownUpsPage", () => {
       render(await GrownUpsPage(), { locale: "en" });
     } finally {
       intl.locale = "me";
+      vi.mocked(getRequestLocale).mockResolvedValue("me");
     }
 
     expect(
@@ -200,11 +203,10 @@ describe("GrownUpsPage", () => {
     expect(
       screen.getByRole("region", { name: "Mia’s progress" }),
     ).toHaveTextContent("40 words learned · 1 sticker");
-    const coast = screen.getByRole("group", { name: "Obala: 1 of 6 places" });
-    expect(within(coast).getByText("Obala")).toHaveAttribute(
-      "lang",
-      "sr-Latn-ME",
-    );
+    const coast = screen.getByRole("group", {
+      name: "The Coast: 1 of 6 places",
+    });
+    expect(coast.querySelector("[lang]")).toBeNull();
     const account = screen.getByRole("region", { name: "Account" });
     expect(
       within(account).getByRole("link", { name: "Download data" }),

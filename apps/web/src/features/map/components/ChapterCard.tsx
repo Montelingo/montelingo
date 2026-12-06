@@ -8,7 +8,7 @@ import { TileBadge } from "@/components/ui/TileBadge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import { type Chapter, CONTENT_LANG } from "../model/content";
+import type { Chapter } from "../model/content";
 import {
   type ChapterState,
   chapterSteps,
@@ -65,10 +65,7 @@ export function ChapterCard({ chapter, href }: ChapterCardProps) {
           ))}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h2
-          lang={CONTENT_LANG}
-          className="break-words text-2xl font-semibold leading-tight"
-        >
+        <h2 className="break-words text-2xl font-semibold leading-tight">
           {title}
         </h2>
         {/* Pauses for screen readers; the layout shows them. */}

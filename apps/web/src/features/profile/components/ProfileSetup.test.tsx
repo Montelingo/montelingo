@@ -116,10 +116,11 @@ describe("ProfileSetup", () => {
         element?.tagName === "P" &&
         element.textContent === "Prva stanica: Budva, Obala.",
     );
-    // The place's and the region's names are content, marked Montenegrin.
+    // The place's name is content, marked Montenegrin; the region's is in
+    // the interface language (ADR 0011).
     expect(
       [...firstStop.querySelectorAll("[lang]")].map((word) => word.textContent),
-    ).toEqual(["Budva", "Obala"]);
+    ).toEqual(["Budva"]);
 
     await user.click(screen.getByRole("button", { name: "Krenimo!" }));
 
