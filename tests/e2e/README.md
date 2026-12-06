@@ -110,10 +110,22 @@ With the coast done he flies to Podgorica's dot in Obala's view, and stands at
 Podgorica in Centralna Crna Gora. The map marks his phase (`data-phase`), so the
 test waits for him to land and checks only where, never how long he takes.
 
+[`english-interface.spec.ts`](browser/english-interface.spec.ts) checks the
+English interface (#326), in `tablet-portrait` only, on one fresh account. The
+welcome page's switch picks English, and sign-up, the profile setup, the map,
+Budva, Na plaži and its lesson, the gate and the grown-ups area are found by
+their English names: a smoke run of the key journey in English. The Coast and
+"At the beach" have English names, while Budva and the taught words keep theirs,
+marked `lang="sr-Latn-ME"`. The privacy policy opens in English. Switching to
+Crnogorski in the grown-ups area re-renders the page at once. After signing
+out, a fresh browser context that picked English signs in and gets Montenegrin,
+because the account's choice replaces the cookie. The gate's helpers read the
+number in either language.
+
 Sign-up is limited to 10 an hour per IP. CI raises that to 20 for the test
 stack only (`MONTELINGO_SIGN_UP_IP_LIMIT` in `.env`, written by `e2e.yml`);
 production keeps 10. One CI run shares it: `auth.sh` uses 1 and the browser
-tests 10, which leaves 9 for retries. A sign-up the request schema refuses
+tests 11, which leaves 8 for retries. A sign-up the request schema refuses
 (`422`, such as `auth.sh`'s one without consent) is not counted (ADR 0004).
 
 | Test                        | Sign-ups                                   |
@@ -124,9 +136,10 @@ tests 10, which leaves 9 for retries. A sign-up the request schema refuses
 | `locked-places`             | 2 (one per project)                        |
 | `second-account-signed-out` | 2 (`tablet-portrait` only, it is API only) |
 | `earl`                      | 2 (one per project)                        |
+| `english-interface`         | 1 (`tablet-portrait` only)                 |
 
 A new test that signs up must fit in that budget, or reuse an account another
-test made. Locally the limit is 10, so a full run (11 sign-ups) needs the same
+test made. Locally the limit is 10, so a full run (12 sign-ups) needs the same
 line in `.env` (`MONTELINGO_SIGN_UP_IP_LIMIT=20`) and the API restarted. If
 repeated local runs hit the limit, run `docker compose restart api` to reset the
 in-memory limiter.

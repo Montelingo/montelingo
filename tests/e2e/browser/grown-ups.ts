@@ -1,12 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 // Helpers for the grown-ups gate (#177): "Pritisni i drži broj devet" over
-// four digits, drawn at random. The helpers read the target from the heading,
-// so they work with any draw. Not a spec: Playwright runs `*.spec.ts` only.
+// four digits, drawn at random, or "Press and hold the number nine" on
+// English screens (#326). The helpers read the target from the heading, so
+// they work with any draw, in either language. Not a spec: Playwright runs
+// `*.spec.ts` only.
 
 // The digits 1 to 9 written out, as the gate's heading says them
-// (apps/web/src/features/grown-ups/model/gate.ts).
-const NUMBER_WORDS = [
+// (grownUps.gate.number in apps/web/messages/me.json and en.json).
+const NUMBER_WORDS_ME = [
   "jedan",
   "dva",
   "tri",
@@ -17,17 +19,34 @@ const NUMBER_WORDS = [
   "osam",
   "devet",
 ];
+const NUMBER_WORDS_EN = [
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
 
 /** The gate, over the Ja screen or on the grown-ups page itself. */
 export function gate(page: Page): Locator {
-  return page.getByRole("dialog", { name: /^Pritisni i drži broj / });
+  return page.getByRole("dialog", {
+    name: /^(Pritisni i drži broj|Press and hold the number) /,
+  });
 }
 
 /** The digit the gate asks for, read from its heading. */
 async function targetDigit(page: Page): Promise<number> {
   const heading = await gate(page).getByRole("heading").textContent();
   const word = heading?.trim().split(/\s+/).at(-1);
-  const digit = NUMBER_WORDS.indexOf(word ?? "") + 1;
+  const digit =
+    Math.max(
+      NUMBER_WORDS_ME.indexOf(word ?? ""),
+      NUMBER_WORDS_EN.indexOf(word ?? ""),
+    ) + 1;
   if (digit === 0) {
     throw new Error(`The gate asks for no known number: ${heading}`);
   }
@@ -64,5 +83,7 @@ export async function tapWrongDigit(page: Page): Promise<void> {
       break;
     }
   }
-  await expect(gate(page).getByText(/^Pokušaj ponovo\./)).toBeVisible();
+  await expect(
+    gate(page).getByText(/^(Pokušaj ponovo|Try again)\./),
+  ).toBeVisible();
 }
