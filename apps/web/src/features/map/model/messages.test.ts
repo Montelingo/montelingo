@@ -15,8 +15,6 @@ function mapT(locale: Locale) {
   return {
     road: (id: string, name: string) =>
       t.markup("lockedRoad", { id, name, word }),
-    finish: (id: string, name: string) =>
-      t.markup("finishFirst", { id, name, word }),
     placesDone: (completed: number, total: number) =>
       t("placesDone", { completed, total }),
     wordCount: (count: number) => t("wordCount", { count }),
@@ -27,13 +25,12 @@ function mapT(locale: Locale) {
 describe("a locked place's message (#373)", () => {
   const me = mapT("me");
 
-  it("says the road is not open, and which place to finish first", () => {
+  it("says the road is not open", () => {
     expect(me.road("kotor", "Kotor")).toBe("Put za Kotor još nije otvoren.");
-    expect(me.finish("budva", "Budva")).toBe("Prvo završi Budvu.");
   });
 
   // An ICU select on the content id: Montenegrin grammar, not the name.
-  it("puts a name in the accusative, as after “za” and “završi”", () => {
+  it("puts a name in the accusative, as after “za”", () => {
     expect(me.road("central", "Centralna Crna Gora")).toBe(
       "Put za Centralnu Crnu Goru još nije otvoren.",
     );
@@ -57,7 +54,6 @@ describe("a locked place's message (#373)", () => {
     expect(en.road("central", "Centralna Crna Gora")).toBe(
       "The road to Centralna Crna Gora isn’t open yet.",
     );
-    expect(en.finish("budva", "Budva")).toBe("First finish Budva.");
   });
 });
 

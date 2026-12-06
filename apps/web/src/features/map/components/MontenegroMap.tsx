@@ -100,30 +100,15 @@ export function MontenegroMap({
   const openRegionIds = new Set(
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
-  // The place to finish first, for a locked place's or region's message.
-  const nextPlace = places.find(({ isNext }) => isNext) ?? null;
-  // Why a locked place or region does not open, and the place to finish
-  // first (#373). Montenegrin puts the names in the accusative, an ICU
-  // select on the content id in me.json; the names are content (<Word>).
+  // Why a locked place or region does not open (#373). Montenegrin puts the
+  // name in the accusative, an ICU select on the content id in me.json; the
+  // name is content (<Word>).
   function lockedMessage(locked: { id: string; name: string }): ReactNode {
-    const word = (text: ReactNode) => <Word>{text}</Word>;
-    const road = t.rich("lockedRoad", {
+    return t.rich("lockedRoad", {
       id: locked.id,
       name: locked.name,
-      word,
+      word: (text) => <Word>{text}</Word>,
     });
-    return nextPlace === null ? (
-      road
-    ) : (
-      <>
-        {road}{" "}
-        {t.rich("finishFirst", {
-          id: nextPlace.id,
-          name: nextPlace.name,
-          word,
-        })}
-      </>
-    );
   }
   function say(text: ReactNode) {
     setMessage((previous) => ({ text, key: (previous?.key ?? 0) + 1 }));
