@@ -1,11 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
-import {
-  avatarSrc,
-  type Explorer,
-  PLACEHOLDER_EXPLORER_NAME,
-} from "@/features/profile/edge";
+import { avatarSrc, type Explorer } from "@/features/profile/edge";
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
@@ -35,14 +32,15 @@ export function MapSidePanel({
   nextPlace,
   explorer,
 }: MapSidePanelProps) {
+  const t = useTranslations("map");
   return (
     <aside
-      aria-label="Regije"
+      aria-label={t("regions")}
       className="pointer-events-auto flex w-side-panel flex-col gap-3.5 rounded-kid-xl border-3 border-kid-ink bg-kid-cream p-5 shadow-raised-6 compact:gap-2.5 compact:p-4"
     >
       <ExplorerBadge explorer={explorer} />
       <h2 className="text-2xl font-semibold leading-tight text-kid-ink">
-        Regije
+        {t("regions")}
       </h2>
       <ul className="flex flex-col gap-3.5 compact:gap-2.5">
         {regions.map((region) => (
@@ -60,12 +58,13 @@ export function MapSidePanel({
 }
 
 function ExplorerBadge({ explorer }: { explorer: Explorer | null }) {
+  const t = useTranslations("profile.explorer");
   if (explorer === null) {
     return (
       <div className="flex items-center gap-3">
         <ChromeIcon name="avatar" size={58} />
         <span className="text-3xl font-semibold leading-tight text-kid-ink">
-          {PLACEHOLDER_EXPLORER_NAME}
+          {t("placeholderName")}
         </span>
       </div>
     );
@@ -87,7 +86,7 @@ function ExplorerBadge({ explorer }: { explorer: Explorer | null }) {
           {explorer.name}
         </span>
         <span className="text-sm font-medium text-kid-muted">
-          {explorer.title}
+          {t(`bands.${explorer.ageBand}`)}
         </span>
       </span>
     </div>
@@ -100,12 +99,16 @@ type RegionCardProps = {
 };
 
 function RegionCard({ region, isCurrent }: RegionCardProps) {
+  const t = useTranslations("map");
   const isOpen = isOpenState(region.state);
   // Only the server decides what opens a region (ADR 0005), so a locked one
   // says only that it is locked.
   const detail = isOpen
-    ? `${region.completedCount} od ${region.placeCount} mjesta`
-    : "Još zaključano";
+    ? t("placesDone", {
+        completed: region.completedCount,
+        total: region.placeCount,
+      })
+    : t("stillLocked");
   const body = (
     <>
       <span
@@ -123,9 +126,7 @@ function RegionCard({ region, isCurrent }: RegionCardProps) {
         >
           {region.name}
         </span>
-        <span lang={CONTENT_LANG} className="text-sm font-medium">
-          {detail}
-        </span>
+        <span className="text-sm font-medium">{detail}</span>
       </span>
     </>
   );

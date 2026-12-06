@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import LearnerLayout, { viewport } from "./layout";
 
@@ -18,7 +20,7 @@ describe("LearnerLayout", () => {
     );
 
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute(
       "href",
       "/play",
     );
@@ -27,5 +29,17 @@ describe("LearnerLayout", () => {
     expect(main).toContainElement(
       screen.getByRole("heading", { name: "Page" }),
     );
+  });
+
+  it("draws the tab screens' bottom nav itself, so it stays while a tab loads", () => {
+    render(
+      <LearnerLayout>
+        <h1>Page</h1>
+      </LearnerLayout>,
+    );
+
+    expect(
+      screen.getByRole("navigation", { name: "Glavni meni" }),
+    ).toBeInTheDocument();
   });
 });

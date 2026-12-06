@@ -1,14 +1,15 @@
 import { ApiClientError, ApiNetworkError, type Schemas } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
+
 import type { PasswordResetConfirmation } from "../api/auth-api";
-import { authErrorMessages } from "../errors";
-import { validationMessages } from "../model/messages";
 import { ResetPasswordForm } from "./ResetPasswordForm";
+import { authErrorMessages, validationMessages } from "../testing";
 
 const { confirmPasswordReset } = vi.hoisted(() => ({
   confirmPasswordReset:
@@ -142,7 +143,11 @@ describe("ResetPasswordForm", () => {
 
   it("keeps the submit button disabled in the server HTML, until hydration", () => {
     const container = document.createElement("div");
-    container.innerHTML = renderToString(<ResetPasswordForm token={TOKEN} />);
+    container.innerHTML = renderToString(
+      <IntlTestProvider>
+        <ResetPasswordForm token={TOKEN} />
+      </IntlTestProvider>,
+    );
 
     expect(
       within(container).getByRole("button", { name: "Promijeni lozinku" }),
@@ -573,5 +578,22 @@ describe("ResetPasswordForm", () => {
 
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("ResetPasswordForm, in English (ADR 0011)", () => {
+  it("is in English, its password rule too", () => {
+    render(<ResetPasswordForm token={TOKEN} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("form", { name: "Choose a new password" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("New password")).toHaveAccessibleDescription(
+      "At least 8 characters.",
+    );
+    expect(screen.getByLabelText("Confirm new password")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change password" }),
+    ).toBeInTheDocument();
   });
 });

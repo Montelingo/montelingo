@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { BackControl } from "./BackControl";
 
@@ -27,7 +29,7 @@ describe("BackControl", () => {
   ])("on %j, goes back to %j", (pathname, expected) => {
     renderBack(pathname);
 
-    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       expected,
     );
@@ -39,7 +41,7 @@ describe("BackControl", () => {
       <BackControl homeHref="/play" exitHref="/" screenlessDepths={[3]} />,
     );
 
-    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Nazad" })).toHaveAttribute(
       "href",
       "/play/coast/budva",
     );
@@ -51,7 +53,7 @@ describe("BackControl", () => {
 
     await user.tab();
 
-    expect(screen.getByRole("link", { name: "Back" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Nazad" })).toHaveFocus();
   });
 
   it("has no accessibility violations", async () => {

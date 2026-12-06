@@ -78,12 +78,12 @@ memory game by its URL, so the server renders it, and checks that both cards of
 a pair show the same picture and that both games save. After a reload the lesson is done, the memory game has a star
 and Obala's map shows Budva in progress. Right after the match game is saved,
 Back to the chapter shows it completed, and the learner bar's Back link to
-Budva, which the router has cached since the lesson, shows "2 of 3 done": the
+Budva, which the router has cached since the lesson, shows "2 od 3 urađeno": the
 place picks up the save without a reload (#225). The same account checks the Riječi tab
 (#236): before the lesson it shows the empty state, whose "Na mapu" leads to the
 map, and Sastavi riječi by its URL says there are no words to learn from yet
 (#299); after it, Budva's ten words, the same count as the Ja screen, and the hint
-that more words wait in Budva. Vježbaj → Memory then plays every pair to
+that more words wait in Budva. Vježbaj → Memorija then plays every pair to
 "Bravo!", which shows "+1 srce", and whose "Nazad na riječi" returns to Riječi.
 Its one write is `POST /api/v1/practice/memory/result`, and `GET /progress` is
 unchanged but for one more heart: practice records only a heart (#276).

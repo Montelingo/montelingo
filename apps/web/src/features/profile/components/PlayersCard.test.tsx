@@ -1,7 +1,9 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { Player } from "../model/players";
 import { PlayersCard } from "./PlayersCard";
@@ -236,5 +238,18 @@ describe("PlayersCard", () => {
     await user.click(screen.getByRole("button", { name: "Dodaj igrača" }));
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("PlayersCard, in English (ADR 0011)", () => {
+  it("lists the players under an English heading", () => {
+    render(<PlayersCard players={[MIA, LEO]} art={null} />, { locale: "en" });
+
+    expect(
+      screen.getByRole("heading", { name: "Players" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add a player" }),
+    ).toBeInTheDocument();
   });
 });

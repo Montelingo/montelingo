@@ -3,10 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   isSignedOut,
-  mapErrorMessages,
   notFoundOnMissingContent,
   redirectOnSignedOut,
-  toMapErrorMessage,
 } from "./errors";
 
 class NotFoundSignal extends Error {}
@@ -97,35 +95,5 @@ describe("redirectOnSignedOut", () => {
   it.each(notSignedOut)("returns for any other error (%s)", (error) => {
     expect(() => redirectOnSignedOut(error, "/play/coast")).not.toThrow();
     expect(redirectMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("toMapErrorMessage", () => {
-  it("calls notFound() for content_not_found", () => {
-    expect(() => toMapErrorMessage(apiError(404, "content_not_found"))).toThrow(
-      NotFoundSignal,
-    );
-  });
-
-  it("says the API could not be reached when the network failed", () => {
-    expect(
-      toMapErrorMessage(new ApiNetworkError({ cause: new TypeError("x") })),
-    ).toBe(mapErrorMessages.unreachable);
-    expect(toMapErrorMessage(apiError(503, "service_unavailable"))).toBe(
-      mapErrorMessages.unreachable,
-    );
-  });
-
-  it.each([
-    apiError(500, "internal_server_error"),
-    apiError(401, "authentication_error"),
-    apiError(404, "not_found"),
-    new Error("Internal API message"),
-    "a string",
-  ])("returns the generic message, never the API's (%s)", (error) => {
-    const message = toMapErrorMessage(error);
-
-    expect(message).toBe(mapErrorMessages.generic);
-    expect(message).not.toContain("Internal API message");
   });
 });

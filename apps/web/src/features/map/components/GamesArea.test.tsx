@@ -4,11 +4,13 @@ import {
   PlayIcon,
   StarIcon,
 } from "@heroicons/react/24/solid";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import {
   type ChapterState,
@@ -27,7 +29,11 @@ const podgorica = seedLocationDetail("podgorica");
 const HOME = "podgorica-home";
 
 // The area for one of Podgorica's chapters, with the states progress sent.
-function renderArea(states: readonly ChapterState[], chapterId = HOME) {
+function renderArea(
+  states: readonly ChapterState[],
+  chapterId = HOME,
+  locale: "me" | "en" = "en",
+) {
   const chapter = joinChapterStates(podgorica.chapters, {
     status: "ready",
     progress: {
@@ -40,7 +46,10 @@ function renderArea(states: readonly ChapterState[], chapterId = HOME) {
   if (chapter === undefined) {
     throw new Error(`No chapter ${chapterId}`);
   }
-  return render(<GamesArea location={podgorica} chapter={chapter} />);
+  // These tests read the English copy; one below checks the Montenegrin.
+  return render(<GamesArea location={podgorica} chapter={chapter} />, {
+    locale,
+  });
 }
 
 // "Kod kuće" with both games in `state`, and the lesson as the server would
@@ -372,5 +381,26 @@ describe("GamesArea", () => {
       expect(second).not.toBe(first);
       expect(lockedGame("Match")).toHaveClass("motion-safe:animate-wiggle");
     });
+  });
+});
+
+describe("GamesArea, in Montenegrin", () => {
+  it("names its cards and their states in Montenegrin", () => {
+    renderArea([makeChapterState(HOME)], HOME, "me");
+
+    expect(screen.getByRole("heading", { name: "Igre" })).toBeInTheDocument();
+    const cards = screen.getByRole("list", {
+      name: "Kod kuće: lekcija i igre",
+    });
+    expect(
+      within(cards)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      expect.stringMatching(/Lekcija.*Počni ovdje/),
+      expect.stringMatching(/Memorija.*Prvo pogledaj lekciju/),
+      expect.stringMatching(/Spoji riječi.*Prvo pogledaj lekciju/),
+    ]);
+    expect(screen.getByText("Sljedeće")).toBeInTheDocument();
   });
 });

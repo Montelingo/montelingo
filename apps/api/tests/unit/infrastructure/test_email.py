@@ -9,9 +9,9 @@ from app.infrastructure.email import (
     EmailMessage,
     EmailSendError,
     InMemoryEmailSender,
+    LoggingEmailSender,
     SmtpEmailSender,
     _get_process_email_sender,
-    _RequestScopedEmailSender,
     create_email_sender,
     get_email_sender,
 )
@@ -113,7 +113,7 @@ async def test_send_failure_log_redacts_address_and_body(
         async def send(self, message: EmailMessage) -> None:
             raise EmailSendError("example.com", RuntimeError("connection failed"))
 
-    sender = _RequestScopedEmailSender(FailingSender(), "request-456")
+    sender = LoggingEmailSender(FailingSender(), "request-456")
     message = EmailMessage(
         to="private@example.com",
         subject="private subject",

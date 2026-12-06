@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { earlSpot } from "../model/earl";
+import { earlSpot, earlToward } from "../model/earl";
 import { flightStart, restingFrame } from "../model/earl-flight";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import type { MapElementState } from "../model/map-state";
@@ -51,7 +51,6 @@ function prefersReducedMotion(reduce: boolean) {
 // Renders the hook and runs its first frame.
 function renderFlight(current = NOW) {
   const rendered = renderHook(() => useEarlFlight(REGIONS, current, null));
-  expect(rendered.result.current).toBeNull();
   act(() => {
     vi.advanceTimersToNextFrame();
   });
@@ -77,8 +76,30 @@ describe("useEarlFlight", () => {
     expect(result.current).toEqual({
       frame: restingFrame(KOTOR),
       phase: "resting",
+      toward: earlToward(KOTOR, NOW, null),
     });
     expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
+  });
+
+  it("stands Earl at the next place from the first render, before any frame", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "kotor");
+    const { result } = renderHook(() => useEarlFlight(REGIONS, NOW, null));
+    // What the server draws too, so a reload never blinks him out.
+    expect(result.current).toEqual({
+      frame: restingFrame(KOTOR),
+      phase: "resting",
+      toward: earlToward(KOTOR, NOW, null),
+    });
+  });
+
+  it("is at the start of his flight before the first frame, never at the next place", () => {
+    localStorage.setItem(EARL_PLACE_KEY, "budva");
+    const from = defined(flightStart("budva", REGIONS, NOW, null));
+    const { result } = renderHook(() => useEarlFlight(REGIONS, NOW, null));
+    expect(result.current?.phase).toBe("flying");
+    expect(result.current?.frame.cx).toBeCloseTo(from.cx);
+    // Remembered only once he is on his way, on his first frame.
+    expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("budva");
   });
 
   it("flies from the completed place he stood at, remembering the new one at take-off", () => {
@@ -105,6 +126,7 @@ describe("useEarlFlight", () => {
     expect(result.current).toEqual({
       frame: restingFrame(KOTOR),
       phase: "landed",
+      toward: earlToward(KOTOR, NOW, null),
     });
   });
 
@@ -119,6 +141,7 @@ describe("useEarlFlight", () => {
     expect(result.current).toEqual({
       frame: restingFrame(KOTOR),
       phase: "landed",
+      toward: earlToward(KOTOR, NOW, null),
     });
   });
 
@@ -165,6 +188,7 @@ describe("useEarlFlight", () => {
     expect(result.current).toEqual({
       frame: restingFrame(KOTOR),
       phase: "resting",
+      toward: earlToward(KOTOR, NOW, null),
     });
     expect(localStorage.getItem(EARL_PLACE_KEY)).toBe("kotor");
   });
@@ -228,6 +252,11 @@ describe("useEarlFlight", () => {
       expect(result.current).toEqual({
         frame: restingFrame(defined(earlSpot(REGIONS, TO_CETINJE, "coast"))),
         phase: "landed",
+        toward: earlToward(
+          defined(earlSpot(REGIONS, TO_CETINJE, "coast")),
+          TO_CETINJE,
+          "coast",
+        ),
       });
     });
 
@@ -254,6 +283,11 @@ describe("useEarlFlight", () => {
       expect(result.current).toEqual({
         frame: restingFrame(defined(earlSpot(REGIONS, TO_KOLASIN, "coast"))),
         phase: "landed",
+        toward: earlToward(
+          defined(earlSpot(REGIONS, TO_KOLASIN, "coast")),
+          TO_KOLASIN,
+          "coast",
+        ),
       });
     });
 
@@ -264,6 +298,11 @@ describe("useEarlFlight", () => {
       expect(result.current).toEqual({
         frame: restingFrame(defined(earlSpot(REGIONS, TO_KOLASIN, "coast"))),
         phase: "resting",
+        toward: earlToward(
+          defined(earlSpot(REGIONS, TO_KOLASIN, "coast")),
+          TO_KOLASIN,
+          "coast",
+        ),
       });
     });
 
@@ -273,6 +312,11 @@ describe("useEarlFlight", () => {
       expect(result.current).toEqual({
         frame: restingFrame(defined(earlSpot(REGIONS, TO_CETINJE, "central"))),
         phase: "resting",
+        toward: earlToward(
+          defined(earlSpot(REGIONS, TO_CETINJE, "central")),
+          TO_CETINJE,
+          "central",
+        ),
       });
     });
   });

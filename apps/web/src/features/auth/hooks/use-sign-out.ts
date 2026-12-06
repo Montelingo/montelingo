@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { sendQueueThenClear } from "@/features/offline";
 
 import { signOut } from "../api/auth-api";
-import { authErrorMessages } from "../errors";
 
 type SignOutState =
   | { status: "idle" }
@@ -28,6 +28,7 @@ type UseSignOutOptions = {
  * must not be usable again in the meantime.
  */
 export function useSignOut({ onSignedOut }: UseSignOutOptions) {
+  const t = useTranslations("auth.signOut");
   const [state, setState] = useState<SignOutState>({ status: "idle" });
   // State updates land on the next render, so a quick second click could
   // still see "idle". The ref blocks it at once.
@@ -50,7 +51,7 @@ export function useSignOut({ onSignedOut }: UseSignOutOptions) {
       await signOut();
     } catch {
       isInFlightRef.current = false;
-      setState({ status: "error", message: authErrorMessages.signOutFailed });
+      setState({ status: "error", message: t("failed") });
       return;
     }
     onSignedOut();

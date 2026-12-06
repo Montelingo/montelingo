@@ -15,5 +15,385 @@
       "continue": "Keep exploring",
       "account": "Account"
     }
+  },
+  "auth": {
+    "messages": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Your password must have at least {min} characters.",
+      "passwordTooLong": "Your password can have at most {max} characters.",
+      "passwordLength": "Your password must have {min} to {max} characters.",
+      "signInPassword": "Enter your password (at most {max} characters).",
+      "confirmPasswordRequired": "Enter your password again.",
+      "passwordsDiffer": "The passwords don’t match.",
+      "parentalConsentRequired": "Confirm that you are a parent or guardian, and accept the privacy policy.",
+      "invalidCredentials": "Wrong email or password.",
+      "invalidPassword": "That password isn’t right.",
+      "emailTaken": "An account with this email already exists.",
+      "invalidResetToken": "This link for a new password isn’t valid or has expired. Ask for a new one.",
+      "privacyPolicyOutdated": "The privacy policy has changed. Reload the page and try again.",
+      "rateLimited": "Too many tries. Wait a little, then try again.",
+      "rateLimitedSeconds": "Too many tries. Try again in {count, plural, one {# second} other {# seconds}}.",
+      "rateLimitedMinutes": "Too many tries. Try again in {count, plural, one {# minute} other {# minutes}}.",
+      "rateLimitedHours": "Too many tries. Try again in {count, plural, one {# hour} other {# hours}}.",
+      "invalidInput": "Check what you entered and try again.",
+      "unreachable": "Montelingo isn’t available right now. Check your internet connection and try again.",
+      "signInAfterSignUp": "Your account was created, but signing in didn’t work. Sign in to continue.",
+      "generic": "Something went wrong. Try again."
+    },
+    "notices": {
+      "passwordUpdated": "Your password has been changed. Sign in again.",
+      "accountDeleted": "Your account has been deleted."
+    },
+    "form": {
+      "fixBelow": "{count, plural, one {Fix # thing below} other {Fix # things below}}",
+      "retryIn": "Try again in {time}",
+      "back": "Back",
+      "forGrownUps": "For grown-ups",
+      "email": "Email",
+      "password": "Password",
+      "showPassword": "Show password",
+      "passwordHint": "At least {min} characters."
+    },
+    "signIn": {
+      "pageTitle": "Sign in",
+      "title": "Welcome back",
+      "lead": "Sign in to keep exploring.",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "noAccount": "No account yet?",
+      "signUp": "Create an account"
+    },
+    "signUp": {
+      "pageTitle": "Create an account",
+      "title": "Create your family account",
+      "lead": "It saves progress, so your explorer picks up where they left off.",
+      "email": "Grown-up’s email",
+      "emailHint": "We never share it.",
+      "confirmPassword": "Confirm password",
+      "showConfirmPassword": "Show confirmed password",
+      "consent": "I am the child’s parent or guardian and I accept the <link>Privacy policy</link>.",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "goToSignIn": "Go to sign in",
+      "signInWithThisAccount": "Sign in with this account"
+    },
+    "forgotPassword": {
+      "pageTitle": "Forgot your password?",
+      "title": "Forgot your password?",
+      "lead": "Enter the email you use for Montelingo and we’ll send you a link for a new password.",
+      "submit": "Send link",
+      "pending": "Sending…",
+      "knowPassword": "Remembered your password?",
+      "signIn": "Sign in",
+      "sentTitle": "Check your email",
+      "sentBody": "If there is an account for <strong>{email}</strong>, we’ve sent a link for a new password. The link works only once and expires soon.",
+      "notArrived": "Didn’t get it? Check your spam folder or <again>send a new link</again>.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "pageTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "lead": "Once you change it, you’ll need to sign in again on every device.",
+      "newPassword": "New password",
+      "showNewPassword": "Show new password",
+      "confirmPassword": "Confirm new password",
+      "showConfirmPassword": "Show confirmed new password",
+      "submit": "Change password",
+      "pending": "Changing…"
+    },
+    "invalidLink": {
+      "title": "This link doesn’t work",
+      "body": "Links for a new password work only once and expire soon. Ask for a new link to choose a new password.",
+      "requestNew": "Ask for a new link",
+      "backToSignIn": "Back to sign in"
+    },
+    "signOut": {
+      "label": "Sign out",
+      "pending": "Signing out…",
+      "failed": "We couldn’t confirm you were signed out. Try again.",
+      "confirmTitle": "Sign out of Montelingo?",
+      "confirmBody": "Progress is saved on the account {email}. You’ll need to sign in again.",
+      "stay": "Stay signed in",
+      "unsent": "{count, plural, one {# result isn’t saved yet. If you sign out now, it will be lost.} other {# results aren’t saved yet. If you sign out now, they will be lost.}}"
+    },
+    "nav": {
+      "label": "Account",
+      "signIn": "Sign in",
+      "signUp": "Sign up"
+    }
+  },
+  "pageError": {
+    "title": "This page didn’t open.",
+    "description": "Check your internet connection and try again.",
+    "retry": "Try again"
+  },
+  "profile": {
+    "setup": {
+      "pageTitle": "Who’s exploring?",
+      "back": "Back",
+      "next": "Next",
+      "saving": "Saving…",
+      "addPlayer": "Add a player"
+    },
+    "who": {
+      "title": "Who’s exploring?",
+      "nameLabel": "Child’s name",
+      "namePlaceholder": "Type a name",
+      "nickname": "A nickname works too.",
+      "hint": "Only you can see this",
+      "buddy": "Pick a buddy"
+    },
+    "avatars": {
+      "fox": "Fox",
+      "bear": "Bear",
+      "bunny": "Bunny",
+      "frog": "Frog",
+      "owl": "Owl",
+      "cat": "Cat"
+    },
+    "age": {
+      "title": "How old is {name}?",
+      "lead": "We’ll pick words and games to match.",
+      "bands": {
+        "3-4": "Little explorer · pictures and sounds",
+        "5-6": "Explorer · first words",
+        "7": "Big explorer · short sentences"
+      }
+    },
+    "errors": {
+      "noName": "Add a name",
+      "longName": "A name can have at most {max} letters",
+      "noBand": "Pick an age",
+      "saveFailed": "Not saved. Try again."
+    },
+    "ready": {
+      "title": "Ready to explore!",
+      "firstStop": "First stop: <word>{place}</word>, <word>{region}</word>.",
+      "start": "Let’s go!"
+    },
+    "explorer": {
+      "placeholderName": "Explorer",
+      "bands": {
+        "3-4": "Little explorer · ages 3–4",
+        "5-6": "Explorer · ages 5–6",
+        "7": "Big explorer · age 7"
+      }
+    },
+    "players": {
+      "pageTitle": "Who’s playing?",
+      "title": "Who’s playing?",
+      "nowPlaying": "playing now",
+      "back": "Back",
+      "switchFailed": "Couldn’t switch players. Try again.",
+      "cardTitle": "Players",
+      "add": "Add",
+      "addLabel": "Add a player"
+    }
+  },
+  "learner": {
+    "welcomeFrame": {
+      "tagline": "Little explorers, big words"
+    },
+    "label": "Learner",
+    "back": "Back",
+    "home": "Home"
+  },
+  "map": {
+    "states": {
+      "locked": "locked",
+      "available": "open",
+      "active": "selected",
+      "in-progress": "in progress",
+      "completed": "done",
+      "loading": "loading",
+      "error": "not loaded"
+    },
+    "nextPlace": "next place",
+    "neighbours": {
+      "bosnia-herzegovina": "BOSNIA AND HERZEGOVINA",
+      "serbia": "SERBIA",
+      "kosovo": "KOSOVO",
+      "albania": "ALBANIA",
+      "croatia": "CROATIA"
+    },
+    "label": "Map of Montenegro",
+    "labelRegion": "Map of Montenegro, {region}",
+    "places": "Places",
+    "lockedRoad": "The road to <word>{name}</word> isn’t open yet.",
+    "regions": "Regions",
+    "placesDone": "{completed} of {total, plural, one {# place} other {# places}}",
+    "stillLocked": "Still locked",
+    "nextStop": "Next stop",
+    "open": "Open: {place}",
+    "back": "Back",
+    "stars": "Stars",
+    "hearts": "Hearts",
+    "sound": "Sound",
+    "nav": {
+      "label": "Main menu",
+      "map": "Map",
+      "words": "Words",
+      "prizes": "Prizes",
+      "me": "Me"
+    },
+    "notices": {
+      "lockedRegion": "That region isn’t open yet. Keep exploring the open places to reach it.",
+      "lockedPlace": "That place isn’t open yet. Keep exploring the open places to reach it."
+    },
+    "pageTitle": "Map",
+    "inRegion": "In <link>{name}</link>",
+    "inPlace": "In <link>{name}</link>",
+    "chapters": "Chapters",
+    "words": "Words",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
+    "chapterBadge": {
+      "start": "Start here",
+      "allDone": "All done",
+      "someDone": "{done} of {total} done"
+    },
+    "games": "Games",
+    "lessonAndGames": "{chapter} lesson and games",
+    "gamesNotLoaded": "Its games did not load.",
+    "gameStates": {
+      "locked": "First watch the lesson",
+      "available": "Ready to play",
+      "completed": "Completed"
+    },
+    "lessonStates": {
+      "todo": "Start here",
+      "done": "Done",
+      "unknown": "Watch"
+    },
+    "levelCard": {
+      "placeOf": "<word>{region}</word> · place {order}",
+      "close": "Close",
+      "go": "Let’s go!",
+      "stars": "Stars: {stars} of {total}",
+      "starsNotLoaded": "Stars: not loaded"
+    },
+    "save": {
+      "failed": "This isn’t saved yet.",
+      "saving": "Saving…",
+      "saved": "Saved!",
+      "retry": "Try again"
+    },
+    "heartsEarned": "{count, plural, one {+# heart} other {+# hearts}}",
+    "nextActivity": "Next",
+    "progressError": {
+      "places": "Your places didn’t load. Something went wrong on our side. Let’s try again.",
+      "page": "Your page didn’t load fully. Something went wrong on our side. Let’s try again.",
+      "words": "Your words didn’t load. Something went wrong on our side. Let’s try again.",
+      "retry": "Try again",
+      "stillNotLoaded": "Still not loaded. Try again in a moment."
+    },
+    "wordsScreen": {
+      "pageTitle": "My words",
+      "title": "My words",
+      "total": "Words: {count}",
+      "practice": "Practise",
+      "noWordsTitle": "No words yet",
+      "noWordsBody": "Watch your first lesson and your words will arrive here.",
+      "toMap": "To the map",
+      "nextPlace": "Next place: <word>{place}</word> · {count, plural, one {# more word} other {# more words}}"
+    },
+    "me": {
+      "pageTitle": "Me",
+      "switchPlayer": "Switch player",
+      "grownUps": "For grown-ups",
+      "tiles": {
+        "stars": {
+          "label": "Stars",
+          "caption": "stars"
+        },
+        "hearts": {
+          "label": "Hearts",
+          "caption": "hearts"
+        },
+        "words": {
+          "label": "Words",
+          "caption": "words"
+        },
+        "stickers": {
+          "label": "Stickers",
+          "caption": "stickers"
+        }
+      }
+    },
+    "prizes": {
+      "pageTitle": "My prizes",
+      "title": "My prizes",
+      "earned": "<place>{name}</place><hidden>, earned</hidden>",
+      "notEarned": "<place>{name}</place><hidden>, not earned yet</hidden>",
+      "locked": "<place>{name}</place><hidden> (locked)</hidden>",
+      "hidden": "{count, plural, one {# sticker is hiding in the clouds} other {# stickers are hiding in the clouds}}"
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "notLoaded": "not loaded",
+    "pageLoading": "Loading the page…",
+    "count": "{label}: {value}"
+  },
+  "activities": {
+    "lesson": "Lesson",
+    "memory": "Memory",
+    "match": "Match",
+    "spell": "Spell it"
+  },
+  "games": {
+    "backToPlace": "Back to the place",
+    "backToWords": "Back to the words",
+    "playAgain": "Play again",
+    "roadOpen": "A new road is open!",
+    "bravo": "Great job!",
+    "bravoName": "Great job, {name}!",
+    "newSticker": "New sticker",
+    "stars": "{count, plural, one {+# star} other {+# stars}}",
+    "wordsLearned": "You learned {count, plural, one {# new word} other {# new words}}.",
+    "practiceTitle": "Practise: {game}",
+    "gameTitle": "{game}: <word>{chapter}</word>",
+    "unavailable": {
+      "locked": "First watch the lesson. Then you can play.",
+      "watchLesson": "Watch the lesson",
+      "notLoaded": "This game didn’t load. Something went wrong on our side.",
+      "noPictures": "This game’s pictures are coming soon.",
+      "tooFewWords": "Learn more words, then come back!"
+    },
+    "allPairs": "You found every pair!",
+    "allWords": "You found every word!",
+    "pageTitle": "{game}: {chapter}",
+    "right": "Correct!",
+    "tryAgain": "Try again.",
+    "memory": {
+      "cardDown": "card {position}, face down",
+      "cardFound": "<word>{text}</word>, pair found",
+      "pairsFound": "{found} of {total, plural, one {# pair} other {# pairs}}"
+    },
+    "match": {
+      "board": "Match the word to the picture",
+      "prompt": "Which word goes with the picture?",
+      "round": "Picture {index} of {count}"
+    },
+    "spell": {
+      "board": "Spell the word for the picture",
+      "round": "Word {index} of {count}",
+      "solved": "Correct! <word>{text}</word>",
+      "allSpelled": "You spelled every word!"
+    }
+  },
+  "lesson": {
+    "done": "Now it’s time to play!",
+    "play": "Play!",
+    "watchAgain": "Watch again",
+    "readAloud": "Read each word aloud to your child.",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Continue",
+    "position": "<word>{text}</word>, {index} of {count}"
   }
 }

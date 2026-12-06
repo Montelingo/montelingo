@@ -1,8 +1,9 @@
 import { SkeletonScreen } from "@/components/ui/SkeletonScreen";
 
 // Stands in for PrizesScreen while /play/prizes loads: the cream page, with
-// blocks where the title, the counter, the region cards and the bottom nav
-// will be, so nothing moves when the stickers arrive. `data-map-screen` drops
+// blocks where the title, the counter and the region cards will be, so
+// nothing moves when the stickers arrive. The bottom nav (TabBar) stays on
+// screen over it. `data-map-screen` drops
 // LearnerShell's Back and Home bar here too, as on the screen itself.
 export function PrizesScreenSkeleton() {
   return (
@@ -21,7 +22,6 @@ export function PrizesScreenSkeleton() {
             <div className="h-20 rounded-kid-xl bg-kid-line/60" />
             <div className="h-20 rounded-kid-xl bg-kid-line/60" />
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-24 rounded-t-kid-lg bg-white lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-bottom-nav lg:-translate-x-1/2 lg:rounded-kid-lg" />
         </div>
       </SkeletonScreen>
     </div>

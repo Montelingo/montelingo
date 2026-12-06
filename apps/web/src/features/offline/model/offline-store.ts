@@ -1,13 +1,16 @@
+import type { OfflinePack } from "./offline-pack";
 import { type QueuedResult, queuedResultSchema } from "./queued-result";
 
 // The device's offline data in IndexedDB (ADR 0010): the queue of results
-// made offline, and the account they belong to. Only this module reads or
-// writes the database. #216 adds the places' offline packs to it.
+// made offline, the places' offline packs, and the account they belong to.
+// Only this module reads or writes the database.
 
 const DB_NAME = "montelingo-offline";
-const DB_VERSION = 1;
+// 1: the queue and its account (#217). 2: the packs, by place id (#216).
+const DB_VERSION = 2;
 const QUEUE = "queue";
 const META = "meta";
+const PACKS = "packs";
 const OWNER = "owner";
 
 /** A queued result with its key, which orders the queue oldest first. */
@@ -22,11 +25,16 @@ function done<T>(request: IDBRequest<T>): Promise<T> {
 
 function open(): Promise<IDBDatabase> {
   const request = indexedDB.open(DB_NAME, DB_VERSION);
-  request.onupgradeneeded = () => {
+  request.onupgradeneeded = (event) => {
     const db = request.result;
-    // Keys count up, so the queue reads back in the order it was made.
-    db.createObjectStore(QUEUE, { autoIncrement: true });
-    db.createObjectStore(META);
+    if (event.oldVersion < 1) {
+      // Keys count up, so the queue reads back in the order it was made.
+      db.createObjectStore(QUEUE, { autoIncrement: true });
+      db.createObjectStore(META);
+    }
+    if (event.oldVersion < 2) {
+      db.createObjectStore(PACKS, { keyPath: "location.id" });
+    }
   };
   return done(request);
 }
@@ -38,7 +46,7 @@ async function inTransaction<T>(
 ): Promise<T> {
   const db = await open();
   try {
-    const tx = db.transaction([QUEUE, META], mode);
+    const tx = db.transaction([QUEUE, META, PACKS], mode);
     const committed = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
       tx.onerror = tx.onabort = () =>
@@ -103,6 +111,7 @@ export function resetStore(owner: string | null): Promise<void> {
     await Promise.all([
       done(tx.objectStore(QUEUE).clear()),
       done(tx.objectStore(META).clear()),
+      done(tx.objectStore(PACKS).clear()),
     ]);
     if (owner !== null) {
       await done(tx.objectStore(META).put(owner, OWNER));
@@ -115,4 +124,37 @@ export function writeOwner(owner: string): Promise<void> {
   return inTransaction("readwrite", async (tx) => {
     await done(tx.objectStore(META).put(owner, OWNER));
   });
+}
+
+/** The place's pack, or `null` when it has none. */
+export function readPack(locationId: string): Promise<OfflinePack | null> {
+  return inTransaction("readonly", async (tx) => {
+    const pack: unknown = await done(tx.objectStore(PACKS).get(locationId));
+    return isPack(pack) ? pack : null;
+  });
+}
+
+/** Every place's pack. */
+export function readPacks(): Promise<OfflinePack[]> {
+  return inTransaction("readonly", async (tx) => {
+    const packs: unknown[] = await done(tx.objectStore(PACKS).getAll());
+    return packs.filter(isPack);
+  });
+}
+
+/** Stores a place's pack, in place of the one it had. */
+export function writePack(pack: OfflinePack): Promise<void> {
+  return inTransaction("readwrite", async (tx) => {
+    await done(tx.objectStore(PACKS).put(pack));
+  });
+}
+
+// A pack of another shape (a later version's) is not read: the next time its
+// place opens online, a new one replaces it.
+function isPack(value: unknown): value is OfflinePack {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { v?: unknown }).v === 1
+  );
 }

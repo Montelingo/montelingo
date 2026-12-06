@@ -1,6 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { ProgressResult } from "../model/progress";
 import { toPrizesData } from "../model/prizes";
@@ -34,11 +36,15 @@ const BUDVA_DONE: ProgressResult = {
   },
 };
 
-function renderPrizes(progress: ProgressResult = BUDVA_DONE) {
+function renderPrizes(
+  progress: ProgressResult = BUDVA_DONE,
+  locale: "me" | "en" = "me",
+) {
   return render(
     <PrizesScreen
       {...toPrizesData(seedRegions(), seedRegionDetails(), progress)}
     />,
+    { locale },
   );
 }
 
@@ -139,33 +145,19 @@ describe("PrizesScreen", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows Nagrade as the current tab, with Mapa linking back to the map", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     renderPrizes();
 
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
-    expect(within(nav).getByRole("link", { name: "Nagrade" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    const map = within(nav).getByRole("link", { name: "Mapa" });
-    expect(map).toHaveAttribute("href", "/play");
-    expect(map).not.toHaveAttribute("aria-current");
-  });
-
-  it("links Riječi to the words", () => {
-    renderPrizes();
-
-    expect(screen.getByRole("link", { name: "Riječi" })).toHaveAttribute(
-      "href",
-      "/play/words",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("offers a retry when progress failed", () => {
     renderPrizes({ status: "error" });
 
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 
@@ -173,7 +165,7 @@ describe("PrizesScreen", () => {
     renderPrizes();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -181,5 +173,21 @@ describe("PrizesScreen", () => {
     const { container } = renderPrizes();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("PrizesScreen, in English (ADR 0011)", () => {
+  it("names its prizes in English, the regions as the API names them", () => {
+    renderPrizes(BUDVA_DONE, "en");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "My prizes" }),
+    ).toBeInTheDocument();
+    const north = screen.getByRole("region", {
+      name: "Sjever i planine (locked)",
+    });
+    expect(
+      within(north).getByText("6 stickers are hiding in the clouds"),
+    ).toBeInTheDocument();
   });
 });

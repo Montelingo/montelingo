@@ -56,21 +56,11 @@ export function earlSpot(
   places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
   focusRegionId: string | null,
 ): EarlSpot | null {
-  const next = places.find(({ isNext }) => isNext);
-  const geometry =
-    next === undefined
-      ? undefined
-      : MAP_GEOMETRY.locations[next.id as LocationId];
-  if (next === undefined || geometry === undefined) {
+  const next = nextAnchor(places, focusRegionId);
+  if (next === null) {
     return null;
   }
-  const isZoomed = next.regionId === focusRegionId;
-  const anchor = isZoomed
-    ? { ...geometry.marker, r: markerReach(geometry.marker.r, true) }
-    : { ...geometry.dot, r: dotReach(true) };
-  const height = isZoomed
-    ? geometry.marker.r * MARKER_HEIGHTS
-    : WHOLE_MAP_HEIGHT;
+  const { anchor, height } = next;
   const taken = takenBoxes(regions, places, focusRegionId);
   const candidates = REACHES.flatMap((reach) =>
     DIRECTIONS.map((angle) => {
@@ -95,6 +85,51 @@ export function earlSpot(
     candidates[0] ??
     null
   );
+}
+
+/**
+ * The way from Earl to the next place's dot or marker, as a unit vector in
+ * map units (x to the right, y down): where he glances when he lands. Straight
+ * to the right when he stands on it, or there is no next place.
+ */
+export function earlToward(
+  spot: EarlSpot,
+  places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
+  focusRegionId: string | null,
+): { x: number; y: number } {
+  const next = nextAnchor(places, focusRegionId);
+  const dx = next === null ? 0 : next.anchor.cx - spot.cx;
+  const dy = next === null ? 0 : next.anchor.cy - spot.cy;
+  const length = Math.hypot(dx, dy);
+  return length === 0 ? { x: 1, y: 0 } : { x: dx / length, y: dy / length };
+}
+
+/**
+ * What Earl stands beside, and how tall he is there: the next place's marker
+ * in its zoomed region, its dot elsewhere, with the room each takes up.
+ */
+function nextAnchor(
+  places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
+  focusRegionId: string | null,
+): { anchor: { cx: number; cy: number; r: number }; height: number } | null {
+  const next = places.find(({ isNext }) => isNext);
+  const geometry =
+    next === undefined
+      ? undefined
+      : MAP_GEOMETRY.locations[next.id as LocationId];
+  if (next === undefined || geometry === undefined) {
+    return null;
+  }
+  const isZoomed = next.regionId === focusRegionId;
+  return isZoomed
+    ? {
+        anchor: { ...geometry.marker, r: markerReach(geometry.marker.r, true) },
+        height: geometry.marker.r * MARKER_HEIGHTS,
+      }
+    : {
+        anchor: { ...geometry.dot, r: dotReach(true) },
+        height: WHOLE_MAP_HEIGHT,
+      };
 }
 
 /**

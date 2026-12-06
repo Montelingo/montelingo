@@ -1,5 +1,5 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import type * as Navigation from "next/navigation";
 import {
   afterEach,
@@ -15,6 +15,8 @@ import { axe } from "vitest-axe";
 import { getCurrentUser } from "@/features/auth/server";
 import type * as grownUps from "@/features/grown-ups";
 import { GrownUpsGate } from "@/features/grown-ups";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../../test-api";
 import GrownUpsPage, { metadata } from "./page";
@@ -185,7 +187,7 @@ describe("GrownUpsPage", () => {
       screen.queryByRole("region", { name: "Igrači" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -198,7 +200,7 @@ describe("GrownUpsPage", () => {
       screen.getByRole("group", { name: "Obala: nije učitano" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

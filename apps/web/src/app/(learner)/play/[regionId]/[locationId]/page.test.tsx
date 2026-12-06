@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -11,6 +11,8 @@ import {
   vi,
 } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../../test-api";
 import LocationPage, { generateMetadata } from "./page";
@@ -39,12 +41,28 @@ vi.mock("next/navigation", async (importOriginal) => ({
   ...navigation,
 }));
 
+// Keeps the place for playing offline: stood in for, to see what it keeps.
+vi.mock("@/features/offline", () => ({
+  KeepPlaceOffline: ({
+    location,
+  }: {
+    location: { id: string; chapters: { chapterState: unknown }[] };
+  }) => (
+    <span data-testid="keep-offline">
+      {`${location.id}: ${location.chapters.filter((c) => c.chapterState !== null).length} chapters with state`}
+    </span>
+  ),
+}));
+
 function pageProps(regionId: string, locationId: string) {
   return { params: Promise.resolve({ regionId, locationId }) };
 }
 
 async function renderPage(regionId: string, locationId: string) {
-  return render(await LocationPage(pageProps(regionId, locationId)));
+  // In English: these tests read the screens' English copy.
+  return render(await LocationPage(pageProps(regionId, locationId)), {
+    locale: "en",
+  });
 }
 
 let consoleError: MockInstance<typeof console.error>;
@@ -90,6 +108,14 @@ describe("LocationPage", () => {
       "Povrće i ručak, 10 words, 1 of 3 done",
       "U kuhinji, 10 words, Start here",
     ]);
+  });
+
+  it("keeps the place, with its chapters' states, for playing offline", async () => {
+    await renderPage("central", "podgorica");
+
+    expect(screen.getByTestId("keep-offline")).toHaveTextContent(
+      "podgorica: 4 chapters with state",
+    );
   });
 
   it.each([

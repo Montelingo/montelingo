@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { chapterPath, regionPath } from "../model/paths";
@@ -13,18 +14,23 @@ import { ScreenHeader } from "./ScreenHeader";
 // gate, assertLocationOpen(), sends every other one away first.
 // LocationScreenSkeleton mirrors it.
 export function LocationScreen({ region, location }: LocationScreenData) {
+  const t = useTranslations("map");
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-6">
       <ScreenHeader
         titleId={titleId}
         title={location.name}
-        parent={{ name: region.name, href: regionPath(location.regionId) }}
+        parent={{
+          kind: "region",
+          name: region.name,
+          href: regionPath(location.regionId),
+        }}
       />
       {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from a <ul> whose list-style is none (Tailwind's preflight), so the role is restated */}
       <ul
         role="list"
-        aria-label="Chapters"
+        aria-label={t("chapters")}
         className="grid gap-5 sm:grid-cols-2"
       >
         {location.chapters.map((chapter) => (

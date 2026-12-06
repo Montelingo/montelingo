@@ -10,6 +10,14 @@ const RESET_PASSWORD_PATH = "/reset-password";
 // may keep a file for a year without asking again.
 const WORD_IMAGES_PATH = "/media/words/:path*";
 
+// The learner's icons (public/learner) and the map's art (public/maps). Their
+// URLs carry no hash, so they are not cached for long, but long enough that a
+// reload draws them from the cache at once instead of blanking them while the
+// browser asks the server whether each one changed. After an hour, the browser
+// still draws the cached file and checks for a new one behind it.
+const ART_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
+const ART_PATHS = ["/learner/:path*", "/maps/:path*"];
+
 // The service worker (public/sw.js). The browser checks it for an update on
 // every navigation, so it is never served from the HTTP cache.
 const SERVICE_WORKER_PATH = "/sw.js";
@@ -24,6 +32,15 @@ const nextConfig: NextConfig = {
   // @app/api-client ships TypeScript source, so Next.js must compile it.
   transpilePackages: ["@app/api-client"],
   env: { NEXT_PUBLIC_DEPLOY_VERSION: DEPLOY_VERSION },
+  experimental: {
+    // The router keeps a page it has shown for 5 minutes (Next's default for
+    // a dynamic page is 0), so going back to a screen, by a tab, a link or
+    // Back, shows it at once instead of its skeleton, and refreshes nothing.
+    // It is never stale where it matters: saving a result (useSaveResult) and
+    // adding a player refresh the router, which drops its cache, and switching
+    // players and signing out load a new document.
+    staleTimes: { dynamic: 300 },
+  },
   // Headers apply before any of the page is parsed. Next.js renders the page's
   // own <meta name="referrer"> after the stylesheet and scripts in <head>,
   // which the browser may already be requesting with the full URL as Referer.
@@ -43,6 +60,10 @@ const nextConfig: NextConfig = {
         source: SERVICE_WORKER_PATH,
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
+      ...ART_PATHS.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: ART_CACHE_CONTROL }],
+      })),
       {
         source: WORD_IMAGES_PATH,
         headers: [

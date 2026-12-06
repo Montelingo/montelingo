@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -9,13 +10,13 @@ import {
   useState,
 } from "react";
 
+import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { useNavigate } from "@/lib/use-navigate";
 
 import { useEarlFlight } from "../hooks/use-earl-flight";
 import { CONTENT_LANG } from "../model/content";
-import { lockedMessage } from "../model/locked-message";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import {
   BASE_MARKER_RADIUS,
@@ -27,6 +28,7 @@ import {
 } from "../model/map-marks";
 import { isOpenState, type MapElementState } from "../model/map-state";
 import {
+  currentRegion,
   isFogged,
   levelCardHref,
   markerBox,
@@ -47,26 +49,6 @@ const CORAL = "#FF8A7A";
 // The neighbours' names, on the muted land around Montenegro.
 const NEIGHBOUR = "#F3F6FB";
 const FOCUS = "#4F46E5";
-
-const STATUS_LABELS: Record<MapElementState, string> = {
-  locked: "zaključano",
-  available: "otvoreno",
-  active: "odabrano",
-  "in-progress": "u toku",
-  completed: "završeno",
-  loading: "učitava se",
-  error: "nije učitano",
-};
-
-const NEXT_LABEL = "sljedeće mjesto";
-
-const NEIGHBOUR_NAMES: Record<string, string> = {
-  "bosnia-herzegovina": "BOSNA I HERCEGOVINA",
-  serbia: "SRBIJA",
-  kosovo: "KOSOVO",
-  albania: "ALBANIJA",
-  croatia: "HRVATSKA",
-};
 
 type Geometry = typeof MAP_GEOMETRY;
 type RegionId = keyof Geometry["regions"];
@@ -91,8 +73,9 @@ type MontenegroMapProps = {
 
 // The illustrated map from the designers' Figma export, at two levels. The
 // whole country shows each region's name on the region and a dot for each
-// of its towns; a tap on a region zooms to it (its own page), which shows its
-// buildings, and each town's marker and name. A locked region shows no towns,
+// of its towns, and the current region's buildings (#405); a tap on a region
+// zooms to it (its own page), which shows its buildings, and each town's
+// marker and name. A locked region shows no towns,
 // only its fog and its name. The art is cached images; what changes with
 // state or language is drawn here over it, in Montenegrin. A closed region or
 // town stays focusable and answers a tap by saying why it will not open.
@@ -104,22 +87,42 @@ export function MontenegroMap({
   places,
   focusRegionId = null,
 }: MontenegroMapProps) {
+  const t = useTranslations("map");
   const navigate = useNavigate();
-  const [message, setMessage] = useState<{ text: string; key: number } | null>(
-    null,
-  );
+  const [message, setMessage] = useState<{
+    text: ReactNode;
+    key: number;
+  } | null>(null);
   const view = mapViewBox(focusRegionId);
   const mapAspectStyle: CSSProperties & { "--map-aspect": number } = {
     "--map-aspect": view.width / view.height,
   };
   const [, , fullWidth, fullHeight] = MAP_GEOMETRY.viewBox;
   const focusRegion = regions.find(({ id }) => id === focusRegionId) ?? null;
+  // The region drawn with its buildings and decorations: the zoomed one, or
+  // on the whole map the current one, as the side panel names it (#405),
+  // unless it is under fog. Its towns stay dots there: their names would be
+  // too small to read.
+  const wholeMapRegion = currentRegion(regions, places, null);
+  const artRegion =
+    focusRegion ??
+    (wholeMapRegion !== null && !isFogged(wholeMapRegion.state)
+      ? wholeMapRegion
+      : null);
   const openRegionIds = new Set(
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
-  // The place to finish first, for a locked place's or region's message.
-  const nextPlace = places.find(({ isNext }) => isNext) ?? null;
-  function say(text: string) {
+  // Why a locked place or region does not open (#373). Montenegrin puts the
+  // name in the accusative, an ICU select on the content id in me.json; the
+  // name is content (<Word>).
+  function lockedMessage(locked: { id: string; name: string }): ReactNode {
+    return t.rich("lockedRoad", {
+      id: locked.id,
+      name: locked.name,
+      word: (text) => <Word>{text}</Word>,
+    });
+  }
+  function say(text: ReactNode) {
     setMessage((previous) => ({ text, key: (previous?.key ?? 0) + 1 }));
   }
   // The message hides itself after a while, or on a tap elsewhere. A tap on
@@ -134,7 +137,7 @@ export function MontenegroMap({
       target.closest('[aria-disabled="true"]') !== null,
   });
 
-  function activate(open: () => void, isOpen: boolean, closedText: string) {
+  function activate(open: () => void, isOpen: boolean, closedText: ReactNode) {
     if (isOpen) {
       open();
     } else {
@@ -156,11 +159,10 @@ export function MontenegroMap({
       <svg
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
-        lang={CONTENT_LANG}
         aria-label={
           focusRegion === null
-            ? "Mapa Crne Gore"
-            : `Mapa Crne Gore, regija ${focusRegion.name}`
+            ? t("label")
+            : t("labelRegion", { region: focusRegion.name })
         }
         role="group"
         // From 1024px wide the frame spans the screen, under the side panel
@@ -188,15 +190,15 @@ export function MontenegroMap({
               height={fullHeight}
             />
           ))}
-        {focusRegion !== null ? (
+        {artRegion !== null ? (
           <>
             <image
-              href={`/maps/decorations-${focusRegion.id}.svg`}
+              href={`/maps/decorations-${artRegion.id}.svg`}
               width={fullWidth}
               height={fullHeight}
             />
             <image
-              href={`/maps/places-${focusRegion.id}.svg`}
+              href={`/maps/places-${artRegion.id}.svg`}
               width={fullWidth}
               height={fullHeight}
             />
@@ -223,7 +225,7 @@ export function MontenegroMap({
                 activate(
                   () => navigate.push(region.href),
                   isOpenState(region.state),
-                  lockedMessage(region, nextPlace),
+                  lockedMessage(region),
                 )
               }
             />
@@ -231,7 +233,7 @@ export function MontenegroMap({
         })}
         {focusRegion !== null ? (
           // The zoomed region's places, together, after the regions.
-          <g role="group" aria-label="Mjesta">
+          <g role="group" aria-label={t("places")}>
             {places
               .filter(({ regionId }) => regionId === focusRegionId)
               .map((place) => {
@@ -245,7 +247,7 @@ export function MontenegroMap({
                       activate(
                         () => openLevelCard(levelCardHref(place), navigate),
                         isOpenState(place.state),
-                        lockedMessage(place, nextPlace),
+                        lockedMessage(place),
                       )
                     }
                   />
@@ -260,7 +262,6 @@ export function MontenegroMap({
           hides itself after a while, and on a tap elsewhere. */}
       <p
         role="status"
-        lang={CONTENT_LANG}
         className="pointer-events-none fixed inset-x-0 bottom-44 z-30 flex justify-center px-gutter lg:bottom-32"
       >
         {message !== null ? (
@@ -278,6 +279,7 @@ export function MontenegroMap({
 
 // The map's own words, which the export had in English: decoration only.
 function MapWords() {
+  const t = useTranslations("map.neighbours");
   const { neighbours, compassLetter } = MAP_GEOMETRY;
   return (
     <g aria-hidden="true">
@@ -290,7 +292,7 @@ function MapWords() {
           fontSize={box.height + 4}
           fill={NEIGHBOUR}
         >
-          {NEIGHBOUR_NAMES[id] ?? id.toUpperCase()}
+          {t(id as keyof typeof neighbours)}
         </text>
       ))}
       <text
@@ -317,6 +319,7 @@ type RegionAreaProps = {
 // A region on the whole map: its outline is what a tap hits, and its name
 // (with a lock while it is locked) sits on it.
 function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
+  const t = useTranslations("map.states");
   const { outline, name } = geometry;
   const { lines, fontSize, lineHeight, firstBaseline, halo, lock } =
     regionLabel(region, name, scale);
@@ -325,7 +328,7 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
     <MapLink
       href={region.href}
       isOpen={isOpenState(region.state)}
-      label={`${region.name}, ${STATUS_LABELS[region.state]}`}
+      label={`${region.name}, ${t(region.state)}`}
       onActivate={onActivate}
       focusRing={<path d={outline} />}
     >
@@ -340,6 +343,7 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
           </g>
         ) : null}
         <text
+          lang={CONTENT_LANG}
           textAnchor="middle"
           fontSize={fontSize}
           fill={INK}
@@ -411,6 +415,7 @@ type PlaceProps = {
 // just above (over the marker's top), and its building (in the art) behind
 // the name.
 function Place({ place, geometry, onActivate }: PlaceProps) {
+  const t = useTranslations("map");
   const { marker, label, card } = geometry;
   const scale = label.height / BASE_LABEL_HEIGHT;
   const isOpen = isOpenState(place.state);
@@ -421,8 +426,8 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
   const hitBoxes = [card, markerBox(marker)];
   const accessibleName = [
     place.name,
-    STATUS_LABELS[place.state],
-    place.isNext ? NEXT_LABEL : null,
+    t(`states.${place.state}`),
+    place.isNext ? t("nextPlace") : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -465,6 +470,7 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
           strokeWidth={2.5 * scale}
         />
         <text
+          lang={CONTENT_LANG}
           x={label.cx}
           y={label.cy + label.fontSize * 0.36}
           textAnchor="middle"

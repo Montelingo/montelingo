@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { errorResponse, serveApi } from "../test-api";
-import MePage, { metadata } from "./page";
+import MePage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -46,8 +53,8 @@ async function renderPage() {
 }
 
 describe("MePage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Ja");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Ja");
   });
 
   it("shows the child, with a new account's counts at 0", async () => {
@@ -84,7 +91,7 @@ describe("MePage", () => {
       screen.getByRole("heading", { level: 1, name: "Istraživač" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -100,7 +107,7 @@ describe("MePage", () => {
       screen.getByRole("group", { name: "Riječi: nije učitano" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 
@@ -119,7 +126,7 @@ describe("MePage", () => {
       screen.getByRole("heading", { level: 1, name: "Istraživač" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 
@@ -150,7 +157,7 @@ describe("MePage", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Promijeni igrača" })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 

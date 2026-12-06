@@ -1,12 +1,14 @@
 import { ApiClientError, ApiNetworkError } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type * as Offline from "@/features/offline";
 
-import { authErrorMessages } from "../errors";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import { signOutMessages } from "../testing";
 import { SignOutConfirm } from "./SignOutConfirm";
 
 const { signOut } = vi.hoisted(() => ({
@@ -214,7 +216,7 @@ describe("SignOutConfirm", () => {
       fail(new ApiNetworkError({ cause: new TypeError("fetch failed") }));
     });
     expect(await within(dialog()).findByRole("alert")).toHaveTextContent(
-      authErrorMessages.signOutFailed,
+      signOutMessages.signOutFailed,
     );
   });
 
@@ -245,7 +247,7 @@ describe("SignOutConfirm", () => {
       await user.click(confirmButton());
 
       expect(await within(dialog()).findByRole("alert")).toHaveTextContent(
-        authErrorMessages.signOutFailed,
+        signOutMessages.signOutFailed,
       );
       expect(replaceDocument).not.toHaveBeenCalled();
       expect(confirmButton()).not.toHaveAttribute("aria-disabled");
@@ -282,5 +284,24 @@ describe("SignOutConfirm", () => {
     await openDialog(user);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("SignOutConfirm, in English (ADR 0011)", () => {
+  it("asks in English", async () => {
+    const user = userEvent.setup();
+    render(<SignOutConfirm email={EMAIL} />, { locale: "en" });
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Sign out of Montelingo?",
+    });
+    expect(dialog).toHaveTextContent(
+      `Progress is saved on the account ${EMAIL}. You’ll need to sign in again.`,
+    );
+    expect(
+      screen.getByRole("button", { name: "Stay signed in" }),
+    ).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   hasResultNotice,
   type PracticeGameId,
@@ -7,14 +8,12 @@ import {
   useSaveResult,
   WORDS_PATH,
 } from "@/features/map";
-import { CONTENT_LANG } from "@/features/map/edge";
 import type { Random } from "@/lib/random";
 
 import {
   PRACTICE_GAMES,
   PRACTICE_ROUNDS,
   type PracticePlace,
-  practiceTitle,
   practiceWords,
 } from "../model/practice";
 import { GameUnavailable } from "./GameUnavailable";
@@ -33,8 +32,6 @@ export type PracticeGameProps = {
   random?: Random;
 };
 
-const BACK_TO_WORDS = "Nazad na riječi";
-
 // Practice (#235, screen 2 of #237): a chapter's game, dealt from every word
 // the child has learned, each text once. Every game played to the end is
 // recorded, "Igraj ponovo"'s too, and may earn a heart (ADR 0009, #276): its
@@ -50,17 +47,24 @@ export function PracticeGame({
   learnerName,
   random,
 }: PracticeGameProps) {
+  const t = useTranslations();
   const saved = useSaveResult({ kind: "practice", gameId }, WORDS_PATH);
-  const heading = <span lang={CONTENT_LANG}>{practiceTitle(gameId)}</span>;
+  const heading = t("games.practiceTitle", {
+    game: t(`activities.${gameId}`),
+  });
+  const backToWords = t("games.backToWords");
   const words =
     places === null
       ? null
-      : practiceWords(places).map(({ id, text, imageUrl, imageUrl512 }) => ({
-          id,
-          text,
-          imageUrl,
-          imageUrl512,
-        }));
+      : practiceWords(places).map(
+          ({ id, text, imageUrl, imageUrl512, audioUrl }) => ({
+            id,
+            text,
+            imageUrl,
+            imageUrl512,
+            audioUrl,
+          }),
+        );
 
   if (words === null || !PRACTICE_GAMES[gameId].canDeal(words)) {
     return (
@@ -70,7 +74,7 @@ export function PracticeGame({
         // Practice is never locked, so it has no lesson to lead to.
         lessonHref={WORDS_PATH}
         placeHref={WORDS_PATH}
-        backLabel={BACK_TO_WORDS}
+        backLabel={backToWords}
       />
     );
   }
@@ -78,7 +82,7 @@ export function PracticeGame({
   const game = {
     words,
     placeHref: WORDS_PATH,
-    backLabel: BACK_TO_WORDS,
+    backLabel: backToWords,
     teachesWords: false,
     learnerName: learnerName ?? undefined,
     onCompleted: saved.save,

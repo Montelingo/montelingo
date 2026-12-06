@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { SkeletonCard } from "./SkeletonCard";
 import { SkeletonScreen } from "./SkeletonScreen";
@@ -21,7 +23,7 @@ describe("SkeletonScreen", () => {
   it("is busy, and says it is loading once", () => {
     const { container } = renderSkeleton();
 
-    expect(screen.getByRole("status")).toHaveTextContent(/^Loading…$/);
+    expect(screen.getByRole("status")).toHaveTextContent(/^Učitavam…$/);
     expect(container.firstElementChild).toHaveAttribute("aria-busy", "true");
   });
 

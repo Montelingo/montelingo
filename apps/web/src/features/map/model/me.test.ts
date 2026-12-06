@@ -47,7 +47,7 @@ describe("toMeData", () => {
       explorer: {
         name: "Mia",
         avatar: "owl",
-        title: "Istraživač · 5–6 godina",
+        ageBand: "5-6",
       },
       counts: { wordsLearned: 40, stickers: 1, stars: 0, hearts: 0 },
       needsRetry: false,
@@ -59,9 +59,9 @@ describe("toMeData", () => {
     const me = toMeData(progressWith(0, 0), NOT_SET_UP, [MIA_PLAYER]);
 
     expect(me.explorer).toEqual({
-      name: "Istraživač",
+      name: null,
       avatar: "fox",
-      title: null,
+      ageBand: null,
     });
     expect(me.needsRetry).toBe(false);
   });
@@ -69,7 +69,7 @@ describe("toMeData", () => {
   it("shows the placeholder explorer and offers a retry when the profile failed", () => {
     const me = toMeData(progressWith(10, 0), null, [MIA_PLAYER]);
 
-    expect(me.explorer.name).toBe("Istraživač");
+    expect(me.explorer.name).toBeNull();
     expect(me.counts).toEqual({
       wordsLearned: 10,
       stickers: 0,

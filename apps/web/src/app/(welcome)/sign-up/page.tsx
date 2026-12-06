@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { postAuthRedirectPath, SignUpForm } from "@/features/auth";
 import { getAuthState } from "@/features/auth/server";
 import { getPrivacyPolicyVersion } from "@/features/privacy/server";
 
-export const metadata: Metadata = {
-  title: "Napravi nalog",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.signUp");
+  return { title: t("pageTitle") };
+}
 
 type SignUpPageProps = {
   searchParams: Promise<{ next?: string | string[] }>;

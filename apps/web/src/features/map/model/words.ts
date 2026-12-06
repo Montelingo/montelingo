@@ -81,13 +81,3 @@ export function toWordsData(
     needsRetry: result.status === "error",
   };
 }
-
-/**
- * A number of words, as Montenegrin says it: "1 riječ", "21 riječ", but
- * "2 riječi", "5 riječi" and "11 riječi". Only the count's last digit being 1,
- * outside the teens, takes the singular.
- */
-export function wordCount(count: number): string {
-  const isSingular = count % 10 === 1 && count % 100 !== 11;
-  return `${count} ${isSingular ? "riječ" : "riječi"}`;
-}

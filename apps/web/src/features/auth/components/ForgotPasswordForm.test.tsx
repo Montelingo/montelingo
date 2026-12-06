@@ -1,13 +1,14 @@
 import { ApiClientError, ApiNetworkError, type Schemas } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { authErrorMessages } from "../errors";
-import { validationMessages } from "../model/messages";
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
+
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
+import { authErrorMessages, validationMessages } from "../testing";
 
 const { requestPasswordReset } = vi.hoisted(() => ({
   requestPasswordReset: vi.fn<(input: { email: string }) => Promise<void>>(),
@@ -102,7 +103,11 @@ describe("ForgotPasswordForm", () => {
 
   it("keeps the submit button disabled in the server HTML, until hydration", () => {
     const container = document.createElement("div");
-    container.innerHTML = renderToString(<ForgotPasswordForm />);
+    container.innerHTML = renderToString(
+      <IntlTestProvider>
+        <ForgotPasswordForm />
+      </IntlTestProvider>,
+    );
 
     expect(
       within(container).getByRole("button", { name: "Pošalji link" }),
@@ -482,5 +487,27 @@ describe("ForgotPasswordForm", () => {
       expect(emailInput()).toHaveFocus();
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("ForgotPasswordForm, in English (ADR 0011)", () => {
+  it("asks for the email and confirms the link in English", async () => {
+    requestPasswordReset.mockResolvedValue();
+    const user = userEvent.setup();
+    render(<ForgotPasswordForm />, { locale: "en" });
+
+    expect(
+      screen.getByRole("form", { name: "Forgot your password?" }),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Email"), "ana@example.com");
+    await user.click(screen.getByRole("button", { name: "Send link" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Check your email" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "send a new link" }),
+    ).toBeInTheDocument();
   });
 });

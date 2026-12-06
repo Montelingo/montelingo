@@ -114,14 +114,3 @@ export function toPrizesData(
     }),
   };
 }
-
-/** "N naljepnica se krije u oblacima", with the Montenegrin plural. */
-export function hiddenStickersText(count: number): string {
-  // 2–4 (but not 12–14) take the paucal; 1 and 5+ say "naljepnica se krije".
-  const lastTwo = count % 100;
-  const last = count % 10;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) {
-    return `${count} naljepnice se kriju u oblacima`;
-  }
-  return `${count} naljepnica se krije u oblacima`;
-}

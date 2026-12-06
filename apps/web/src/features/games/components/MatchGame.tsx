@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CheckIcon } from "@heroicons/react/24/solid";
 import {
   type ReactNode,
@@ -33,13 +34,8 @@ import {
 } from "../model/match";
 import { useFocusOnNewButtons } from "../hooks/use-focus-on-new-buttons";
 import { useGameVisit } from "../hooks/use-game-visit";
-import {
-  BACK_TO_PLACE,
-  bravoNext,
-  BravoScreen,
-  type GameReward,
-  wordsLearnedText,
-} from "./BravoScreen";
+import { useRightWordSound } from "../hooks/use-right-word-sound";
+import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MatchGameProps = {
   /**
@@ -112,8 +108,9 @@ export { SETTLE_DELAY_MS };
 // A chapter's match game (#137, ADR 0006): one picture and three written
 // words, and the child taps the word for the picture. A wrong word wobbles,
 // fades and is set aside, and the child picks again; the right one turns
-// green and the next round comes. No score. After the last round, "Bravo!".
-// It takes the chapter's words and does no fetching; the route loads them.
+// green, its recording plays (#407), and the next round comes. No score.
+// After the last round, "Bravo!". It takes the chapter's words and does no
+// fetching; the route loads them.
 //
 // "Igraj ponovo" deals a new game: the rounds mount again under a new key, so
 // they shuffle again and keep no state from the last game.
@@ -125,7 +122,7 @@ export { SETTLE_DELAY_MS };
 export function MatchGame({
   words,
   placeHref,
-  backLabel = BACK_TO_PLACE,
+  backLabel,
   roadOpenHref,
   teachesWords = true,
   onCompleted,
@@ -136,6 +133,7 @@ export function MatchGame({
   saveNotice,
   random = Math.random,
 }: MatchGameProps) {
+  const t = useTranslations("games");
   const isHydrated = useIsHydrated();
   // The number of rounds played, once the last one is solved.
   const [rounds, setRounds] = useState<number | null>(null);
@@ -154,15 +152,19 @@ export function MatchGame({
       <BravoScreen
         message={
           isReplay || !teachesWords
-            ? "Sve riječi su pronađene!"
-            : wordsLearnedText(rounds)
+            ? t("allWords")
+            : t("wordsLearned", { count: rounds })
         }
         placeHref={placeHref}
         backLabel={backLabel}
         learnerName={learnerName}
         reward={isReplay ? null : (reward ?? null)}
         saveNotice={saveNotice}
-        next={bravoNext({ roadOpenHref, isReplay })}
+        next={bravoNext({
+          roadOpenHref,
+          roadOpenLabel: t("roadOpen"),
+          isReplay,
+        })}
         onPlayAgain={() => {
           playAgain();
           setRounds(null);
@@ -213,6 +215,7 @@ function Rounds({
   shouldFocusFirstOnMount,
   onComplete,
 }: RoundsProps) {
+  const t = useTranslations("games");
   const [state, dispatch] = useReducer(
     matchReducer,
     undefined,
@@ -229,14 +232,15 @@ function Rounds({
     PICTURE_SIZES,
   );
 
-  // The right word shows a moment, then the next round (or "Bravo!").
-  useEffect(() => {
-    if (!state.isSolved) {
-      return;
-    }
-    const timer = setTimeout(() => dispatch({ type: "next" }), RIGHT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [state.isSolved]);
+  // The right word shows a moment and is said, then the next round (or
+  // "Bravo!").
+  const next = useCallback(() => dispatch({ type: "next" }), []);
+  const unlockSound = useRightWordSound(
+    state.isSolved && round !== null
+      ? { key: state.current, audioUrl: round.audioUrl }
+      : null,
+    { delayMs: RIGHT_DELAY_MS, onDone: next },
+  );
 
   useEffect(() => {
     if (isGameComplete) {
@@ -264,8 +268,7 @@ function Rounds({
   return (
     <div
       role="group"
-      aria-label="Spoji riječ i sliku"
-      lang={CONTENT_LANG}
+      aria-label={t("match.board")}
       className={cn(
         fredoka.className,
         "flex min-h-0 flex-1 flex-col gap-4 text-kid-ink",
@@ -276,7 +279,12 @@ function Rounds({
       <div className="relative min-h-0 flex-1 rounded-kid-lg border-3 border-kid-line bg-white shadow-raised-line-4">
         {/* Named by its word, as the lesson's picture is, so a screen reader
             hears what the child sees. */}
-        <div role="img" aria-label={word?.text} className="absolute inset-4">
+        <div
+          role="img"
+          aria-label={word?.text}
+          lang={CONTENT_LANG}
+          className="absolute inset-4"
+        >
           {/* No letter on a placeholder: it would give the word away. */}
           <WordImage
             key={round.wordId}
@@ -292,7 +300,7 @@ function Rounds({
       </div>
 
       <p className="text-center text-base font-medium text-kid-muted">
-        Koja riječ ide uz sliku?
+        {t("match.prompt")}
       </p>
 
       <div ref={optionsRef} className="grid gap-3 landscape:grid-cols-3">
@@ -302,14 +310,15 @@ function Rounds({
             option={option}
             look={optionLook(state, round, option.wordId)}
             isLocked={state.isSolved}
-            onPick={() => dispatch({ type: "pick", wordId: option.wordId })}
+            onPick={() => {
+              unlockSound(round.audioUrl);
+              dispatch({ type: "pick", wordId: option.wordId });
+            }}
           />
         ))}
       </div>
 
-      <p role="status" className="sr-only">
-        {statusText(state)}
-      </p>
+      <MatchStatus state={state} />
     </div>
   );
 }
@@ -317,10 +326,11 @@ function Rounds({
 // A round while the pictures load: the picture's card and the three words, as
 // plain blocks. Marked busy, it says "Loading…" once to screen readers.
 function RoundSkeleton() {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className="flex min-h-0 flex-1 flex-col gap-4">
       <span role="status" className="sr-only">
-        Loading…
+        {t("loading")}
       </span>
       <div
         aria-hidden="true"
@@ -353,18 +363,32 @@ function optionLook(
   return state.isSolved && wordId === round.wordId ? "right" : "open";
 }
 
+type MatchStatusProps = {
+  state: MatchState;
+};
+
 /**
  * What a screen reader hears, as text: how the pick went, or which round it
  * is, since the dots are hidden from it.
  */
-function statusText(state: MatchState): string {
+function MatchStatus({ state }: MatchStatusProps) {
+  const t = useTranslations("games");
+  let text: string;
   if (state.isSolved) {
-    return "Tačno!";
+    text = t("right");
+  } else if (state.wrong.length > 0) {
+    text = t("tryAgain");
+  } else {
+    text = t("match.round", {
+      index: state.current + 1,
+      count: state.rounds.length,
+    });
   }
-  if (state.wrong.length > 0) {
-    return "Pokušaj ponovo.";
-  }
-  return `Slika ${state.current + 1} od ${state.rounds.length}`;
+  return (
+    <p role="status" className="sr-only">
+      {text}
+    </p>
+  );
 }
 
 type OptionButtonProps = {
@@ -384,6 +408,7 @@ function OptionButton({ option, look, isLocked, onPick }: OptionButtonProps) {
   return (
     <button
       type="button"
+      lang={CONTENT_LANG}
       aria-disabled={isDisabled}
       onClick={isDisabled ? undefined : onPick}
       className={cn(

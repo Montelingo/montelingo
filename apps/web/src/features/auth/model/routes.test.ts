@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   homeNoticeHref,
-  homeNoticeMessage,
+  homeNoticeKey,
   authPageHref,
   parseSignInNotice,
   postAuthRedirectPath,
@@ -123,9 +123,9 @@ describe("signInNoticeHref", () => {
   });
 });
 
-describe("homeNoticeMessage", () => {
-  it("gives a known notice's message", () => {
-    expect(homeNoticeMessage("account-deleted")).toBe("Tvoj nalog je obrisan.");
+describe("homeNoticeKey", () => {
+  it("gives a known notice's catalog key", () => {
+    expect(homeNoticeKey("account-deleted")).toBe("accountDeleted");
   });
 
   it.each([
@@ -135,7 +135,7 @@ describe("homeNoticeMessage", () => {
     ["free text", "Your account is locked. Call +1 555 0100."],
     ["repeated", ["account-deleted", "account-deleted"]],
   ])("ignores a %s notice", (_case, value) => {
-    expect(homeNoticeMessage(value)).toBeNull();
+    expect(homeNoticeKey(value)).toBeNull();
   });
 });
 

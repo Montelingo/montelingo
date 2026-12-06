@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { GrownUpsGateButton } from "@/features/grown-ups";
@@ -11,14 +12,15 @@ import { fredoka } from "@/lib/fonts";
 import type { MeData } from "../model/me";
 import { GROWN_UPS_PATH } from "../model/paths";
 import { ChromeIcon, type ChromeIconName } from "./ChromeIcon";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
 type Tile = {
-  /** Spoken before the count, as the top bar's counters do. */
-  label: string;
-  /** Shown under the count, as in Figma. */
-  caption: string;
+  /**
+   * The catalogs' `map.me.tiles.<id>`: its label, spoken before the count as
+   * the top bar's counters do, and its caption, shown under it as in Figma.
+   */
+  id: "stars" | "hearts" | "words" | "stickers";
   icon: ChromeIconName;
   /** The tile's soft fill and its icon chip's strong one, written out. */
   tileClass: string;
@@ -26,30 +28,26 @@ type Tile = {
 };
 
 const STARS: Tile = {
-  label: "Zvjezdice",
-  caption: "zvjezdice",
+  id: "stars",
   icon: "star",
   tileClass: "bg-kid-yellow-soft",
   chipClass: "bg-kid-yellow",
 };
 const HEARTS: Tile = {
-  label: "Srca",
-  caption: "srca",
+  id: "hearts",
   icon: "heart",
   // Until Figma has the tile: the stars tile's shape, in the heart's coral.
   tileClass: "bg-kid-fog",
   chipClass: "bg-kid-coral",
 };
 const WORDS: Tile = {
-  label: "Riječi",
-  caption: "riječi",
+  id: "words",
   icon: "words",
   tileClass: "bg-kid-sea-soft",
   chipClass: "bg-kid-sea",
 };
 const STICKERS: Tile = {
-  label: "Naljepnice",
-  caption: "naljepnice",
+  id: "stickers",
   icon: "prizes",
   tileClass: "bg-kid-pink-soft",
   chipClass: "bg-kid-pink",
@@ -76,6 +74,7 @@ export function MeScreen({
   needsRetry,
   canSwitchPlayer,
 }: MeData) {
+  const t = useTranslations();
   return (
     <div
       data-map-screen
@@ -101,17 +100,15 @@ export function MeScreen({
               />
             </div>
             <h1 className="break-words text-4xl font-bold leading-tight text-kid-ink">
-              {explorer.name}
+              {explorer.name ?? t("profile.explorer.placeholderName")}
             </h1>
-            {explorer.title !== null ? (
+            {explorer.ageBand !== null ? (
               <p className="text-lg font-medium text-kid-muted">
-                {explorer.title}
+                {t(`profile.explorer.bands.${explorer.ageBand}`)}
               </p>
             ) : null}
           </header>
-          {needsRetry ? (
-            <ProgressErrorNotice message="Your page didn’t load fully. Something went wrong on our side. Let’s try again." />
-          ) : null}
+          {needsRetry ? <ProgressErrorNotice what="page" /> : null}
           {/* Unknown counts (progress failed) show a dash, never a wrong 0. */}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <CountTile tile={STARS} value={counts?.stars ?? null} />
@@ -125,7 +122,7 @@ export function MeScreen({
               <MeRowContent
                 icon="switch"
                 chipClass="border-kid-ink bg-kid-sea-soft"
-                label="Promijeni igrača"
+                label={t("map.me.switchPlayer")}
               />
             </Link>
           ) : null}
@@ -136,13 +133,13 @@ export function MeScreen({
             <MeRowContent
               icon="lock"
               chipClass="border-kid-line bg-kid-fog"
-              label="Za roditelje"
+              label={t("map.me.grownUps")}
             />
           </GrownUpsGateButton>
         </div>
       </div>
       <div className="flex flex-col lg:items-center lg:pb-5">
-        <MapBottomNav current="me" />
+        <BottomNavRoom />
       </div>
     </div>
   );
@@ -183,11 +180,15 @@ function MeRowContent({ icon, chipClass, label }: MeRowContentProps) {
 // A tinted tile with the ink edge: the icon on its chip, the count, and what
 // it counts. One name for screen readers, "Riječi: 40", like `Counter`.
 function CountTile({ tile, value }: { tile: Tile; value: number | null }) {
+  const t = useTranslations();
   return (
     <li className="flex min-w-0">
       <div
         role="group"
-        aria-label={`${tile.label}: ${value ?? "nije učitano"}`}
+        aria-label={t("common.count", {
+          label: t(`map.me.tiles.${tile.id}.label`),
+          value: value ?? t("common.notLoaded"),
+        })}
         className={cn(
           "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-kid-xl border-3 border-kid-ink px-2 pb-3 pt-4 text-center shadow-raised-4",
           tile.tileClass,
@@ -211,7 +212,7 @@ function CountTile({ tile, value }: { tile: Tile; value: number | null }) {
           aria-hidden="true"
           className="max-w-full truncate text-sm font-semibold text-kid-muted sm:text-base"
         >
-          {tile.caption}
+          {t(`map.me.tiles.${tile.id}.caption`)}
         </span>
       </div>
     </li>

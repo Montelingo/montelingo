@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   useCallback,
@@ -11,11 +12,11 @@ import {
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { useWordPicturesReady } from "@/components/ui/use-word-pictures-ready";
+import { Word } from "@/components/ui/Word";
 import { WordImage } from "@/components/ui/WordImage";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
-import { MONTENEGRIN } from "@/lib/locale";
 import type { Random } from "@/lib/random";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
@@ -31,15 +32,9 @@ import {
   type MemoryState,
   type MemoryWord,
 } from "../model/memory";
-import { MATCH_TITLE } from "../model/match";
 import { useGameVisit } from "../hooks/use-game-visit";
-import {
-  BACK_TO_PLACE,
-  bravoNext,
-  BravoScreen,
-  type GameReward,
-  wordsLearnedText,
-} from "./BravoScreen";
+import { useRightWordSound } from "../hooks/use-right-word-sound";
+import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MemoryGameProps = {
   /**
@@ -102,7 +97,10 @@ const NO_GAME: MemoryState = { cards: [], faceUp: [], matched: [] };
 /** How long a miss stays turned over, so the child sees both pictures. */
 export const MISS_DELAY_MS = 1000;
 
-/** How long the last pair shows before "Bravo!", so the child sees it. */
+/**
+ * How long the last pair shows before "Bravo!", so the child sees it; longer
+ * while its word is said.
+ */
 export const BRAVO_DELAY_MS = 800;
 
 /** How long the "Bravo!" buttons ignore presses after the screen appears. */
@@ -147,7 +145,7 @@ const BOARD_GRID = cn(
 export function MemoryGame({
   words,
   placeHref,
-  backLabel = BACK_TO_PLACE,
+  backLabel,
   nextHref,
   roadOpenHref,
   teachesWords = true,
@@ -158,6 +156,8 @@ export function MemoryGame({
   saveNotice,
   random = Math.random,
 }: MemoryGameProps) {
+  const t = useTranslations("games");
+  const tActivities = useTranslations("activities");
   const isHydrated = useIsHydrated();
   const [phase, setPhase] = useState<Phase>("playing");
   const [pairs, setPairs] = useState(0);
@@ -167,14 +167,10 @@ export function MemoryGame({
     setPhase((current) => (current === "playing" ? "complete" : current));
   }, []);
 
-  // The last pair stays on the board a moment, then "Bravo!".
-  useEffect(() => {
-    if (phase !== "complete") {
-      return;
-    }
-    const timer = setTimeout(() => setPhase("bravo"), BRAVO_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  // The board shows the last pair a moment, then "Bravo!".
+  const handleBravo = useCallback(() => {
+    setPhase((current) => (current === "complete" ? "bravo" : current));
+  }, []);
 
   const { game, isReplay, playAgain } = useGameVisit(
     phase !== "playing",
@@ -187,8 +183,8 @@ export function MemoryGame({
       <BravoScreen
         message={
           isReplay || !teachesWords
-            ? "Svi parovi su pronađeni!"
-            : wordsLearnedText(pairs)
+            ? t("allPairs")
+            : t("wordsLearned", { count: pairs })
         }
         placeHref={placeHref}
         backLabel={backLabel}
@@ -197,11 +193,12 @@ export function MemoryGame({
         saveNotice={saveNotice}
         next={bravoNext({
           roadOpenHref,
+          roadOpenLabel: t("roadOpen"),
           isReplay,
           next:
             nextHref === undefined
               ? undefined
-              : { label: MATCH_TITLE, href: nextHref },
+              : { label: tActivities("match"), href: nextHref },
         })}
         onPlayAgain={() => {
           playAgain();
@@ -222,6 +219,7 @@ export function MemoryGame({
       random={random}
       shouldFocusFirstOnMount={isReplay}
       onComplete={handleComplete}
+      onBravo={handleBravo}
     />
   );
 }
@@ -233,6 +231,8 @@ type BoardProps = {
   shouldFocusFirstOnMount: boolean;
   /** Called when every pair is found, with the number of pairs. */
   onComplete: (pairs: number) => void;
+  /** Called once the last pair has shown, and its word has been said. */
+  onBravo: () => void;
 };
 
 // One round: the cards, dealt once, when the board mounts. The board waits
@@ -243,7 +243,9 @@ function Board({
   random,
   shouldFocusFirstOnMount,
   onComplete,
+  onBravo,
 }: BoardProps) {
+  const tActivities = useTranslations("activities");
   const [state, dispatch] = useReducer(
     memoryReducer,
     undefined,
@@ -278,6 +280,19 @@ function Board({
     }
   }, [complete, pairs, onComplete]);
 
+  // A found pair's word is said (#407); the child can go on turning cards,
+  // and the next pair's word cuts it short. The last pair waits for it before
+  // "Bravo!".
+  const lastFound = state.cards.find(
+    ({ wordId }) => wordId === state.matched.at(-1),
+  );
+  const unlockSound = useRightWordSound(
+    lastFound === undefined
+      ? null
+      : { key: state.matched.length, audioUrl: lastFound.audioUrl },
+    complete ? { delayMs: BRAVO_DELAY_MS, onDone: onBravo } : undefined,
+  );
+
   const boardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (isReady && shouldFocusFirstOnMount) {
@@ -297,15 +312,12 @@ function Board({
 
   const found = state.matched.length;
   return (
-    <div
-      lang={CONTENT_LANG}
-      className={cn(fredoka.className, BOARD_FRAME, "text-kid-ink")}
-    >
+    <div className={cn(fredoka.className, BOARD_FRAME, "text-kid-ink")}>
       <PairsFound total={pairs} found={found} />
       <div
         ref={boardRef}
         role="group"
-        aria-label="Memorija"
+        aria-label={tActivities("memory")}
         className={BOARD_GRID}
       >
         {state.cards.map((card, index) => (
@@ -315,7 +327,10 @@ function Board({
             position={index + 1}
             face={cardFace(state, card.id)}
             locked={missShowing}
-            onFlip={() => dispatch({ type: "flip", cardId: card.id })}
+            onFlip={() => {
+              unlockSound(card.audioUrl);
+              dispatch({ type: "flip", cardId: card.id });
+            }}
           />
         ))}
       </div>
@@ -335,6 +350,7 @@ type PairsFoundProps = {
 // a status line says "2 od 6 parova" once per new pair, as the cards already
 // say "…, par pronađen" when they turn.
 function PairsFound({ total, found }: PairsFoundProps) {
+  const t = useTranslations("games.memory");
   return (
     <>
       <div
@@ -366,7 +382,7 @@ function PairsFound({ total, found }: PairsFoundProps) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {found > 0 ? pairsFoundText(found, total) : null}
+        {found > 0 ? t("pairsFound", { found, total }) : null}
       </p>
     </>
   );
@@ -394,7 +410,6 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
   return (
     <button
       type="button"
-      aria-label={cardLabel(card, position, face)}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onFlip}
       className={cn(
@@ -434,11 +449,17 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
             placeholderClassName="rounded-kid"
           />
           {face === "matched" && (
-            <span className="text-center text-xl font-semibold md:text-2xl">
+            <span
+              lang={CONTENT_LANG}
+              className="text-center text-xl font-semibold md:text-2xl"
+            >
               {card.text.toLocaleLowerCase(CONTENT_LANG)}
             </span>
           )}
         </span>
+      </span>
+      <span className="sr-only">
+        <CardLabel card={card} position={position} face={face} />
       </span>
     </button>
   );
@@ -452,12 +473,13 @@ type BoardSkeletonProps = {
 // The board while its pictures load: a block for each card, where the cards
 // will be. Marked busy, it says "Loading…" once to screen readers.
 function BoardSkeleton({ count }: BoardSkeletonProps) {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className={BOARD_FRAME}>
       {/* The pairs row's height, so the board does not move when it comes. */}
       <span aria-hidden="true" className={cn(PAIR_MARKER, "shrink-0")} />
       <span role="status" className="sr-only">
-        Loading…
+        {t("loading")}
       </span>
       <div className={BOARD_GRID}>
         {Array.from({ length: count }, (_, index) => (
@@ -473,27 +495,23 @@ function BoardSkeleton({ count }: BoardSkeletonProps) {
   );
 }
 
+type CardLabelProps = Pick<CardProps, "card" | "position" | "face">;
+
 // What a screen reader hears: where a face-down card is, and what a turned
-// card shows, so the game can be played without seeing the pictures.
-function cardLabel(card: MemoryCard, position: number, face: CardFace): string {
+// card shows, so the game can be played without seeing the pictures. The word
+// is Montenegrin on any screen (ADR 0011), so it is marked, which a label
+// attribute cannot be.
+function CardLabel({ card, position, face }: CardLabelProps) {
+  const t = useTranslations("games.memory");
   switch (face) {
     case "down":
-      return `karta ${position}, licem dolje`;
+      return t("cardDown", { position });
     case "up":
-      return card.text;
+      return <Word>{card.text}</Word>;
     case "matched":
-      return `${card.text}, par pronađen`;
+      return t.rich("cardFound", {
+        text: card.text,
+        word: (text) => <Word>{text}</Word>,
+      });
   }
-}
-
-const pairRules = new Intl.PluralRules(MONTENEGRIN);
-
-/**
- * "2 od 6 parova": the pairs found, of the board's `total`. After "od", the
- * noun is genitive: "para" for 1 to 4 (and 21, 22, …), "parova" otherwise.
- */
-export function pairsFoundText(found: number, total: number): string {
-  const rule = pairRules.select(total);
-  const noun = rule === "one" || rule === "few" ? "para" : "parova";
-  return `${found} od ${total} ${noun}`;
 }

@@ -15,71 +15,53 @@ export type Profile = {
   isComplete: boolean;
 };
 
-/** What the map and home page call the child before the profile is set up. */
-export const PLACEHOLDER_EXPLORER_NAME = "Istraživač";
-
 /**
  * The child before the profile is set up, where a buddy is drawn: the fox,
- * the welcome screens' own buddy.
+ * the welcome screens' own buddy. They have no name yet: screens show the
+ * catalogs' `profile.explorer.placeholderName` ("Istraživač").
  */
-export const PLACEHOLDER_EXPLORER: Pick<Explorer, "name" | "avatar"> = {
-  name: PLACEHOLDER_EXPLORER_NAME,
+export const PLACEHOLDER_EXPLORER: { name: null; avatar: Avatar } = {
+  name: null,
   avatar: "fox",
 };
 
-/** How the map shows the child: buddy, name and "Istraživač · 5–6 godina". */
+/**
+ * How the map shows the child: buddy, name and their band, which screens
+ * show as the catalogs' `profile.explorer.bands` ("Istraživač · 5–6 godina").
+ */
 export type Explorer = {
   name: string;
   avatar: Avatar;
-  title: string;
+  ageBand: AgeBand;
 };
 
-type AgeBandInfo = {
-  /** The band as the cards show it, with an en dash. */
-  label: string;
-  /** The explorer's title for the band. */
-  title: string;
-  /** What the band means for the content. */
-  detail: string;
-  /** The age with its noun, as Montenegrin declines it ("3–4 godine"). */
-  years: string;
+// The bands as the cards show them, with an en dash. Keyed by band, so a band
+// the API adds and this list lacks fails typecheck.
+const AGE_BAND_LABELS: Record<AgeBand, string> = {
+  "3-4": "3–4",
+  "5-6": "5–6",
+  "7": "7",
 };
 
-// Keyed by band, so a band the API adds and this list lacks fails typecheck.
-const AGE_BAND_INFO: Record<AgeBand, AgeBandInfo> = {
-  "3-4": {
-    label: "3–4",
-    title: "Mali istraživač",
-    detail: "slike i zvuci",
-    years: "3–4 godine",
-  },
-  "5-6": {
-    label: "5–6",
-    title: "Istraživač",
-    detail: "prve riječi",
-    years: "5–6 godina",
-  },
-  "7": {
-    label: "7",
-    title: "Veliki istraživač",
-    detail: "kratke rečenice",
-    years: "7 godina",
-  },
-};
-
-/** The three bands, youngest first, as the setup step lists them. */
-export const AGE_BANDS: readonly (AgeBandInfo & { id: AgeBand })[] = (
+/**
+ * The three bands, youngest first, as the setup step lists them. Their title
+ * and what they mean are in the catalogs (`profile.age.bands`).
+ */
+export const AGE_BANDS: readonly { id: AgeBand; label: string }[] = (
   ["3-4", "5-6", "7"] as const
-).map((id) => ({ id, ...AGE_BAND_INFO[id] }));
+).map((id) => ({ id, label: AGE_BAND_LABELS[id] }));
 
-/** The six buddies, in the Figma order, each named for screen readers. */
-export const AVATARS: readonly { id: Avatar; label: string }[] = [
-  { id: "fox", label: "Lisica" },
-  { id: "bear", label: "Medo" },
-  { id: "bunny", label: "Zeko" },
-  { id: "frog", label: "Žaba" },
-  { id: "owl", label: "Sova" },
-  { id: "cat", label: "Maca" },
+/**
+ * The six buddies, in the Figma order. Each one's name, for screen readers,
+ * is in the catalogs (`profile.avatars`).
+ */
+export const AVATARS: readonly Avatar[] = [
+  "fox",
+  "bear",
+  "bunny",
+  "frog",
+  "owl",
+  "cat",
 ];
 
 /** The buddy's picture in public/learner. */
@@ -102,6 +84,5 @@ export function toExplorer(profile: Profile): Explorer | null {
   if (!isComplete || name === null || ageBand === null || avatar === null) {
     return null;
   }
-  const { title, years } = AGE_BAND_INFO[ageBand];
-  return { name, avatar, title: `${title} · ${years}` };
+  return { name, avatar, ageBand };
 }

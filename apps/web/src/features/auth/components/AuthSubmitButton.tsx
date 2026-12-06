@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
@@ -8,7 +9,6 @@ import { cn } from "@/lib/cn";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 
 import { formatCountdown } from "../model/form-state";
-import { retryIn } from "../model/messages";
 
 type AuthSubmitButtonProps = {
   children: ReactNode;
@@ -44,6 +44,7 @@ export function AuthSubmitButton({
   retryAfterSeconds,
   appearance = "site",
 }: AuthSubmitButtonProps) {
+  const t = useTranslations("auth.form");
   const isHydrated = useIsHydrated();
   const isHeld = retryAfterSeconds !== null;
 
@@ -53,7 +54,9 @@ export function AuthSubmitButton({
       disabled={!isHydrated}
       pending={isPending || isHeld}
       pendingLabel={
-        isHeld ? retryIn(formatCountdown(retryAfterSeconds)) : pendingLabel
+        isHeld
+          ? t("retryIn", { time: formatCountdown(retryAfterSeconds) })
+          : pendingLabel
       }
     >
       {children}

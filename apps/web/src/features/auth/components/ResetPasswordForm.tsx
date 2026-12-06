@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { FormAlert } from "@/components/ui/FormAlert";
@@ -21,6 +22,7 @@ type ResetPasswordFormProps = {
 };
 
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+  const t = useTranslations("auth");
   const titleId = useId();
   const {
     fieldProps,
@@ -55,11 +57,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 id={titleId} className="text-2xl font-bold text-slate-900">
-          Izaberi novu lozinku
+          {t("resetPassword.title")}
         </h1>
-        <p className="text-slate-700">
-          Kad je promijeniš, moraćeš se ponovo prijaviti na svakom uređaju.
-        </p>
+        <p className="text-slate-700">{t("resetPassword.lead")}</p>
       </div>
       {/* The submit button stays disabled until hydration. method="post" only
           guarantees the passwords never land in a URL. */}
@@ -74,25 +74,25 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         <FormAlert key={attempt} message={failure?.formError} />
         <PasswordField
           {...fieldProps("newPassword")}
-          label="Nova lozinka"
-          toggleLabel="Prikaži novu lozinku"
-          description={`Najmanje ${PASSWORD_MIN_LENGTH} znakova.`}
+          label={t("resetPassword.newPassword")}
+          toggleLabel={t("resetPassword.showNewPassword")}
+          description={t("form.passwordHint", { min: PASSWORD_MIN_LENGTH })}
           autoComplete="new-password"
           required
         />
         <PasswordField
           {...fieldProps("confirmPassword")}
-          label="Potvrdi novu lozinku"
-          toggleLabel="Prikaži potvrđenu novu lozinku"
+          label={t("resetPassword.confirmPassword")}
+          toggleLabel={t("resetPassword.showConfirmPassword")}
           autoComplete="new-password"
           required
         />
         <AuthSubmitButton
           isPending={isPending}
-          pendingLabel="Mijenjam…"
+          pendingLabel={t("resetPassword.pending")}
           retryAfterSeconds={retryAfterSeconds}
         >
-          Promijeni lozinku
+          {t("resetPassword.submit")}
         </AuthSubmitButton>
       </form>
     </div>

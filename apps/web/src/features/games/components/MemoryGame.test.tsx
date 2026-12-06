@@ -1,5 +1,12 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createTranslator } from "next-intl";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -9,13 +16,19 @@ import { axe } from "vitest-axe";
 import { stubImageDecode } from "@/components/ui/test-image-decode";
 import { PICTURES_READY_TIMEOUT_MS } from "@/components/ui/use-word-pictures-ready";
 
+import { MESSAGES } from "@/i18n/messages";
+import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
+import { type Locale, languageTag } from "@/lib/locale";
+import { setSoundOn } from "@/lib/sound-setting";
+import { type AudioStub, stubAudio } from "@/lib/test-audio";
+
+import { SOUND_LIMIT_MS } from "../hooks/use-right-word-sound";
 import type { MemoryWord } from "../model/memory";
 import {
   BRAVO_DELAY_MS,
   MemoryGame,
   type MemoryGameProps,
   MISS_DELAY_MS,
-  pairsFoundText,
   SETTLE_DELAY_MS,
 } from "./MemoryGame";
 
@@ -61,12 +74,18 @@ function drawingRandom(): () => number {
  */
 function hydrate(element: ReactElement) {
   const container = document.createElement("div");
-  container.innerHTML = renderToString(element);
+  container.innerHTML = renderToString(
+    <IntlTestProvider>{element}</IntlTestProvider>,
+  );
   document.body.append(container);
   const onRecoverableError = vi.fn();
   let root: Root | undefined;
   act(() => {
-    root = hydrateRoot(container, element, { onRecoverableError });
+    root = hydrateRoot(
+      container,
+      <IntlTestProvider>{element}</IntlTestProvider>,
+      { onRecoverableError },
+    );
   });
   return {
     container,
@@ -136,6 +155,15 @@ function foundMarkers(): number {
   ).length;
 }
 
+/**
+ * A found card's name: its word, then ", par pronađen". The word is in its own
+ * span, marked Montenegrin; jsdom has no layout, so it puts a space after that
+ * span, where a browser puts none.
+ */
+function pairFound(word: string, after = ", par pronađen"): RegExp {
+  return new RegExp(`^${word} ?${after}$`);
+}
+
 /** A card by its place on the board, counted from 1 as a child would. */
 function card(position: number) {
   const cards = screen.getAllByRole("button");
@@ -162,8 +190,8 @@ describe("MemoryGame", () => {
     tap(2);
     wait(MISS_DELAY_MS * 5);
 
-    expect(card(1)).toHaveAccessibleName("more, par pronađen");
-    expect(card(2)).toHaveAccessibleName("more, par pronađen");
+    expect(card(1)).toHaveAccessibleName(pairFound("more"));
+    expect(card(2)).toHaveAccessibleName(pairFound("more"));
   });
 
   describe("the pairs found (#340)", () => {
@@ -248,12 +276,14 @@ describe("MemoryGame", () => {
   it("writes a found pair's word under its pictures, and no other", () => {
     renderGame();
 
+    // The word on the card, not in its name for screen readers.
+    const shown = { ignore: ".sr-only, .sr-only *, script, style" };
     tap(1);
-    expect(within(card(1)).queryByText("more")).not.toBeInTheDocument();
+    expect(within(card(1)).queryByText("more", shown)).not.toBeInTheDocument();
 
     tap(2);
-    expect(within(card(1)).getByText("more")).toBeVisible();
-    expect(within(card(2)).getByText("more")).toBeVisible();
+    expect(within(card(1)).getByText("more", shown)).toBeVisible();
+    expect(within(card(2)).getByText("more", shown)).toBeVisible();
     expect(screen.queryByText("plaža")).not.toBeInTheDocument();
   });
 
@@ -305,13 +335,14 @@ describe("MemoryGame", () => {
 
     findAllPairs();
     expect(bravo()).not.toBeInTheDocument();
-    expect(card(12)).toHaveAccessibleName("obala, par pronađen");
+    expect(card(12)).toHaveAccessibleName(pairFound("obala"));
 
     wait(BRAVO_DELAY_MS);
     expect(bravo()).toHaveTextContent("Bravo!");
     expect(bravo()).toHaveFocus();
     expect(screen.getByText("Sad znaš još 6 novih riječi.")).toBeVisible();
-    expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+    // In the interface language: it inherits <html lang> (ADR 0011).
+    expect(bravo()?.closest("[lang]")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", PLACE_HREF);
@@ -505,6 +536,91 @@ describe("MemoryGame", () => {
   });
 });
 
+// A found pair's recording (#407): see stubAudio.
+describe("MemoryGame sound", () => {
+  let audio: AudioStub;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    audio = stubAudio();
+  });
+
+  afterEach(() => {
+    // Unmounted while pause() is still stubbed: unmounting stops the sound.
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    setSoundOn(true);
+  });
+
+  function wordsWithSound(): MemoryWord[] {
+    return makeWords().map((word, index) => ({
+      ...word,
+      audioUrl: `/media/words/000${index + 1}.mp3`,
+    }));
+  }
+
+  const MORE = "/media/words/0001.mp3";
+  const PLAZA = "/media/words/0002.mp3";
+
+  it("plays a found pair's recording, and nothing for one card or a miss", () => {
+    renderGame({ words: wordsWithSound() });
+
+    tap(1);
+    tap(3);
+    wait(MISS_DELAY_MS);
+    expect(audio.played).toEqual([]);
+
+    tap(1);
+    tap(2);
+    expect(audio.played).toEqual([MORE]);
+  });
+
+  it("lets the child go on turning cards while a word is said", () => {
+    renderGame({ words: wordsWithSound() });
+    tap(1);
+    tap(2);
+
+    tap(3);
+    tap(4);
+
+    expect(audio.played).toEqual([MORE, PLAZA]);
+    expect(foundMarkers()).toBe(2);
+  });
+
+  it("waits for the last pair's recording before Bravo!", () => {
+    renderGame({ words: wordsWithSound() });
+    findAllPairs();
+
+    wait(BRAVO_DELAY_MS);
+    expect(bravo()).not.toBeInTheDocument();
+
+    audio.ended();
+    expect(bravo()).toHaveTextContent("Bravo!");
+  });
+
+  it("goes on to Bravo! without a last recording that does not end", () => {
+    renderGame({ words: wordsWithSound() });
+    findAllPairs();
+
+    wait(SOUND_LIMIT_MS - 1);
+    expect(bravo()).not.toBeInTheDocument();
+    wait(1);
+    expect(bravo()).toHaveTextContent("Bravo!");
+  });
+
+  it("plays nothing, and does not wait, with the sound off", () => {
+    setSoundOn(false);
+    renderGame({ words: wordsWithSound() });
+
+    findAllPairs();
+    wait(BRAVO_DELAY_MS);
+
+    expect(audio.played).toEqual([]);
+    expect(bravo()).toHaveTextContent("Bravo!");
+  });
+});
+
 // Real timers: user-event and axe wait on them.
 // A full page load renders the game on the server and hydrates it in the
 // browser. React keeps the server's pictures where the deals differ, so the
@@ -536,11 +652,11 @@ describe("MemoryGame after a full page load", () => {
         fireEvent.click(turned);
       }
       for (const turned of turn) {
-        const word = turned.getAttribute("aria-label")?.split(",")[0];
-        expect(turned.querySelector("img")).toHaveAttribute(
-          "src",
-          pictureOf.get(word ?? ""),
-        );
+        // The word its name for screen readers says, marked Montenegrin.
+        const word = turned.querySelector(".sr-only [lang]")?.textContent;
+        const picture = pictureOf.get(word ?? "");
+        expect(picture).toBeDefined();
+        expect(turned.querySelector("img")).toHaveAttribute("src", picture);
       }
       wait(MISS_DELAY_MS);
     }
@@ -560,8 +676,8 @@ describe("MemoryGame with the keyboard and axe", () => {
     await user.tab();
     await user.keyboard(" ");
 
-    expect(card(1)).toHaveAccessibleName("more, par pronađen");
-    expect(card(2)).toHaveAccessibleName("more, par pronađen");
+    expect(card(1)).toHaveAccessibleName(pairFound("more"));
+    expect(card(2)).toHaveAccessibleName(pairFound("more"));
   });
 
   it("has no axe violations on the board", async () => {
@@ -610,7 +726,7 @@ describe("MemoryGame while its pictures load", () => {
     expect(screen.getAllByTestId("memory-card-skeleton")).toHaveLength(
       TEXTS.length * 2,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toHaveTextContent("Učitavam…");
 
     await act(() => decode.loadAll());
 
@@ -682,11 +798,62 @@ describe("MemoryGame while its pictures load", () => {
   });
 });
 
-describe("pairsFoundText", () => {
+// The pairs count's catalog plurals (ICU), as the status line says them.
+function memoryT(locale: Locale) {
+  return createTranslator({
+    locale: languageTag(locale),
+    messages: MESSAGES[locale],
+    namespace: "games.memory",
+  });
+}
+
+describe("the pairs found, in the catalogs", () => {
   it("counts the pairs in Montenegrin's forms, after od", () => {
-    expect(pairsFoundText(1, 3)).toBe("1 od 3 para");
-    expect(pairsFoundText(2, 4)).toBe("2 od 4 para");
-    expect(pairsFoundText(1, 5)).toBe("1 od 5 parova");
-    expect(pairsFoundText(6, 6)).toBe("6 od 6 parova");
+    const t = memoryT("me");
+    expect(t("pairsFound", { found: 1, total: 3 })).toBe("1 od 3 para");
+    expect(t("pairsFound", { found: 2, total: 4 })).toBe("2 od 4 para");
+    expect(t("pairsFound", { found: 1, total: 5 })).toBe("1 od 5 parova");
+    expect(t("pairsFound", { found: 6, total: 6 })).toBe("6 od 6 parova");
+  });
+
+  it("counts them in English", () => {
+    const t = memoryT("en");
+    expect(t("pairsFound", { found: 2, total: 6 })).toBe("2 of 6 pairs");
+  });
+});
+
+describe("MemoryGame, in English (ADR 0011)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("names the board and the cards in English, the words in Montenegrin", () => {
+    render(
+      <MemoryGame
+        words={makeWords()}
+        placeHref={PLACE_HREF}
+        random={NO_SHUFFLE}
+      />,
+      { locale: "en" },
+    );
+
+    expect(screen.getByRole("group", { name: "Memory" })).not.toHaveAttribute(
+      "lang",
+    );
+    expect(card(1)).toHaveAccessibleName("card 1, face down");
+
+    tap(1);
+    tap(2);
+
+    expect(card(1)).toHaveAccessibleName(pairFound("more", ", pair found"));
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 6 pairs");
+    // The word in the card's name is marked, as is the word under the pictures.
+    for (const word of within(card(1)).getAllByText("more")) {
+      expect(word).toHaveAttribute("lang", "sr-Latn-ME");
+    }
   });
 });

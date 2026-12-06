@@ -3,7 +3,8 @@
 // app opens fast and, without a network, shows /play/offline instead of the
 // browser's error page. Plain JavaScript, checked by tsc (tsconfig.sw.json)
 // and tested in sw.test.ts. It caches nothing personal: no page rendered on
-// the server, no API response, nothing that is not a same-origin GET.
+// the server, no API response, nothing that is not a same-origin GET. Word
+// images go in a cache of their own (#216), which sign-out deletes.
 //
 // Updates: the page registers it as /sw.js?v=<deploy>, so every deploy is a
 // new worker. It installs in the background and waits until every window of
@@ -17,6 +18,10 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self
 const SHELL_CACHE_PREFIX = "montelingo-shell-";
 const VERSION = new URL(sw.location.href).searchParams.get("v") ?? "unversioned";
 const SHELL_CACHE = `${SHELL_CACHE_PREFIX}${VERSION}`;
+// features/offline/model/offline-pack.ts names it too. Not versioned: each
+// image's URL carries its file's hash (#205), so it stays valid across deploys.
+const WORD_IMAGES_CACHE = "montelingo-words";
+const WORD_IMAGES_PREFIX = "/media/words/";
 
 const OFFLINE_PATH = "/play/offline";
 const PLAY_PATH = "/play";
@@ -42,12 +47,13 @@ const SHELL_PATHS = [
 /**
  * What the worker does with a request:
  * - `"shell"`: cache first, then the network, storing what it fetched;
+ * - `"image"`: the same, for a word image, in the word images' cache;
  * - `"page"`: the network only, and `/play/offline` when it is unreachable;
  * - `"network"`: left to the browser, never cached.
  *
  * @param {{ method: string; url: string; mode: string }} request
  * @param {string} origin The worker's own origin.
- * @returns {"shell" | "page" | "network"}
+ * @returns {"shell" | "image" | "page" | "network"}
  */
 function strategyFor(request, origin) {
   const url = new URL(request.url);
@@ -69,7 +75,17 @@ function strategyFor(request, origin) {
   ) {
     return "shell";
   }
-  // /api/* (personal data), RSC requests, images and everything else.
+  // Only a hashed URL: one without a hash could change under the cache. Not
+  // a recording (#397): <audio> asks for byte ranges, which a whole cached
+  // response does not answer (Safari refuses one), so it stays online.
+  if (
+    path.startsWith(WORD_IMAGES_PREFIX) &&
+    !path.endsWith(".mp3") &&
+    url.searchParams.has("v")
+  ) {
+    return "image";
+  }
+  // /api/* (personal data), RSC requests, and everything else.
   return "network";
 }
 
@@ -133,9 +149,15 @@ sw.addEventListener("activate", (event) => {
   );
 });
 
-/** @param {Request} request */
-async function fromShell(request) {
-  const cache = await caches.open(SHELL_CACHE);
+/**
+ * Cache first. Without a network, a file it never cached fails, as it would
+ * without the worker, so a word's picture shows its placeholder.
+ *
+ * @param {Request} request
+ * @param {string} cacheName
+ */
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   if (cached !== undefined) {
     return cached;
@@ -163,7 +185,9 @@ async function pageOrOffline(request) {
 sw.addEventListener("fetch", (event) => {
   const strategy = strategyFor(event.request, sw.location.origin);
   if (strategy === "shell") {
-    event.respondWith(fromShell(event.request));
+    event.respondWith(cacheFirst(event.request, SHELL_CACHE));
+  } else if (strategy === "image") {
+    event.respondWith(cacheFirst(event.request, WORD_IMAGES_CACHE));
   } else if (strategy === "page") {
     event.respondWith(pageOrOffline(event.request));
   }

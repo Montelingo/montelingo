@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import {
   GameUnavailable,
@@ -26,20 +28,20 @@ describe("GameUnavailable", () => {
   it.each<[GameUnavailableProps["reason"], string, string, string]>([
     [
       "locked",
-      "First watch the lesson. Then you can play.",
-      "Watch the lesson",
+      "Prvo pogledaj lekciju. Onda možeš igrati.",
+      "Pogledaj lekciju",
       LESSON,
     ],
     [
       "not-loaded",
-      "This game didn’t load. Something went wrong on our side.",
-      "Back to the place",
+      "Ova igra se nije učitala. Nešto nije u redu kod nas.",
+      "Nazad na mjesto",
       PLACE,
     ],
     [
       "no-pictures",
-      "This game’s pictures are coming soon.",
-      "Back to the place",
+      "Slike za ovu igru stižu uskoro.",
+      "Nazad na mjesto",
       PLACE,
     ],
     [
@@ -90,7 +92,7 @@ describe("GameUnavailable with its own way back", () => {
   it("names the way back as it is told", () => {
     render(
       <GameUnavailable
-        heading="Vježbaj: Memory"
+        heading="Vježbaj: Memorija"
         reason="not-loaded"
         lessonHref="/play/words"
         placeHref="/play/words"
@@ -100,5 +102,26 @@ describe("GameUnavailable with its own way back", () => {
 
     expect(screen.getByRole("link")).toHaveAccessibleName("Nazad na riječi");
     expect(screen.getByRole("link")).toHaveAttribute("href", "/play/words");
+  });
+});
+
+describe("GameUnavailable, in English (ADR 0011)", () => {
+  it("says why a locked game cannot open, in English", () => {
+    render(
+      <GameUnavailable
+        heading="Memory: Na plaži"
+        reason="locked"
+        lessonHref={LESSON}
+        placeHref={PLACE}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByText("First watch the lesson. Then you can play."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Watch the lesson" }),
+    ).toHaveAttribute("href", LESSON);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 import {
   type Dispatch,
@@ -14,15 +15,16 @@ import { preload } from "react-dom";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
-import { BACK_TO_PLACE, BravoScreen } from "@/features/games";
+import { BravoScreen } from "@/features/games";
+import { SoundToggle } from "@/features/map";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
+import { useWordSound, type WordSound } from "@/lib/use-word-sound";
 
 import {
   CARD_MS,
-  cardPositionLabel,
   currentCard,
   INITIAL_LESSON,
   isLastCard,
@@ -31,6 +33,7 @@ import {
   lessonReducer,
   type LessonState,
   type LessonWord,
+  SOUND_GRACE_TICKS,
 } from "../model/lesson";
 
 export type LessonCardsProps = {
@@ -62,23 +65,14 @@ export type LessonCardsProps = {
   saveNotice?: ReactNode;
 };
 
-/** What the lesson's "Bravo!" says: every word seen, the games are next. */
-export const LESSON_DONE = "Sad je vrijeme za igru!";
-
-/** The lesson's step forward, to the chapter's first game. */
-const PLAY = "Igraj!";
-
-/** Watches the lesson again, from its first card. */
-const WATCH_AGAIN = "Pogledaj ponovo";
-
 /** The play button's words and icon in each phase: Start, Pause, Go on. */
 const PLAY_BUTTON: Record<
   LessonPhase,
-  { label: string; Icon: typeof PlayIcon; fill: string }
+  { label: "start" | "pause" | "resume"; Icon: typeof PlayIcon; fill: string }
 > = {
-  ready: { label: "Počni", Icon: PlayIcon, fill: "bg-kid-yellow" },
-  playing: { label: "Pauza", Icon: PauseIcon, fill: "bg-white" },
-  paused: { label: "Nastavi", Icon: PlayIcon, fill: "bg-kid-yellow" },
+  ready: { label: "start", Icon: PlayIcon, fill: "bg-kid-yellow" },
+  playing: { label: "pause", Icon: PauseIcon, fill: "bg-white" },
+  paused: { label: "resume", Icon: PlayIcon, fill: "bg-kid-yellow" },
 };
 
 /**
@@ -107,6 +101,7 @@ export function LessonCards({
   onFinished,
   saveNotice,
 }: LessonCardsProps) {
+  const t = useTranslations("lesson");
   const count = words.length;
   // The reducer reads the current number of words, so it is never stale.
   const [state, dispatch] = useReducer(
@@ -118,6 +113,8 @@ export function LessonCards({
   const reachedLastCard = finished || isLastCard(state, count);
   // After "Pogledaj ponovo", the cards mount with the focus on Pauza.
   const [restarted, setRestarted] = useState(false);
+  // Kept across "Pogledaj ponovo", so its unlocking tap still counts.
+  const sound = useWordSound();
 
   // The lesson is reported once per visit, however often it is watched again.
   const reported = useRef(false);
@@ -134,23 +131,22 @@ export function LessonCards({
   }
 
   return (
-    <div
-      lang={CONTENT_LANG}
-      className={cn(fredoka.className, "flex flex-1 flex-col text-kid-ink")}
-    >
+    <div className={cn(fredoka.className, "flex flex-1 flex-col text-kid-ink")}>
       {finished ? (
         <BravoScreen
-          message={LESSON_DONE}
+          message={t("done")}
           placeHref={placeHref}
-          backLabel={BACK_TO_PLACE}
           learnerName={learnerName}
           reward={null}
           saveNotice={saveNotice}
           next={
-            nextHref === undefined ? undefined : { label: PLAY, href: nextHref }
+            nextHref === undefined
+              ? undefined
+              : { label: t("play"), href: nextHref }
           }
-          againLabel={WATCH_AGAIN}
+          againLabel={t("watchAgain")}
           onPlayAgain={() => {
+            sound.unlock(words[0]?.audioUrl ?? null);
             setRestarted(true);
             dispatch({ type: "restart" });
           }}
@@ -161,6 +157,7 @@ export function LessonCards({
           state={state}
           dispatch={dispatch}
           focusPlayOnMount={restarted}
+          sound={sound}
         />
       )}
     </div>
@@ -176,11 +173,25 @@ type LessonScreenProps = {
    * focus was on a button that is gone.
    */
   focusPlayOnMount: boolean;
+  sound: WordSound;
 };
+
+/**
+ * The word card's recording, as the tick sees it: none playing, playing
+ * within the card's second, or holding the card past it until it ends.
+ */
+type SoundHold =
+  | { state: "idle" }
+  | { state: "holding"; ticks: number }
+  | {
+      state: "playing";
+    };
 
 // The cards themselves: picture 1, word 1, picture 2, word 2, and so on, a
 // card a second (Doman's flash, #350) from Počni to the "Bravo!" screen after
-// the last word. One button starts, pauses and goes on, so a grown-up can stop
+// the last word. A word card plays the word's recording, if it has one and
+// the sound is on, and stays until it ends (#397). One button starts, pauses
+// and goes on, so a grown-up can stop
 // on a word to read it aloud (and the moving lesson can be stopped, WCAG
 // 2.2.2); the lesson pauses itself when the page is hidden. A row of dots
 // shows the word, the same dot for its picture and its word. Mounted only
@@ -190,21 +201,78 @@ function LessonScreen({
   state,
   dispatch,
   focusPlayOnMount,
+  sound,
 }: LessonScreenProps) {
+  const t = useTranslations("lesson");
+  const tMap = useTranslations("map");
   const count = words.length;
   const card = currentCard(state, count);
   const word = words[card.wordIndex];
   const { phase } = state;
+  const audioUrl = (sound.on ? word?.audioUrl : null) ?? null;
+
+  // The word card's recording, which the tick waits on.
+  const hold = useRef<SoundHold>({ state: "idle" });
+  // Bumped when a recording that held its card ends: the interval starts
+  // again, so the next card gets its whole second.
+  const [timerRun, setTimerRun] = useState(0);
 
   // A tick a second while it plays. The interval starts again at every Počni
-  // and Nastavi, so each card gets its whole second, and Pauza clears it.
+  // and Nastavi, so each card gets its whole second, and Pauza clears it. A
+  // tick while the word's recording plays holds the card until it ends, for
+  // at most SOUND_GRACE_TICKS more ticks, then goes on without it.
   useEffect(() => {
     if (phase !== "playing") {
       return;
     }
-    const timer = setInterval(() => dispatch({ type: "tick" }), CARD_MS);
+    const timer = setInterval(() => {
+      const current = hold.current;
+      if (current.state === "playing") {
+        hold.current = { state: "holding", ticks: 0 };
+        return;
+      }
+      if (current.state === "holding") {
+        if (current.ticks + 1 < SOUND_GRACE_TICKS) {
+          hold.current = { state: "holding", ticks: current.ticks + 1 };
+          return;
+        }
+        hold.current = { state: "idle" };
+        sound.stop();
+      }
+      dispatch({ type: "tick" });
+    }, CARD_MS);
     return () => clearInterval(timer);
-  }, [phase, dispatch]);
+  }, [phase, dispatch, timerRun, sound]);
+
+  // The word's picture loads its recording; the word card plays it while the
+  // lesson plays, from its start after Nastavi too. A recording that ends
+  // after the card's second lets the lesson go on at once.
+  const { face, wordIndex } = card;
+  useEffect(() => {
+    if (audioUrl === null) {
+      return;
+    }
+    if (face === "picture") {
+      sound.prepare(audioUrl);
+      return;
+    }
+    if (phase !== "playing") {
+      return;
+    }
+    hold.current = { state: "playing" };
+    sound.play(audioUrl, () => {
+      const held = hold.current.state === "holding";
+      hold.current = { state: "idle" };
+      if (held) {
+        dispatch({ type: "tick" });
+        setTimerRun((run) => run + 1);
+      }
+    });
+    return () => {
+      hold.current = { state: "idle" };
+      sound.stop();
+    };
+  }, [audioUrl, face, wordIndex, phase, sound, dispatch]);
 
   // A hidden page (another app, a locked tablet) pauses the lesson, so the
   // child does not come back to "Bravo!" having seen nothing.
@@ -264,21 +332,29 @@ function LessonScreen({
       {/* Announced when the card changes, as text: screen readers announce a
           live region's text, not a picture's name. */}
       <p role="status" className="sr-only">
-        {word.text}, {cardPositionLabel(state, count)}
+        {t.rich("position", {
+          text: word.text,
+          index: card.wordIndex + 1,
+          count,
+          // The word is Montenegrin on any screen (ADR 0011).
+          word: (text) => <span lang={CONTENT_LANG}>{text}</span>,
+        })}
       </p>
 
       <div className="flex flex-col items-center gap-3 text-center">
         <CardDots count={count} current={card.wordIndex} />
-        <p className="text-base font-medium text-kid-muted">
-          Pročitajte djetetu svaku riječ naglas.
-        </p>
-        <PlayButton
-          ref={playButtonRef}
-          phase={phase}
-          onPress={() =>
-            dispatch({ type: phase === "playing" ? "pause" : "play" })
-          }
-        />
+        <p className="text-base font-medium text-kid-muted">{t("readAloud")}</p>
+        <div className="flex w-full max-w-sm items-center justify-center gap-3">
+          <PlayButton
+            ref={playButtonRef}
+            phase={phase}
+            onPress={() => {
+              sound.unlock(audioUrl);
+              dispatch({ type: phase === "playing" ? "pause" : "play" });
+            }}
+          />
+          <SoundToggle label={tMap("sound")} />
+        </div>
       </div>
     </div>
   );
@@ -298,7 +374,12 @@ type PictureCardProps = CardProps & {
 // not even a letter on the placeholder.
 function PictureCard({ word, isFirst }: PictureCardProps) {
   return (
-    <div role="img" aria-label={word.text} className="absolute inset-4">
+    <div
+      role="img"
+      aria-label={word.text}
+      lang={CONTENT_LANG}
+      className="absolute inset-4"
+    >
       <WordImage
         src={word.imageUrl}
         src512={word.imageUrl512}
@@ -318,7 +399,10 @@ function PictureCard({ word, isFirst }: PictureCardProps) {
 // in portrait; two-word ones wrap.
 function WordText({ word }: CardProps) {
   return (
-    <p className="m-auto text-balance break-words px-8 text-center text-7xl font-semibold leading-tight md:text-8xl lg:text-9xl">
+    <p
+      lang={CONTENT_LANG}
+      className="m-auto text-balance break-words px-8 text-center text-7xl font-semibold leading-tight md:text-8xl lg:text-9xl"
+    >
       {word.text.toLocaleLowerCase(CONTENT_LANG)}
     </p>
   );
@@ -365,6 +449,7 @@ type PlayButtonProps = {
 // button, its words and icon following the phase. A held Enter presses once:
 // its repeats would otherwise pause and play again and again.
 function PlayButton({ ref, phase, onPress }: PlayButtonProps) {
+  const t = useTranslations("lesson");
   const { label, Icon, fill } = PLAY_BUTTON[phase];
   return (
     <button
@@ -379,7 +464,7 @@ function PlayButton({ ref, phase, onPress }: PlayButtonProps) {
       className={cn(BIG_BUTTON, "max-w-xs gap-3", fill)}
     >
       <Icon aria-hidden="true" className="size-8" />
-      {label}
+      {t(label)}
     </button>
   );
 }

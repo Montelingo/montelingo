@@ -1,11 +1,19 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+import { type AudioStub, stubAudio } from "@/lib/test-audio";
+
 import { CARD_MS, type LessonWord } from "../model/lesson";
 import {
-  LESSON_DONE,
   LessonCards,
   type LessonCardsProps,
   SETTLE_DELAY_MS,
@@ -99,9 +107,12 @@ function picture(name: string) {
   return screen.getByRole("img", { name });
 }
 
-/** The word card's text: `text`, written on the card. */
+/**
+ * The word card's text: `text`, written on the card (a <p>; the status line
+ * says the word too, in its own span).
+ */
 function wordCard(text: string) {
-  return screen.getByText(text);
+  return screen.getByText(text, { selector: "p" });
 }
 
 /** Checks the word card shows `text` alone: no picture beside it. */
@@ -183,7 +194,9 @@ describe("LessonCards", () => {
     for (const name of ["Dalje", "Nazad", "Slike", "Riječi"]) {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     }
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    // Only the play button, and the sound button beside it (#397).
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Zvuk" })).toBeInTheDocument();
     await user.click(picture("majica"));
     await user.keyboard("{ArrowRight}");
 
@@ -330,7 +343,8 @@ describe("LessonCards", () => {
     expect(
       screen.queryByRole("button", { name: "Pauza" }),
     ).not.toBeInTheDocument();
-    expect(bravo()?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
+    // In the interface language: it inherits <html lang> (ADR 0011).
+    expect(bravo()?.closest("[lang]")).toBeNull();
   });
 
   it("ends on the games' Bravo!, its yellow Igraj! leading to the first game (#342)", async () => {
@@ -342,7 +356,7 @@ describe("LessonCards", () => {
     await finishLesson(user);
 
     expect(screen.getByRole("heading", { name: "Bravo, Mia!" })).toHaveFocus();
-    expect(screen.getByText(LESSON_DONE)).toBeVisible();
+    expect(screen.getByText("Sad je vrijeme za igru!")).toBeVisible();
     const link = screen.getByRole("link", { name: "Igraj!" });
     expect(link).toHaveAttribute("href", MEMORY_HREF);
     expect(link).toHaveClass("bg-kid-yellow");
@@ -498,7 +512,7 @@ describe("LessonCards", () => {
 
     const card = picture("majica");
     expect(card).toHaveTextContent(/^$/);
-    expect(screen.queryByText("majica")).not.toBeInTheDocument();
+    expect(within(card).queryByText("majica")).not.toBeInTheDocument();
     expect(card.querySelector("img")).toHaveAttribute(
       "src",
       "/media/words/0061.webp",
@@ -566,7 +580,9 @@ describe("LessonCards", () => {
     expectWordAlone("šešir");
     const word = wordCard("šešir");
     expect(word.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
-    expect(screen.queryByText("Šešir")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Šešir", { selector: "p" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders nothing and leaves the arrow keys alone with no words", () => {
@@ -600,5 +616,134 @@ describe("LessonCards", () => {
     vi.useRealTimers();
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+// The word recordings (#397): see stubAudio.
+describe("LessonCards sound", () => {
+  let played: string[];
+  let pause: AudioStub["pause"];
+  let ended: () => void;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    ({ played, pause, ended } = stubAudio());
+  });
+
+  afterEach(() => {
+    // Unmounted while pause() is still stubbed: unmounting stops the sound.
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  function wordsWithSound(): LessonWord[] {
+    return makeWords().map((word) => ({
+      ...word,
+      audioUrl: `/media/words/00${word.number}.mp3?v=1a2b3c4d`,
+    }));
+  }
+
+  const MAJICA = "/media/words/0061.mp3?v=1a2b3c4d";
+
+  it("plays a word's recording on its word card, not on its picture", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+
+    await user.click(playButton("Počni"));
+    expect(played).toEqual([]);
+
+    play(1);
+
+    expectWordAlone("majica");
+    expect(played).toEqual([MAJICA]);
+  });
+
+  it("keeps a word card's second when its recording is shorter", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    ended();
+    expectWordAlone("majica");
+    play(1);
+
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("holds a word card until a longer recording ends, then gives the next picture its second", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    play(1);
+    expectWordAlone("majica");
+    ended();
+    expect(picture("šorc")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(CARD_MS - 1);
+    });
+    expect(picture("šorc")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expectWordAlone("šorc");
+  });
+
+  it("goes on after one more second when a recording does not end", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+
+    play(1);
+    expectWordAlone("majica");
+    play(1);
+
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("stops the recording on Pauza and plays it again from the start on Nastavi", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 2);
+    pause.mockClear();
+
+    await user.click(playButton("Pauza"));
+    expect(pause).toHaveBeenCalled();
+    await user.click(playButton("Nastavi"));
+
+    expect(played).toEqual([MAJICA, MAJICA]);
+  });
+
+  it("plays nothing once its sound button turns the sound off", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    const sound = screen.getByRole("button", { name: "Zvuk" });
+
+    await user.click(sound);
+    expect(sound).toHaveAttribute("aria-pressed", "false");
+    await goToCard(user, 2);
+    play(1);
+
+    expect(played).toEqual([]);
+    expect(picture("šorc")).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations with its sound button", async () => {
+    const { container } = renderLesson({ words: wordsWithSound() });
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LessonCards, in English (ADR 0011)", () => {
+  it("is in English around the Montenegrin word", () => {
+    render(<LessonCards words={makeWords()} placeHref={PLACE_HREF} />, {
+      locale: "en",
+    });
+
+    expect(
+      screen.getByText("Read each word aloud to your child."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/, 1 of \d+$/);
+    expect(
+      within(screen.getByRole("status")).getByText("majica"),
+    ).toHaveAttribute("lang", "sr-Latn-ME");
   });
 });

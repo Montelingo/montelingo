@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useRef, useState } from "react";
 
 import { FOCUS_RING, GROWN_UPS_CARD } from "@/components/ui/kid-styles";
@@ -25,6 +26,7 @@ type PlayersCardProps = {
 // since the new player is now the active one, so the progress card and this
 // list both change; the gate stays passed, as it lives in the page's state.
 export function PlayersCard({ players, art }: PlayersCardProps) {
+  const t = useTranslations("profile");
   const router = useNavigate();
   const headingId = useId();
   const [isAdding, setIsAdding] = useState(false);
@@ -50,7 +52,7 @@ export function PlayersCard({ players, art }: PlayersCardProps) {
         tabIndex={-1}
         className="text-2xl font-semibold leading-tight text-kid-ink outline-none"
       >
-        Igrači
+        {t("players.cardTitle")}
       </h2>
       <ul className="flex flex-wrap gap-3">
         {players.map((player) => {
@@ -70,7 +72,7 @@ export function PlayersCard({ players, art }: PlayersCardProps) {
                 unoptimized
               />
               <span className="max-w-full truncate text-base font-semibold leading-tight text-kid-ink">
-                {name}
+                {name ?? t("explorer.placeholderName")}
               </span>
             </li>
           );
@@ -81,7 +83,7 @@ export function PlayersCard({ players, art }: PlayersCardProps) {
               ref={addRef}
               type="button"
               aria-haspopup="dialog"
-              aria-label="Dodaj igrača"
+              aria-label={t("players.addLabel")}
               onClick={() => setIsAdding(true)}
               className={cn(
                 "flex w-16 flex-col items-center gap-0.5 rounded-kid",
@@ -99,7 +101,7 @@ export function PlayersCard({ players, art }: PlayersCardProps) {
                 />
               </span>
               <span className="text-base font-semibold leading-tight text-kid-muted">
-                Dodaj
+                {t("players.add")}
               </span>
             </button>
           </li>

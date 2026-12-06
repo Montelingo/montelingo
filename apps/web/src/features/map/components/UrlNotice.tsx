@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -27,6 +28,7 @@ type UrlNoticeProps = {
 // had it as the screen appeared, which is read once, on mount: the URL the
 // page was rendered for, not the one the notice later cleans up.
 export function UrlNotice({ notice }: UrlNoticeProps) {
+  const t = useTranslations("map.notices");
   const searchParams = useSearchParams();
   const [isInUrl] = useState(() => mapNoticeIn(searchParams) === notice);
 
@@ -34,7 +36,7 @@ export function UrlNotice({ notice }: UrlNoticeProps) {
     return null;
   }
   return (
-    <ScreenNotice message={MAP_NOTICES[notice]} onAnnounce={dropUrlNotice} />
+    <ScreenNotice message={t(MAP_NOTICES[notice])} onAnnounce={dropUrlNotice} />
   );
 }
 

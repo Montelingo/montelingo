@@ -1,9 +1,11 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl as render, IntlTestProvider } from "@/i18n/testing";
 
 import { AuthSubmitButton } from "./AuthSubmitButton";
 
@@ -42,7 +44,9 @@ function Form({
 
 function serverHtml(element: ReactElement): HTMLElement {
   const container = document.createElement("div");
-  container.innerHTML = renderToString(element);
+  container.innerHTML = renderToString(
+    <IntlTestProvider>{element}</IntlTestProvider>,
+  );
   return container;
 }
 
@@ -68,7 +72,13 @@ describe("AuthSubmitButton", () => {
 
     let root: Root | undefined;
     act(() => {
-      root = hydrateRoot(container, <Form />, { onRecoverableError });
+      root = hydrateRoot(
+        container,
+        <IntlTestProvider>
+          <Form />
+        </IntlTestProvider>,
+        { onRecoverableError },
+      );
     });
 
     expect(

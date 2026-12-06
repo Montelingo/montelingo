@@ -5,8 +5,8 @@ import { SkeletonScreen } from "@/components/ui/SkeletonScreen";
 import { MAP_BASE_IMAGE_URL } from "./MapBaseImage";
 
 // Stands in for MapScreen while a map screen loads: the sea over the whole
-// screen, with blocks where the top bar and the bottom nav will be, so
-// nothing moves when the map arrives. `data-map-screen` drops LearnerShell's
+// screen, with a block where the top bar will be, so nothing moves when the
+// map arrives. The bottom nav (TabBar) stays on screen over it. `data-map-screen` drops LearnerShell's
 // Back and Home bar here too, as on the map itself.
 //
 // It starts downloading the map's base art (its largest file, ~300 KB) while
@@ -25,7 +25,6 @@ export function MapScreenSkeleton() {
             <div className="size-touch-lg rounded-full bg-white/70" />
             <div className="h-touch-lg w-44 rounded-kid-md bg-white/70" />
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-24 rounded-t-kid-lg bg-white/70 lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-bottom-nav lg:-translate-x-1/2 lg:rounded-kid-lg" />
         </div>
       </SkeletonScreen>
     </div>

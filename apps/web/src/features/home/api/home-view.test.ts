@@ -61,7 +61,7 @@ describe("loadHomeView", () => {
       explorer: {
         name: "Mia",
         avatar: "owl",
-        title: "Veliki istraživač · 7 godina",
+        ageBand: "7",
       },
     });
   });

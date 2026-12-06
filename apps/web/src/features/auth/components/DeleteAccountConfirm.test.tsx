@@ -1,11 +1,13 @@
 import { ApiClientError, ApiNetworkError } from "@app/api-client";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { authErrorMessages } from "../errors";
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { DeleteAccountConfirm } from "./DeleteAccountConfirm";
+import { authErrorMessages } from "../testing";
 
 const { deleteAccount } = vi.hoisted(() => ({
   deleteAccount: vi.fn<(body: { password: string }) => Promise<void>>(),

@@ -15,6 +15,7 @@ import { GROWN_UPS_PATH, GrownUpsArea, MapArt, ME_PATH } from "@/features/map";
 import { loadGrownUps } from "@/features/map/server";
 import { PRIVACY_PATH } from "@/features/privacy/edge";
 import { PlayersCard } from "@/features/profile";
+import { MontenegrinOnly } from "@/i18n/MontenegrinOnly";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
@@ -40,14 +41,28 @@ export default async function GrownUpsPage() {
       <GrownUpsArea
         {...data}
         email={user.email}
+        // Montenegrin with the rest of the area until #322 translates it.
         playersCard={
           players === null ? null : (
-            <PlayersCard players={players} art={<MapArt />} />
+            <MontenegrinOnly>
+              <PlayersCard players={players} art={<MapArt />} />
+            </MontenegrinOnly>
           )
         }
         downloadData={<DownloadAccountData />}
-        signOut={<SignOutConfirm email={user.email} />}
-        deleteAccount={<DeleteAccountConfirm />}
+        // The area is Montenegrin until #322, so its account controls stay
+        // Montenegrin with it.
+        signOut={
+          <MontenegrinOnly>
+            <SignOutConfirm email={user.email} />
+          </MontenegrinOnly>
+        }
+        // Montenegrin until #322 translates it; its errors are shared auth ones.
+        deleteAccount={
+          <MontenegrinOnly>
+            <DeleteAccountConfirm />
+          </MontenegrinOnly>
+        }
       >
         <Link href={PRIVACY_PATH} className={cn(SMALL_LINK, "self-start")}>
           Politika privatnosti

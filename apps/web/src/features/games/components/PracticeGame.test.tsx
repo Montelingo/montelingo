@@ -1,10 +1,12 @@
 import { createApiClient } from "@app/api-client";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { GameId } from "@/features/map";
 import { endNavigation } from "@/lib/navigation-progress";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { type PracticePlace, PRACTICE_ROUNDS } from "../model/practice";
 import { RIGHT_DELAY_MS, SETTLE_DELAY_MS } from "./MatchGame";
@@ -194,7 +196,7 @@ describe("PracticeGame", () => {
     renderPractice("memory");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memory" }),
+      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memorija" }),
     ).toBeInTheDocument();
     // more, riba (Budva's), kuća and mačka: four pairs.
     expect(
@@ -246,9 +248,7 @@ describe("PracticeGame", () => {
     renderPractice("memory", null);
 
     expect(
-      screen.getByText(
-        "This game didn’t load. Something went wrong on our side.",
-      ),
+      screen.getByText("Ova igra se nije učitala. Nešto nije u redu kod nas."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Nazad na riječi" }),

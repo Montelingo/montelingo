@@ -36,10 +36,11 @@ export function postAuthRedirectPath(next: unknown): string {
   return isAuthPagePath(path) ? DEFAULT_REDIRECT_PATH : path;
 }
 
-// Messages the sign-in page shows from its `?notice=`. Only these keys are
-// accepted, so a link can never put its own text on the page.
+// Messages the sign-in page shows from its `?notice=`, as keys of the
+// catalogs' `auth.notices`. Only these are accepted, so a link can never put
+// its own text on the page.
 export const SIGN_IN_NOTICES = {
-  "password-updated": "Lozinka je promijenjena. Prijavi se ponovo.",
+  "password-updated": "passwordUpdated",
 } as const;
 
 export type SignInNotice = keyof typeof SIGN_IN_NOTICES;
@@ -60,13 +61,18 @@ export function signInNoticeHref(notice: SignInNotice): string {
 // Messages the welcome screen shows a visitor from its `?notice=`, as the
 // sign-in page's: only these keys, never text from the link.
 export const HOME_NOTICES = {
-  "account-deleted": "Tvoj nalog je obrisan.",
+  "account-deleted": "accountDeleted",
 } as const;
 
 export type HomeNotice = keyof typeof HOME_NOTICES;
 
-/** Reads the welcome screen's `?notice=` as the message to show, or `null`. */
-export function homeNoticeMessage(value: unknown): string | null {
+/** A message of the catalogs' `auth.notices`. */
+export type AuthNoticeKey =
+  | (typeof SIGN_IN_NOTICES)[SignInNotice]
+  | (typeof HOME_NOTICES)[HomeNotice];
+
+/** Reads the welcome screen's `?notice=` as its message's key, or `null`. */
+export function homeNoticeKey(value: unknown): AuthNoticeKey | null {
   if (typeof value !== "string" || !Object.hasOwn(HOME_NOTICES, value)) {
     return null;
   }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useState } from "react";
 
-import { earlSpot } from "../model/earl";
+import { earlSpot, earlToward } from "../model/earl";
 import {
   type EarlFrame,
   flightDuration,
@@ -19,6 +19,11 @@ export type EarlState = {
   frame: EarlFrame;
   /** Standing as he was found, flying, or just landed (he settles). */
   phase: "resting" | "flying" | "landed";
+  /**
+   * The way from where he stands to the next place, a unit vector: where he
+   * glances, and which wing he opens, when he lands.
+   */
+  toward: { x: number; y: number };
 };
 
 // Storage can be blocked (private browsing, a full disk): Earl then simply
@@ -55,11 +60,12 @@ type Decision =
 /**
  * Earl on this view of the map (#360): standing at the next place, or flying
  * there from the place he last stood at, once the child has completed it.
- * `null` when there is no next place, and until the first frame after the
- * page is interactive or the view or next place changes (what he does
- * depends on this device's memory, which the server cannot see). Standing,
- * his spot always follows the latest map. The flight runs frame by frame;
- * leaving the map stops it.
+ * `null` when there is no next place. Until it knows whether he flies (this
+ * device's memory, which the server cannot see), he stands at the next place,
+ * so the server draws him and a reload never blinks him out. A flight puts
+ * him at its start before the first paint, so he is never seen at the next
+ * place first. Standing, his spot always follows the latest map. The flight
+ * runs frame by frame; leaving the map stops it.
  */
 export function useEarlFlight(
   regions: readonly Pick<
@@ -83,17 +89,18 @@ export function useEarlFlight(
     return { to, from };
   });
 
-  useEffect(() => {
+  // A layout effect: on a client navigation it runs before the first paint,
+  // so a flight starts where it should, not at the next place.
+  useLayoutEffect(() => {
     const { to, from } = route();
     if (nextId === null || to === null) {
       return;
     }
     const landingId = nextId;
-    // Every change of state is in an animation frame, never during the
-    // effect itself. On his first frame he is on his way there, so it is
-    // where he stands from now on, even if the child taps a place before he
-    // lands. Not sooner: Strict Mode runs this effect twice, and the second
-    // run must still find where he flies from.
+    // He is remembered at the next place on his first frame: from then on
+    // it is where he stands, even if the child taps a place before he lands.
+    // Not sooner: Strict Mode runs this effect twice, and the second run must
+    // still find where he flies from.
     let request = 0;
     if (from === null) {
       request = requestAnimationFrame(() => {
@@ -102,6 +109,10 @@ export function useEarlFlight(
       });
       return () => cancelAnimationFrame(request);
     }
+    // At the start of his flight before the page is painted, not standing
+    // at the next place he is about to fly to.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- must land before paint
+    setDecision({ key, phase: "flying", frame: flightFrame(from, to, 0) });
     const duration = flightDuration(from, to);
     let start: number | null = null;
     const step = () => {
@@ -123,10 +134,14 @@ export function useEarlFlight(
     return () => cancelAnimationFrame(request);
   }, [key, nextId]);
 
-  if (to === null || decision === null || decision.key !== key) {
+  if (to === null) {
     return null;
   }
+  const toward = earlToward(to, places, focusRegionId);
+  if (decision === null || decision.key !== key) {
+    return { frame: restingFrame(to), phase: "resting", toward };
+  }
   return decision.phase === "flying"
-    ? { frame: decision.frame, phase: "flying" }
-    : { frame: restingFrame(to), phase: decision.phase };
+    ? { frame: decision.frame, phase: "flying", toward }
+    : { frame: restingFrame(to), phase: decision.phase, toward };
 }

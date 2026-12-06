@@ -18,8 +18,8 @@ export type SetupState = {
   name: string;
   avatar: Avatar;
   ageBand: AgeBand | null;
-  /** What to fix on the current step, in Montenegrin, or `null`. */
-  error: string | null;
+  /** What to fix on the current step, a key of the catalogs' `profile.errors`, or `null`. */
+  error: SetupError | null;
   /** Whether the profile is being saved; Next and Back wait meanwhile. */
   saving: boolean;
 };
@@ -33,12 +33,8 @@ export type SetupAction =
   | { type: "saved" }
   | { type: "save-failed" };
 
-const MESSAGES = {
-  noName: "Dodaj ime",
-  longName: `Ime može imati najviše ${NAME_MAX_LENGTH} slova`,
-  noBand: "Odaberi uzrast",
-  saveFailed: "Nije sačuvano. Pokušaj ponovo.",
-} as const;
+/** What to fix: a key of the catalogs' `profile.errors` (ADR 0011). */
+export type SetupError = "noName" | "longName" | "noBand" | "saveFailed";
 
 export function initialSetup(): SetupState {
   return {
@@ -71,7 +67,7 @@ export function setupReducer(
     case "saved":
       return { ...state, step: "ready", saving: false, error: null };
     case "save-failed":
-      return { ...state, saving: false, error: MESSAGES.saveFailed };
+      return { ...state, saving: false, error: "saveFailed" };
   }
 }
 
@@ -101,18 +97,18 @@ function next(state: SetupState): SetupState {
   }
   if (state.step === "age") {
     return state.ageBand === null
-      ? { ...state, error: MESSAGES.noBand }
+      ? { ...state, error: "noBand" }
       : { ...state, saving: true, error: null };
   }
   return state;
 }
 
-function nameError(name: string): string | null {
+function nameError(name: string): SetupError | null {
   const trimmed = name.trim();
   if (trimmed === "") {
-    return MESSAGES.noName;
+    return "noName";
   }
-  return [...trimmed].length > NAME_MAX_LENGTH ? MESSAGES.longName : null;
+  return [...trimmed].length > NAME_MAX_LENGTH ? "longName" : null;
 }
 
 /** Where a profile that is not set up goes before the map. */

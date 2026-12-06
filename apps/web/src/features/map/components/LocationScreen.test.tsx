@@ -1,7 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { LocationDetail } from "../model/content";
 import type { ChapterState } from "../model/progress";
@@ -41,8 +43,9 @@ const podgorica = openPlace("central", seedLocationDetail("podgorica"));
 // Two chapters.
 const ulcinj = openPlace("coast", seedLocationDetail("ulcinj"));
 
-function renderScreen(data: LocationScreenData) {
-  return render(<LocationScreen {...data} />);
+function renderScreen(data: LocationScreenData, locale: "me" | "en" = "en") {
+  // These tests read the English copy; one below checks the Montenegrin.
+  return render(<LocationScreen {...data} />, { locale });
 }
 
 function chapterCards() {
@@ -238,5 +241,24 @@ describe("LocationScreen", () => {
     const { container } = renderScreen(data);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LocationScreen, in Montenegrin", () => {
+  it("names its region and its chapters' words and progress in Montenegrin", () => {
+    renderScreen(tivat, "me");
+
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent === "Regija: Obala",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Obala" })).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+    expect(screen.getByRole("list", { name: "Poglavlja" })).toBeInTheDocument();
+    expect(screen.getByText("10 riječi")).toBeInTheDocument();
+    expect(screen.getByText("Počni ovdje")).toBeInTheDocument();
   });
 });

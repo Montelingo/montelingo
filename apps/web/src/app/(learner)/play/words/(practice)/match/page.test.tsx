@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -15,8 +15,16 @@ import { axe } from "vitest-axe";
 import { PRACTICE_ROUNDS } from "@/features/games";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+import { stubAudio } from "@/lib/test-audio";
+
 import { serveApi } from "../../../test-api";
-import PracticeMatchPage, { metadata } from "./page";
+import PracticeMatchPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over the fake API in play/test-api.ts. With Podgorica
 // open, the child has learned Budva's "Na plaži" (words 1–10) and Podgorica's
@@ -113,8 +121,8 @@ function numberOf(text: string): number {
 }
 
 describe("PracticeMatchPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Vježbaj: Spoji riječi");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Vježbaj: Spoji riječi");
   });
 
   it(`plays ${PRACTICE_ROUNDS} rounds, records the game once, and leads back to Riječi`, async () => {
@@ -148,6 +156,18 @@ describe("PracticeMatchPage", () => {
     expect(
       fetchMock.mock.calls.map(([request]) => new URL(request.url).pathname),
     ).not.toContain("/api/v1/progress");
+  });
+
+  it("plays the right word's recording, which the learned words carry (#407)", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const audio = stubAudio();
+    await renderPage();
+    const text = within(game()).getByRole("img").getAttribute("aria-label");
+
+    fireEvent.click(within(game()).getByRole("button", { name: text ?? "" }));
+
+    const number = String(numberOf(text ?? "")).padStart(4, "0");
+    expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
 
   it("deals from every learned place", async () => {

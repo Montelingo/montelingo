@@ -16,6 +16,8 @@ export type LessonWord = {
   imageUrl: string | null;
   /** The 512 px picture (#206); `null` when the API sent none. */
   imageUrl512: string | null;
+  /** The word's recording (#397), played on its word card; none: silence. */
+  audioUrl?: string | null;
 };
 
 /** What one card shows: a word's picture alone, or the word alone. */
@@ -56,8 +58,15 @@ export const INITIAL_LESSON: LessonState = {
   finished: false,
 };
 
-/** How long each card stays on screen while the lesson plays: Doman's second. */
+/**
+ * How long each card stays on screen while the lesson plays: Doman's second.
+ * A word card whose recording is longer stays until it ends (#397), but no
+ * more than a second longer: `SOUND_GRACE_TICKS` more ticks.
+ */
 export const CARD_MS = 1000;
+
+/** The ticks a word card waits for its recording to end, past its second. */
+export const SOUND_GRACE_TICKS = 1;
 
 /** Each word's cards: its picture, then the word. */
 const CARDS_PER_WORD = 2;
@@ -114,15 +123,4 @@ export function isFirstCard(state: LessonState, wordCount: number): boolean {
 
 export function isLastCard(state: LessonState, wordCount: number): boolean {
   return cardIndex(state, wordCount) === wordCount * CARDS_PER_WORD - 1;
-}
-
-/**
- * The word's place in the lesson, as screen readers hear it: "3 od 10", the
- * same on its picture and on its word.
- */
-export function cardPositionLabel(
-  state: LessonState,
-  wordCount: number,
-): string {
-  return `${currentCard(state, wordCount).wordIndex + 1} od ${wordCount}`;
 }

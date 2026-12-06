@@ -63,6 +63,6 @@ describe("playerLook", () => {
   it("is the placeholder explorer's before setup", () => {
     expect(
       playerLook({ ...MIA, name: null, avatar: null, isComplete: false }),
-    ).toEqual({ name: "Istraživač", avatar: "fox" });
+    ).toEqual({ name: null, avatar: "fox" });
   });
 });

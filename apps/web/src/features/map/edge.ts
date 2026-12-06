@@ -6,4 +6,3 @@ export { PlaceStickerArt } from "./components/PlaceCloseUp";
 export { EarlPicture } from "./components/Earl";
 export { CONTENT_LANG } from "./model/content";
 export { ME_PATH } from "./model/paths";
-export { LOCKED_GAME_MESSAGE } from "./model/progress";

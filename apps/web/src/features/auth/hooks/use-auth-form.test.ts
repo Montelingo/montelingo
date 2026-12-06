@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
 import { ApiClientError, type Schemas } from "@app/api-client";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import {
+  act,
+  waitFor,
+  renderHook as renderHookWithoutIntl,
+} from "@testing-library/react";
 import type { ChangeEvent, FormEvent } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authErrorMessages, signInFields } from "../errors";
-import { validationMessages } from "../model/messages";
+import { IntlTestProvider } from "@/i18n/testing";
+
+import { signInFields } from "../errors";
 import { type SignInValues, validateSignIn } from "../model/validation";
 import { useAuthForm } from "./use-auth-form";
+import { authErrorMessages, validationMessages } from "../testing";
+
+// The hook reads its messages from the catalogs.
+const renderHook: typeof renderHookWithoutIntl = (callback, options) =>
+  renderHookWithoutIntl(callback, { wrapper: IntlTestProvider, ...options });
 
 function makeApiError(
   status: number,

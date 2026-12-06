@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
@@ -18,10 +19,11 @@ export function AuthFormSkeleton({
   children,
   hasChip = false,
 }: AuthFormSkeletonProps) {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className="flex flex-1 flex-col gap-6">
       <span role="status" className="sr-only">
-        Učitavam…
+        {t("loading")}
       </span>
       <div aria-hidden="true" className="flex flex-col gap-4">
         <Bar className="size-touch-lg rounded-full" />

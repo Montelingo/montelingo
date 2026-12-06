@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  validationMessages,
-} from "./messages";
+import { testAuthTranslate, validationMessages } from "../testing";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./messages";
 import {
   type PasswordResetConfirmValues,
   type SignInValues,
@@ -14,6 +11,8 @@ import {
   validateSignIn,
   validateSignUp,
 } from "./validation";
+
+const t = testAuthTranslate();
 
 const VALID_EMAIL = "ana@example.com";
 const VALID_PASSWORD = "correct horse";
@@ -52,11 +51,17 @@ function emailOfLength(length: number): string {
 describe("email validation", () => {
   // Every form with an email field runs the same rules.
   const emailValidators = [
-    ["sign-in", (email: string) => validateSignIn(makeSignInForm({ email }))],
-    ["sign-up", (email: string) => validateSignUp(makeSignUpForm({ email }))],
+    [
+      "sign-in",
+      (email: string) => validateSignIn(makeSignInForm({ email }), t),
+    ],
+    [
+      "sign-up",
+      (email: string) => validateSignUp(makeSignUpForm({ email }), t),
+    ],
     [
       "password reset request",
-      (email: string) => validatePasswordResetRequest({ email }),
+      (email: string) => validatePasswordResetRequest({ email }, t),
     ],
   ] as const;
 
@@ -140,13 +145,13 @@ describe("new password validation", () => {
     [
       "sign-up",
       "password",
-      (password: string) => validateSignUp(makeSignUpForm({ password })),
+      (password: string) => validateSignUp(makeSignUpForm({ password }), t),
     ],
     [
       "password reset confirm",
       "newPassword",
       (newPassword: string) =>
-        validatePasswordResetConfirm(makeResetConfirmForm({ newPassword })),
+        validatePasswordResetConfirm(makeResetConfirmForm({ newPassword }), t),
     ],
   ] as const;
 
@@ -197,7 +202,7 @@ describe("new password validation", () => {
 describe("validateSignIn", () => {
   it("returns the form with the email trimmed", () => {
     expect(
-      validateSignIn({ email: " ana@example.com ", password: "secret" }),
+      validateSignIn({ email: " ana@example.com ", password: "secret" }, t),
     ).toEqual({
       ok: true,
       data: { email: "ana@example.com", password: "secret" },
@@ -211,14 +216,14 @@ describe("validateSignIn", () => {
     ["128 characters", "a".repeat(PASSWORD_MAX_LENGTH)],
     ["128 emoji", EMOJI.repeat(128)],
   ])("accepts %s, leaving the check to the API", (_case, password) => {
-    expect(validateSignIn(makeSignInForm({ password }))).toEqual({
+    expect(validateSignIn(makeSignInForm({ password }), t)).toEqual({
       ok: true,
       data: { email: VALID_EMAIL, password },
     });
   });
 
   it("requires a password", () => {
-    expect(validateSignIn(makeSignInForm({ password: "" }))).toEqual({
+    expect(validateSignIn(makeSignInForm({ password: "" }), t)).toEqual({
       ok: false,
       fieldErrors: { password: validationMessages.passwordRequired },
     });
@@ -228,7 +233,7 @@ describe("validateSignIn", () => {
     ["129 characters", "a".repeat(PASSWORD_MAX_LENGTH + 1)],
     ["129 emoji", EMOJI.repeat(129)],
   ])("rejects %s as too long", (_case, password) => {
-    expect(validateSignIn(makeSignInForm({ password }))).toEqual({
+    expect(validateSignIn(makeSignInForm({ password }), t)).toEqual({
       ok: false,
       fieldErrors: { password: validationMessages.passwordTooLong },
     });
@@ -236,12 +241,12 @@ describe("validateSignIn", () => {
 
   it("never trims the password", () => {
     expect(
-      validateSignIn(makeSignInForm({ password: " password " })),
+      validateSignIn(makeSignInForm({ password: " password " }), t),
     ).toMatchObject({ ok: true, data: { password: " password " } });
   });
 
   it("reports every invalid field", () => {
-    expect(validateSignIn({ email: "", password: "" })).toEqual({
+    expect(validateSignIn({ email: "", password: "" }, t)).toEqual({
       ok: false,
       fieldErrors: {
         email: validationMessages.emailRequired,
@@ -254,12 +259,15 @@ describe("validateSignIn", () => {
 describe("validateSignUp", () => {
   it("returns the form with only the email trimmed", () => {
     expect(
-      validateSignUp({
-        email: " ana@example.com ",
-        password: " password ",
-        confirmPassword: " password ",
-        parentalConsent: true,
-      }),
+      validateSignUp(
+        {
+          email: " ana@example.com ",
+          password: " password ",
+          confirmPassword: " password ",
+          parentalConsent: true,
+        },
+        t,
+      ),
     ).toEqual({
       ok: true,
       data: {
@@ -272,7 +280,9 @@ describe("validateSignUp", () => {
   });
 
   it("asks for the parental consent when the box is not ticked", () => {
-    expect(validateSignUp(makeSignUpForm({ parentalConsent: false }))).toEqual({
+    expect(
+      validateSignUp(makeSignUpForm({ parentalConsent: false }), t),
+    ).toEqual({
       ok: false,
       fieldErrors: {
         parentalConsent: validationMessages.parentalConsentRequired,
@@ -284,6 +294,7 @@ describe("validateSignUp", () => {
     expect(
       validateSignUp(
         makeSignUpForm({ password: "password1", confirmPassword: "password2" }),
+        t,
       ),
     ).toEqual({
       ok: false,
@@ -295,6 +306,7 @@ describe("validateSignUp", () => {
     expect(
       validateSignUp(
         makeSignUpForm({ password: "password ", confirmPassword: "password" }),
+        t,
       ),
     ).toEqual({
       ok: false,
@@ -303,7 +315,7 @@ describe("validateSignUp", () => {
   });
 
   it("asks for the confirmation, not a match, when it is empty", () => {
-    expect(validateSignUp(makeSignUpForm({ confirmPassword: "" }))).toEqual({
+    expect(validateSignUp(makeSignUpForm({ confirmPassword: "" }), t)).toEqual({
       ok: false,
       fieldErrors: {
         confirmPassword: validationMessages.confirmPasswordRequired,
@@ -313,12 +325,15 @@ describe("validateSignUp", () => {
 
   it("reports a mismatch alongside other field errors", () => {
     expect(
-      validateSignUp({
-        email: "not-an-email",
-        password: "short",
-        confirmPassword: "different",
-        parentalConsent: true,
-      }),
+      validateSignUp(
+        {
+          email: "not-an-email",
+          password: "short",
+          confirmPassword: "different",
+          parentalConsent: true,
+        },
+        t,
+      ),
     ).toEqual({
       ok: false,
       fieldErrors: {
@@ -331,12 +346,15 @@ describe("validateSignUp", () => {
 
   it("reports only the first message for each field", () => {
     expect(
-      validateSignUp({
-        email: "",
-        password: "",
-        confirmPassword: "",
-        parentalConsent: false,
-      }),
+      validateSignUp(
+        {
+          email: "",
+          password: "",
+          confirmPassword: "",
+          parentalConsent: false,
+        },
+        t,
+      ),
     ).toEqual({
       ok: false,
       fieldErrors: {
@@ -352,7 +370,7 @@ describe("validateSignUp", () => {
 describe("validatePasswordResetRequest", () => {
   it("returns the email trimmed", () => {
     expect(
-      validatePasswordResetRequest({ email: " ana@example.com " }),
+      validatePasswordResetRequest({ email: " ana@example.com " }, t),
     ).toEqual({ ok: true, data: { email: "ana@example.com" } });
   });
 });
@@ -360,10 +378,13 @@ describe("validatePasswordResetRequest", () => {
 describe("validatePasswordResetConfirm", () => {
   it("returns the passwords unchanged", () => {
     expect(
-      validatePasswordResetConfirm({
-        newPassword: " password ",
-        confirmPassword: " password ",
-      }),
+      validatePasswordResetConfirm(
+        {
+          newPassword: " password ",
+          confirmPassword: " password ",
+        },
+        t,
+      ),
     ).toEqual({
       ok: true,
       data: { newPassword: " password ", confirmPassword: " password " },
@@ -377,6 +398,7 @@ describe("validatePasswordResetConfirm", () => {
           newPassword: "password1",
           confirmPassword: "password2",
         }),
+        t,
       ),
     ).toEqual({
       ok: false,
@@ -388,6 +410,7 @@ describe("validatePasswordResetConfirm", () => {
     expect(
       validatePasswordResetConfirm(
         makeResetConfirmForm({ confirmPassword: "" }),
+        t,
       ),
     ).toEqual({
       ok: false,
@@ -399,10 +422,13 @@ describe("validatePasswordResetConfirm", () => {
 
   it("reports a mismatch alongside a password error", () => {
     expect(
-      validatePasswordResetConfirm({
-        newPassword: "a".repeat(PASSWORD_MAX_LENGTH + 1),
-        confirmPassword: "different",
-      }),
+      validatePasswordResetConfirm(
+        {
+          newPassword: "a".repeat(PASSWORD_MAX_LENGTH + 1),
+          confirmPassword: "different",
+        },
+        t,
+      ),
     ).toEqual({
       ok: false,
       fieldErrors: {
@@ -414,7 +440,7 @@ describe("validatePasswordResetConfirm", () => {
 
   it("reports only the first message for each field", () => {
     expect(
-      validatePasswordResetConfirm({ newPassword: "", confirmPassword: "" }),
+      validatePasswordResetConfirm({ newPassword: "", confirmPassword: "" }, t),
     ).toEqual({
       ok: false,
       fieldErrors: {

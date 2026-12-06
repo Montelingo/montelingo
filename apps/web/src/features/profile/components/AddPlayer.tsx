@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { addPlayer, saveProfile } from "../api/profile-browser-api";
@@ -23,6 +24,7 @@ type AddPlayerProps = {
 // then sets them up (PUT /profile), and closes. A retry after a failed save
 // only sets the profile again: the player was already added.
 export function AddPlayer({ art, onClose }: AddPlayerProps) {
+  const t = useTranslations("profile.setup");
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Whether POST /players has been sent, and whether it was taken.
   const hasSent = useRef(false);
@@ -56,7 +58,7 @@ export function AddPlayer({ art, onClose }: AddPlayerProps) {
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Dodaj igrača"
+      aria-label={t("addPlayer")}
       onClose={() => onClose(hasSent.current)}
       // Escape waits while saving, so the result is not lost.
       onCancel={(event) => {

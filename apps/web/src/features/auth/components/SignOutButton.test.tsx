@@ -1,10 +1,12 @@
 import { ApiClientError, ApiNetworkError } from "@app/api-client";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { authErrorMessages } from "../errors";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import { signOutMessages } from "../testing";
 import { SignOutButton } from "./SignOutButton";
 
 const { signOut } = vi.hoisted(() => ({
@@ -34,7 +36,9 @@ function deferred<T>() {
 }
 
 function renderButton() {
-  const view = render(<SignOutButton />);
+  // The site header's button, in English (ADR 0011: it follows the
+  // interface language).
+  const view = render(<SignOutButton />, { locale: "en" });
   return { ...view, user: userEvent.setup() };
 }
 
@@ -107,7 +111,7 @@ describe("SignOutButton", () => {
       await user.click(signOutButton());
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        authErrorMessages.signOutFailedEnglish,
+        "We couldn’t confirm you were signed out. Try again.",
       );
       expect(replaceDocument).not.toHaveBeenCalled();
       const button = screen.getByRole("button", { name: "Sign out" });
@@ -116,7 +120,7 @@ describe("SignOutButton", () => {
     },
   );
 
-  it("speaks Montenegrin on the welcome screens", async () => {
+  it("is in Montenegrin on a Montenegrin screen", async () => {
     signOut.mockRejectedValue(makeApiError(500, "internal_server_error"));
     const user = userEvent.setup();
     render(<SignOutButton appearance="welcome" />);
@@ -124,9 +128,9 @@ describe("SignOutButton", () => {
     await user.click(screen.getByRole("button", { name: "Odjavi se" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      authErrorMessages.signOutFailed,
+      signOutMessages.signOutFailed,
     );
-    expect(authErrorMessages.signOutFailed).toBe(
+    expect(signOutMessages.signOutFailed).toBe(
       "Odjava nije potvrđena. Pokušaj ponovo.",
     );
   });

@@ -1,7 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import type { MeData } from "../model/me";
 import { MeScreen } from "./MeScreen";
@@ -11,7 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const MIA: MeData = {
-  explorer: { name: "Mia", avatar: "owl", title: "Istraživač · 5–6 godina" },
+  explorer: { name: "Mia", avatar: "owl", ageBand: "5-6" },
   counts: { wordsLearned: 40, stickers: 3, stars: 7, hearts: 2 },
   needsRetry: false,
   canSwitchPlayer: false,
@@ -22,20 +24,12 @@ function renderMe(me: Partial<MeData> = {}) {
 }
 
 describe("MeScreen", () => {
-  it("shows Ja as the current tab, with the other tabs still there", () => {
+  it("leaves the bottom nav to the learner layout (TabBar)", () => {
     renderMe();
 
-    const nav = screen.getByRole("navigation", { name: "Glavni meni" });
-    const me = within(nav).getByRole("link", { name: "Ja" });
-    expect(me).toHaveAttribute("href", "/play/me");
-    expect(me).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: "Mapa" })).not.toHaveAttribute(
-      "aria-current",
-    );
-    expect(within(nav).getByRole("link", { name: "Nagrade" })).toHaveAttribute(
-      "href",
-      "/play/prizes",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Glavni meni" }),
+    ).not.toBeInTheDocument();
   });
 
   it("is headed by the child's name, with their title and buddy", () => {
@@ -52,7 +46,7 @@ describe("MeScreen", () => {
 
   it("shows the placeholder explorer, without a title, before setup", () => {
     const { container } = renderMe({
-      explorer: { name: "Istraživač", avatar: "fox", title: null },
+      explorer: { name: null, avatar: "fox", ageBand: null },
     });
 
     expect(
@@ -133,7 +127,7 @@ describe("MeScreen", () => {
     renderMe({ counts: null, needsRetry: true });
 
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
     for (const name of [
       "Zvjezdice: nije učitano",
@@ -149,7 +143,7 @@ describe("MeScreen", () => {
     renderMe();
 
     expect(
-      screen.queryByRole("button", { name: "Try again" }),
+      screen.queryByRole("button", { name: "Pokušaj ponovo" }),
     ).not.toBeInTheDocument();
   });
 
@@ -169,5 +163,40 @@ describe("MeScreen", () => {
     const { container } = renderMe({ counts: null, needsRetry: true });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("MeScreen, the explorer in English (ADR 0011)", () => {
+  it("titles the child by their band in English", () => {
+    render(<MeScreen {...MIA} />, { locale: "en" });
+
+    expect(screen.getByText("Explorer · ages 5–6")).toBeInTheDocument();
+  });
+
+  it("names a child not set up yet Explorer", () => {
+    render(
+      <MeScreen
+        {...MIA}
+        explorer={{ name: null, avatar: "fox", ageBand: null }}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Explorer" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("MeScreen's tiles and rows, in English", () => {
+  it("names its counts and rows in English", () => {
+    render(<MeScreen {...MIA} canSwitchPlayer />, { locale: "en" });
+
+    expect(screen.getByRole("group", { name: /^Stars: / })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: /^Stickers: / }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Switch player")).toBeInTheDocument();
+    expect(screen.getByText("For grown-ups")).toBeInTheDocument();
   });
 });

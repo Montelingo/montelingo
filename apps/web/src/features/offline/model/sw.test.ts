@@ -15,7 +15,9 @@ const SOURCE = readFileSync(
 const ORIGIN = "https://app.test";
 const SHELL = `${SHELL_CACHE_PREFIX}v2`;
 
-type Strategy = "shell" | "page" | "network";
+const WORDS = "montelingo-words";
+
+type Strategy = "shell" | "image" | "page" | "network";
 type Listener = (event: FakeEvent) => void;
 type FakeEvent = {
   request?: Request;
@@ -109,6 +111,13 @@ describe("the service worker's route rules", () => {
     expect(strategyFor(get(path))).toBe("shell");
   });
 
+  it.each([
+    "/media/words/0011.webp?v=1a2b3c4d",
+    "/media/words/0011-512.webp?v=5e6f7a8b",
+  ])("caches the word image %s, cache first", (path) => {
+    expect(strategyFor(get(path))).toBe("image");
+  });
+
   it.each(["/play", "/play/kotor/old-town", "/play/me/grown-ups"])(
     "loads the page %s from the network, with the offline page as fallback",
     (path) => {
@@ -130,8 +139,10 @@ describe("the service worker's route rules", () => {
     ["/api/v1/auth/me", "cors"],
     ["/api/v1/progress", "same-origin"],
     ["/play/kotor?_rsc=1a2b", "cors"],
-    // Not the shell (word images are #216's).
-    ["/media/words/kotor/a.webp?v=1", "no-cors"],
+    // A word image without its hash could change under the cache.
+    ["/media/words/0011.webp", "no-cors"],
+    // A recording: <audio> asks for byte ranges, which the cache cannot give.
+    ["/media/words/0011.mp3?v=1a2b3c4d", "no-cors"],
     ["/_next/image?url=%2Fmaps%2Fmap.png&w=640&q=75", "no-cors"],
   ])("leaves %s (%s) to the network", (path, mode) => {
     expect(strategyFor(get(path, mode))).toBe("network");
@@ -201,11 +212,11 @@ describe("the service worker", () => {
     const { stores, dispatch } = loadWorker(network);
     stores.set(`${SHELL_CACHE_PREFIX}v1`, new Map());
     stores.set(SHELL, new Map());
-    stores.set("montelingo-words", new Map());
+    stores.set(WORDS, new Map());
 
     await dispatch("activate");
 
-    expect([...stores.keys()]).toEqual([SHELL, "montelingo-words"]);
+    expect([...stores.keys()]).toEqual([SHELL, WORDS]);
   });
 
   it("serves a shell file from the cache once it has fetched it", async () => {
@@ -255,5 +266,33 @@ describe("the service worker", () => {
 
     expect(response).toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps a word image in its own cache, and serves it from there offline", async () => {
+    let online = true;
+    const { stores, fetch, dispatch } = loadWorker((url) =>
+      online ? network(url) : Promise.reject(new TypeError("Failed to fetch")),
+    );
+    const image = `${ORIGIN}/media/words/0011.webp?v=1a2b3c4d`;
+
+    await dispatch("fetch", new Request(image));
+    online = false;
+    const response = await dispatch("fetch", new Request(image));
+
+    expect(await response?.text()).toBe("/media/words/0011.webp");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect([...(stores.get(WORDS)?.keys() ?? [])]).toEqual([image]);
+    expect(stores.get(SHELL)).toBeUndefined();
+  });
+
+  it("fails a word image it never cached without a network, so its placeholder shows", async () => {
+    const { dispatch } = loadWorker(() =>
+      Promise.reject(new TypeError("Failed to fetch")),
+    );
+
+    const image = new Request(`${ORIGIN}/media/words/0011-512.webp?v=5e6f7a8b`);
+
+    // As without the worker: the <img> errors, and WordImage draws PlaceholderArt.
+    await expect(dispatch("fetch", image)).rejects.toThrow("Failed to fetch");
   });
 });

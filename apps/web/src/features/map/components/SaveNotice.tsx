@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowPathIcon } from "@heroicons/react/24/solid";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,13 +8,6 @@ import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
 import type { SaveStatus } from "../hooks/use-save-result";
-
-export const SAVE_NOTICE_COPY = {
-  failed: "Ovo još nije sačuvano.",
-  saving: "Čuvam…",
-  saved: "Sačuvano!",
-  retry: "Pokušaj ponovo",
-} as const;
 
 // Screen readers speak what changes in a live region, not what it held when
 // it appeared, so the first message goes in a moment after mount.
@@ -29,8 +23,9 @@ export type SaveNoticeProps = {
 // colours, never an alarm, and a retry. The child stays on the screen. While
 // the retry runs, the button waits (aria-disabled, so it keeps the focus);
 // once it saves, the note says so, and the focus moves from the button, which
-// is gone, to the note's status line. The copy is Montenegrin, like the screen around it.
+// is gone, to the note's status line. Its words are the catalogs' `map.save`.
 export function SaveNotice({ status, onRetry }: SaveNoticeProps) {
+  const t = useTranslations("map.save");
   const [isAnnounced, setIsAnnounced] = useState(false);
   const statusRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -52,10 +47,10 @@ export function SaveNotice({ status, onRetry }: SaveNoticeProps) {
   }, [isSaved]);
 
   const message = isSaved
-    ? SAVE_NOTICE_COPY.saved
+    ? t("saved")
     : status === "saving"
-      ? SAVE_NOTICE_COPY.saving
-      : SAVE_NOTICE_COPY.failed;
+      ? t("saving")
+      : t("failed");
 
   return (
     <div className="flex w-full flex-col items-center gap-3 rounded-kid-lg border-3 border-kid-ink bg-white p-4 text-center">
@@ -85,7 +80,7 @@ export function SaveNotice({ status, onRetry }: SaveNoticeProps) {
           )}
         >
           <ArrowPathIcon aria-hidden="true" className="size-6" />
-          {SAVE_NOTICE_COPY.retry}
+          {t("retry")}
         </button>
       )}
     </div>

@@ -15,5 +15,385 @@
       "continue": "Nastavi istraživanje",
       "account": "Nalog"
     }
+  },
+  "auth": {
+    "messages": {
+      "emailRequired": "Upiši adresu e-pošte.",
+      "emailInvalid": "Upiši ispravnu adresu e-pošte, na primjer ime@primjer.com.",
+      "passwordRequired": "Upiši lozinku.",
+      "passwordTooShort": "Lozinka mora imati najmanje {min} znakova.",
+      "passwordTooLong": "Lozinka može imati najviše {max} znakova.",
+      "passwordLength": "Lozinka mora imati od {min} do {max} znakova.",
+      "signInPassword": "Upiši lozinku (najviše {max} znakova).",
+      "confirmPasswordRequired": "Upiši lozinku još jednom.",
+      "passwordsDiffer": "Lozinke se ne poklapaju.",
+      "parentalConsentRequired": "Potvrdi da si roditelj ili staratelj i prihvati politiku privatnosti.",
+      "invalidCredentials": "Pogrešna e-pošta ili lozinka.",
+      "invalidPassword": "Lozinka nije tačna.",
+      "emailTaken": "Nalog s ovom e-poštom već postoji.",
+      "invalidResetToken": "Ovaj link za novu lozinku nije ispravan ili je istekao. Zatraži novi.",
+      "privacyPolicyOutdated": "Politika privatnosti je promijenjena. Osvježi stranicu i pokušaj ponovo.",
+      "rateLimited": "Previše pokušaja. Sačekaj malo pa pokušaj ponovo.",
+      "rateLimitedSeconds": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# sekundu} few {# sekunde} other {# sekundi}}.",
+      "rateLimitedMinutes": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# minut} other {# minuta}}.",
+      "rateLimitedHours": "Previše pokušaja. Pokušaj ponovo za {count, plural, one {# sat} few {# sata} other {# sati}}.",
+      "invalidInput": "Provjeri unesene podatke i pokušaj ponovo.",
+      "unreachable": "Montelingo trenutno nije dostupan. Provjeri internet vezu i pokušaj ponovo.",
+      "signInAfterSignUp": "Nalog je napravljen, ali prijava nije uspjela. Prijavi se da nastaviš.",
+      "generic": "Nešto nije u redu. Pokušaj ponovo."
+    },
+    "notices": {
+      "passwordUpdated": "Lozinka je promijenjena. Prijavi se ponovo.",
+      "accountDeleted": "Tvoj nalog je obrisan."
+    },
+    "form": {
+      "fixBelow": "{count, plural, one {Ispravi # stvar ispod} other {Ispravi # stvari ispod}}",
+      "retryIn": "Pokušaj ponovo za {time}",
+      "back": "Nazad",
+      "forGrownUps": "Za odrasle",
+      "email": "E-pošta",
+      "password": "Lozinka",
+      "showPassword": "Prikaži lozinku",
+      "passwordHint": "Najmanje {min} znakova."
+    },
+    "signIn": {
+      "pageTitle": "Prijava",
+      "title": "Dobro došli nazad",
+      "lead": "Prijavi se da nastaviš istraživanje.",
+      "forgotPassword": "Zaboravili ste lozinku?",
+      "submit": "Prijavi se",
+      "pending": "Prijavljujem…",
+      "noAccount": "Nemaš nalog?",
+      "signUp": "Napravi nalog"
+    },
+    "signUp": {
+      "pageTitle": "Napravi nalog",
+      "title": "Napravi porodični nalog",
+      "lead": "Čuva napredak, da tvoj istraživač nastavi tamo gdje je stao.",
+      "email": "E-pošta odrasle osobe",
+      "emailHint": "Nikad je ne dijelimo.",
+      "confirmPassword": "Potvrdi lozinku",
+      "showConfirmPassword": "Prikaži potvrđenu lozinku",
+      "consent": "Ja sam roditelj ili staratelj djeteta i prihvatam <link>Politiku privatnosti</link>.",
+      "submit": "Napravi nalog",
+      "pending": "Pravim nalog…",
+      "haveAccount": "Već imaš nalog?",
+      "signIn": "Prijavi se",
+      "goToSignIn": "Idi na prijavu",
+      "signInWithThisAccount": "Prijavi se ovim nalogom"
+    },
+    "forgotPassword": {
+      "pageTitle": "Zaboravljena lozinka?",
+      "title": "Zaboravljena lozinka?",
+      "lead": "Upiši e-poštu koju koristiš za Montelingo i poslaćemo ti link za novu lozinku.",
+      "submit": "Pošalji link",
+      "pending": "Šaljem…",
+      "knowPassword": "Ipak znaš lozinku?",
+      "signIn": "Prijavi se",
+      "sentTitle": "Provjeri e-poštu",
+      "sentBody": "Ako postoji nalog za <strong>{email}</strong>, poslali smo link za novu lozinku. Link radi samo jednom i brzo ističe.",
+      "notArrived": "Nije stiglo? Provjeri neželjenu poštu ili <again>pošalji novi link</again>.",
+      "backToSignIn": "Nazad na prijavu"
+    },
+    "resetPassword": {
+      "pageTitle": "Izaberi novu lozinku",
+      "title": "Izaberi novu lozinku",
+      "lead": "Kad je promijeniš, moraćeš se ponovo prijaviti na svakom uređaju.",
+      "newPassword": "Nova lozinka",
+      "showNewPassword": "Prikaži novu lozinku",
+      "confirmPassword": "Potvrdi novu lozinku",
+      "showConfirmPassword": "Prikaži potvrđenu novu lozinku",
+      "submit": "Promijeni lozinku",
+      "pending": "Mijenjam…"
+    },
+    "invalidLink": {
+      "title": "Ovaj link ne radi",
+      "body": "Linkovi za novu lozinku rade samo jednom i brzo ističu. Zatraži novi link da izabereš novu lozinku.",
+      "requestNew": "Zatraži novi link",
+      "backToSignIn": "Nazad na prijavu"
+    },
+    "signOut": {
+      "label": "Odjavi se",
+      "pending": "Odjavljujem…",
+      "failed": "Odjava nije potvrđena. Pokušaj ponovo.",
+      "confirmTitle": "Odjaviti se iz Montelinga?",
+      "confirmBody": "Napredak je sačuvan na nalogu {email}. Trebaće ti ponovna prijava.",
+      "stay": "Ostani prijavljen",
+      "unsent": "{count, plural, one {Još # rezultat nije sačuvan. Ako se sada odjaviš, biće izgubljen.} few {Još # rezultata nisu sačuvana. Ako se sada odjaviš, biće izgubljena.} other {Još # rezultata nije sačuvano. Ako se sada odjaviš, biće izgubljeno.}}"
+    },
+    "nav": {
+      "label": "Nalog",
+      "signIn": "Prijavi se",
+      "signUp": "Napravi nalog"
+    }
+  },
+  "pageError": {
+    "title": "Stranica se nije otvorila.",
+    "description": "Provjeri internet vezu i pokušaj ponovo.",
+    "retry": "Pokušaj ponovo"
+  },
+  "profile": {
+    "setup": {
+      "pageTitle": "Ko istražuje?",
+      "back": "Nazad",
+      "next": "Dalje",
+      "saving": "Čuvam…",
+      "addPlayer": "Dodaj igrača"
+    },
+    "who": {
+      "title": "Ko istražuje?",
+      "nameLabel": "Ime djeteta",
+      "namePlaceholder": "Upiši ime",
+      "nickname": "Može i nadimak.",
+      "hint": "Ovo vidiš samo ti",
+      "buddy": "Izaberi drugara"
+    },
+    "avatars": {
+      "fox": "Lisica",
+      "bear": "Medo",
+      "bunny": "Zeko",
+      "frog": "Žaba",
+      "owl": "Sova",
+      "cat": "Maca"
+    },
+    "age": {
+      "title": "Koliko godina ima {name}?",
+      "lead": "Izabraćemo riječi i igre po mjeri.",
+      "bands": {
+        "3-4": "Mali istraživač · slike i zvuci",
+        "5-6": "Istraživač · prve riječi",
+        "7": "Veliki istraživač · kratke rečenice"
+      }
+    },
+    "errors": {
+      "noName": "Dodaj ime",
+      "longName": "Ime može imati najviše {max} slova",
+      "noBand": "Odaberi uzrast",
+      "saveFailed": "Nije sačuvano. Pokušaj ponovo."
+    },
+    "ready": {
+      "title": "Spremni za istraživanje!",
+      "firstStop": "Prva stanica: <word>{place}</word>, <word>{region}</word>.",
+      "start": "Krenimo!"
+    },
+    "explorer": {
+      "placeholderName": "Istraživač",
+      "bands": {
+        "3-4": "Mali istraživač · 3–4 godine",
+        "5-6": "Istraživač · 5–6 godina",
+        "7": "Veliki istraživač · 7 godina"
+      }
+    },
+    "players": {
+      "pageTitle": "Ko igra?",
+      "title": "Ko igra?",
+      "nowPlaying": "sada igra",
+      "back": "Nazad",
+      "switchFailed": "Promjena nije uspjela. Pokušaj ponovo.",
+      "cardTitle": "Igrači",
+      "add": "Dodaj",
+      "addLabel": "Dodaj igrača"
+    }
+  },
+  "learner": {
+    "welcomeFrame": {
+      "tagline": "Mali istraživači, velike riječi"
+    },
+    "label": "Navigacija",
+    "back": "Nazad",
+    "home": "Početna"
+  },
+  "map": {
+    "states": {
+      "locked": "zaključano",
+      "available": "otvoreno",
+      "active": "odabrano",
+      "in-progress": "u toku",
+      "completed": "završeno",
+      "loading": "učitava se",
+      "error": "nije učitano"
+    },
+    "nextPlace": "sljedeće mjesto",
+    "neighbours": {
+      "bosnia-herzegovina": "BOSNA I HERCEGOVINA",
+      "serbia": "SRBIJA",
+      "kosovo": "KOSOVO",
+      "albania": "ALBANIJA",
+      "croatia": "HRVATSKA"
+    },
+    "label": "Mapa Crne Gore",
+    "labelRegion": "Mapa Crne Gore, regija {region}",
+    "places": "Mjesta",
+    "lockedRoad": "Put za <word>{id, select, budva {Budvu} podgorica {Podgoricu} coast {Obalu} central {Centralnu Crnu Goru} other {{name}}}</word> još nije otvoren.",
+    "regions": "Regije",
+    "placesDone": "{completed} od {total} mjesta",
+    "stillLocked": "Još zaključano",
+    "nextStop": "Sljedeće mjesto",
+    "open": "Otvori: {place}",
+    "back": "Nazad",
+    "stars": "Zvjezdice",
+    "hearts": "Srca",
+    "sound": "Zvuk",
+    "nav": {
+      "label": "Glavni meni",
+      "map": "Mapa",
+      "words": "Riječi",
+      "prizes": "Nagrade",
+      "me": "Ja"
+    },
+    "notices": {
+      "lockedRegion": "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
+      "lockedPlace": "To mjesto još nije otvoreno. Istražuj otvorena mjesta da stigneš do njega."
+    },
+    "pageTitle": "Mapa",
+    "inRegion": "Regija: <link>{name}</link>",
+    "inPlace": "Mjesto: <link>{name}</link>",
+    "chapters": "Poglavlja",
+    "words": "Riječi",
+    "wordCount": "{count, plural, one {# riječ} few {# riječi} other {# riječi}}",
+    "chapterBadge": {
+      "start": "Počni ovdje",
+      "allDone": "Sve urađeno",
+      "someDone": "{done} od {total} urađeno"
+    },
+    "games": "Igre",
+    "lessonAndGames": "{chapter}: lekcija i igre",
+    "gamesNotLoaded": "Igre se nisu učitale.",
+    "gameStates": {
+      "locked": "Prvo pogledaj lekciju",
+      "available": "Spremno za igru",
+      "completed": "Završeno"
+    },
+    "lessonStates": {
+      "todo": "Počni ovdje",
+      "done": "Urađeno",
+      "unknown": "Pogledaj"
+    },
+    "levelCard": {
+      "placeOf": "<word>{region}</word> · mjesto {order}",
+      "close": "Zatvori",
+      "go": "Kreni!",
+      "stars": "Zvjezdice: {stars} od {total}",
+      "starsNotLoaded": "Zvjezdice: nije učitano"
+    },
+    "save": {
+      "failed": "Ovo još nije sačuvano.",
+      "saving": "Čuvam…",
+      "saved": "Sačuvano!",
+      "retry": "Pokušaj ponovo"
+    },
+    "heartsEarned": "{count, plural, one {+# srce} other {+# srca}}",
+    "nextActivity": "Sljedeće",
+    "progressError": {
+      "places": "Mjesta se nisu učitala. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "page": "Stranica se nije učitala do kraja. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "words": "Riječi se nisu učitale. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "retry": "Pokušaj ponovo",
+      "stillNotLoaded": "Još se nije učitalo. Pokušaj ponovo za trenutak."
+    },
+    "wordsScreen": {
+      "pageTitle": "Moje riječi",
+      "title": "Moje riječi",
+      "total": "Riječi: {count}",
+      "practice": "Vježbaj",
+      "noWordsTitle": "Još nemaš riječi",
+      "noWordsBody": "Pogledaj prvu lekciju i riječi će stići ovdje.",
+      "toMap": "Na mapu",
+      "nextPlace": "Sljedeće mjesto: <word>{place}</word> · još {count, plural, one {# riječ} few {# riječi} other {# riječi}}"
+    },
+    "me": {
+      "pageTitle": "Ja",
+      "switchPlayer": "Promijeni igrača",
+      "grownUps": "Za roditelje",
+      "tiles": {
+        "stars": {
+          "label": "Zvjezdice",
+          "caption": "zvjezdice"
+        },
+        "hearts": {
+          "label": "Srca",
+          "caption": "srca"
+        },
+        "words": {
+          "label": "Riječi",
+          "caption": "riječi"
+        },
+        "stickers": {
+          "label": "Naljepnice",
+          "caption": "naljepnice"
+        }
+      }
+    },
+    "prizes": {
+      "pageTitle": "Moje nagrade",
+      "title": "Moje nagrade",
+      "earned": "<place>{name}</place><hidden>, osvojena</hidden>",
+      "notEarned": "<place>{name}</place><hidden>, još nije osvojena</hidden>",
+      "locked": "<place>{name}</place><hidden> (zaključano)</hidden>",
+      "hidden": "{count, plural, one {# naljepnica se krije u oblacima} few {# naljepnice se kriju u oblacima} other {# naljepnica se krije u oblacima}}"
+    }
+  },
+  "common": {
+    "loading": "Učitavam…",
+    "notLoaded": "nije učitano",
+    "pageLoading": "Učitava se…",
+    "count": "{label}: {value}"
+  },
+  "activities": {
+    "lesson": "Lekcija",
+    "memory": "Memorija",
+    "match": "Spoji riječi",
+    "spell": "Sastavi riječi"
+  },
+  "games": {
+    "backToPlace": "Nazad na mjesto",
+    "backToWords": "Nazad na riječi",
+    "playAgain": "Igraj ponovo",
+    "roadOpen": "Otvorio se put!",
+    "bravo": "Bravo!",
+    "bravoName": "Bravo, {name}!",
+    "newSticker": "Nova naljepnica",
+    "stars": "{count, plural, one {+# zvjezdica} few {+# zvjezdice} other {+# zvjezdica}}",
+    "wordsLearned": "Sad znaš još {count, plural, one {# novu riječ} few {# nove riječi} other {# novih riječi}}.",
+    "practiceTitle": "Vježbaj: {game}",
+    "gameTitle": "{game}: <word>{chapter}</word>",
+    "unavailable": {
+      "locked": "Prvo pogledaj lekciju. Onda možeš igrati.",
+      "watchLesson": "Pogledaj lekciju",
+      "notLoaded": "Ova igra se nije učitala. Nešto nije u redu kod nas.",
+      "noPictures": "Slike za ovu igru stižu uskoro.",
+      "tooFewWords": "Nauči još riječi pa se vrati!"
+    },
+    "allPairs": "Svi parovi su pronađeni!",
+    "allWords": "Sve riječi su pronađene!",
+    "pageTitle": "{game}: {chapter}",
+    "right": "Tačno!",
+    "tryAgain": "Pokušaj ponovo.",
+    "memory": {
+      "cardDown": "karta {position}, licem dolje",
+      "cardFound": "<word>{text}</word>, par pronađen",
+      "pairsFound": "{found} od {total, plural, one {# para} few {# para} other {# parova}}"
+    },
+    "match": {
+      "board": "Spoji riječ i sliku",
+      "prompt": "Koja riječ ide uz sliku?",
+      "round": "Slika {index} od {count}"
+    },
+    "spell": {
+      "board": "Sastavi riječ za sliku",
+      "round": "Riječ {index} od {count}",
+      "solved": "Tačno! <word>{text}</word>",
+      "allSpelled": "Sve riječi su složene!"
+    }
+  },
+  "lesson": {
+    "done": "Sad je vrijeme za igru!",
+    "play": "Igraj!",
+    "watchAgain": "Pogledaj ponovo",
+    "readAloud": "Pročitajte djetetu svaku riječ naglas.",
+    "start": "Počni",
+    "pause": "Pauza",
+    "resume": "Nastavi",
+    "position": "<word>{text}</word>, {index} od {count}"
   }
 }

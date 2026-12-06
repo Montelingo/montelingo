@@ -8,7 +8,6 @@ export {
   type Avatar,
   AVATARS,
   PLACEHOLDER_EXPLORER,
-  PLACEHOLDER_EXPLORER_NAME,
   avatarSrc,
   type Explorer,
   type Profile,

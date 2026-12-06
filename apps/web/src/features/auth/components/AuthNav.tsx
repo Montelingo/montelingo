@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/cn";
 
@@ -17,10 +18,11 @@ type AuthNavProps = {
 // signed-in user they are signed out and could leave a live session behind on
 // a shared device, and not an email nobody has verified.
 export function AuthNav({ state }: AuthNavProps) {
+  const t = useTranslations("auth.nav");
   switch (state.status) {
     case "signed-in":
       return (
-        <nav aria-label="Account">
+        <nav aria-label={t("label")}>
           <ul className="flex items-center gap-4">
             <li className="min-w-0">
               <Link
@@ -43,14 +45,14 @@ export function AuthNav({ state }: AuthNavProps) {
       );
     case "signed-out":
       return (
-        <nav aria-label="Account">
+        <nav aria-label={t("label")}>
           <ul className="flex items-center gap-4">
             <li>
               <Link
                 href={SIGN_IN_PATH}
                 className={cn(linkClassName, "text-sm")}
               >
-                Sign in
+                {t("signIn")}
               </Link>
             </li>
             <li>
@@ -58,7 +60,7 @@ export function AuthNav({ state }: AuthNavProps) {
                 href={SIGN_UP_PATH}
                 className="inline-flex items-center justify-center rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
-                Sign up
+                {t("signUp")}
               </Link>
             </li>
           </ul>
@@ -66,7 +68,7 @@ export function AuthNav({ state }: AuthNavProps) {
       );
     case "unavailable":
       return (
-        <nav aria-label="Account">
+        <nav aria-label={t("label")}>
           <SignOutButton />
         </nav>
       );

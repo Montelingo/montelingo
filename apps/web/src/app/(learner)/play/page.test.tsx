@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
-import PlayPage, { metadata } from "./page";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import PlayPage, { generateMetadata } from "./page";
 import { errorResponse, serveApi } from "./test-api";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loaders run, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -68,8 +75,8 @@ afterEach(() => {
 });
 
 describe("PlayPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Mapa");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Mapa");
   });
 
   it("shows the three regions in order, with only the coast open for a new account", async () => {
@@ -94,7 +101,7 @@ describe("PlayPage", () => {
 
     expect(
       screen.getByText(
-        "That region isn’t open yet. Keep exploring the open places to reach it.",
+        "Ta regija još nije otvorena. Istražuj otvorena mjesta da stigneš do nje.",
       ),
     ).toBeVisible();
   });
@@ -121,7 +128,7 @@ describe("PlayPage", () => {
       screen.getByRole("link", { name: "Obala, nije učitano" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getByRole("button", { name: "Try again" }),
+      screen.getByRole("button", { name: "Pokušaj ponovo" }),
     ).toBeInTheDocument();
   });
 

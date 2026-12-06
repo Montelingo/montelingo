@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,16 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+import { stubAudio } from "@/lib/test-audio";
+
 import { serveApi } from "../../../../test-api";
 import MemoryPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real gate runs, over the fake API in play/test-api.ts. With Podgorica
 // open, its chapters are: "Kod kuće" (memory completed, no pictures),
@@ -118,7 +126,10 @@ describe("MemoryPage", () => {
     await renderPage("podgorica-vegetables");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Memory: Povrće i ručak" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Memorija: Povrće i ručak",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Memorija" })).toBeInTheDocument();
     // Six pairs, dealt face down from the chapter's ten pictures.
@@ -127,6 +138,26 @@ describe("MemoryPage", () => {
     ).toHaveLength(12);
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
+  });
+
+  it("plays a found pair's recording, which the chapter's words carry (#407)", async () => {
+    const audio = stubAudio();
+    await renderPage("podgorica-vegetables");
+    const [first, second] = screen.getAllByRole("button", {
+      name: /^karta \d+/,
+    });
+
+    if (first === undefined || second === undefined) {
+      throw new Error("no cards");
+    }
+
+    fireEvent.click(first);
+    fireEvent.click(second);
+
+    const number = /riječ (\d+)/
+      .exec(first.textContent ?? "")?.[1]
+      ?.padStart(4, "0");
+    expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
 
   it("leads on from Bravo! to the chapter's Match, which the server opened (#372)", async () => {
@@ -181,13 +212,13 @@ describe("MemoryPage", () => {
     await renderPage("podgorica-kitchen");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Memory: U kuhinji" }),
+      screen.getByRole("heading", { level: 1, name: "Memorija: U kuhinji" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("First watch the lesson. Then you can play."),
+      screen.getByText("Prvo pogledaj lekciju. Onda možeš igrati."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Watch the lesson" }),
+      screen.getByRole("link", { name: "Pogledaj lekciju" }),
     ).toHaveAttribute(
       "href",
       "/play/central/podgorica/podgorica-kitchen/lesson",
@@ -205,12 +236,10 @@ describe("MemoryPage", () => {
     await renderPage("podgorica-vegetables");
 
     expect(
-      screen.getByText(
-        "This game didn’t load. Something went wrong on our side.",
-      ),
+      screen.getByText("Ova igra se nije učitala. Nešto nije u redu kod nas."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the place" }),
+      screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", "/play/central/podgorica");
     expect(
       screen.queryByRole("group", { name: "Memorija" }),
@@ -221,10 +250,10 @@ describe("MemoryPage", () => {
     await renderPage("podgorica-home");
 
     expect(
-      screen.getByText("This game’s pictures are coming soon."),
+      screen.getByText("Slike za ovu igru stižu uskoro."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the place" }),
+      screen.getByRole("link", { name: "Nazad na mjesto" }),
     ).toHaveAttribute("href", "/play/central/podgorica");
     expect(
       screen.queryByRole("group", { name: "Memorija" }),
@@ -314,7 +343,7 @@ describe("generateMetadata", () => {
   it("titles the page with the game and the chapter", async () => {
     await expect(
       generateMetadata(pageProps("central", "podgorica", "podgorica-home")),
-    ).resolves.toEqual({ title: "Memory: Kod kuće" });
+    ).resolves.toEqual({ title: "Memorija: Kod kuće" });
   });
 
   it("renders the not-found page for an unknown chapter", async () => {

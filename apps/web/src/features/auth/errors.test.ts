@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   type ApiFieldMap,
-  authErrorMessages,
   deleteAccountFields,
   passwordResetConfirmFields,
   passwordResetRequestFields,
@@ -12,7 +11,13 @@ import {
   signUpFields,
   toAuthFormError,
 } from "./errors";
-import { validationMessages } from "./model/messages";
+import {
+  authErrorMessages,
+  testAuthTranslate,
+  validationMessages,
+} from "./testing";
+
+const t = testAuthTranslate();
 
 const NOW = new Date("2026-10-08T12:00:00Z");
 
@@ -64,6 +69,7 @@ describe("toAuthFormError", () => {
     it("shows a form-level message", () => {
       expect(
         toAuthFormError(makeApiError(401, "invalid_credentials"), {
+          t,
           fields: signInFields,
         }),
       ).toEqual({
@@ -80,6 +86,7 @@ describe("toAuthFormError", () => {
     it("shows the message on the password field when the form has one", () => {
       expect(
         toAuthFormError(makeApiError(403, "invalid_password"), {
+          t,
           fields: deleteAccountFields,
         }),
       ).toMatchObject({
@@ -91,7 +98,7 @@ describe("toAuthFormError", () => {
 
     it("shows it on the form otherwise", () => {
       expect(
-        toAuthFormError(makeApiError(403, "invalid_password")),
+        toAuthFormError(makeApiError(403, "invalid_password"), { t }),
       ).toMatchObject({
         formError: authErrorMessages.invalidPassword,
         fieldErrors: {},
@@ -103,6 +110,7 @@ describe("toAuthFormError", () => {
     it("shows the message on the email field when the form has one", () => {
       expect(
         toAuthFormError(makeApiError(409, "email_taken"), {
+          t,
           fields: signUpFields,
         }),
       ).toEqual({
@@ -117,6 +125,7 @@ describe("toAuthFormError", () => {
     it("shows the message on the form when the form has no email field", () => {
       expect(
         toAuthFormError(makeApiError(409, "email_taken"), {
+          t,
           fields: passwordResetConfirmFields,
         }),
       ).toMatchObject({
@@ -127,7 +136,9 @@ describe("toAuthFormError", () => {
     });
 
     it("shows the message on the form when no fields are given", () => {
-      expect(toAuthFormError(makeApiError(409, "email_taken"))).toMatchObject({
+      expect(
+        toAuthFormError(makeApiError(409, "email_taken"), { t }),
+      ).toMatchObject({
         formError: authErrorMessages.emailTaken,
         fieldErrors: {},
       });
@@ -138,6 +149,7 @@ describe("toAuthFormError", () => {
     it("shows a form-level message", () => {
       expect(
         toAuthFormError(makeApiError(400, "invalid_reset_token"), {
+          t,
           fields: passwordResetConfirmFields,
         }),
       ).toEqual({
@@ -154,6 +166,7 @@ describe("toAuthFormError", () => {
     it("asks for a reload, on the form", () => {
       expect(
         toAuthFormError(makeApiError(409, "privacy_policy_outdated"), {
+          t,
           fields: signUpFields,
         }),
       ).toEqual({
@@ -191,6 +204,7 @@ describe("toAuthFormError", () => {
       (retryAfter, seconds, wait) => {
         expect(
           toAuthFormError(rateLimitedError(retryAfter), {
+            t,
             fields: signInFields,
             now: NOW,
           }),
@@ -207,6 +221,7 @@ describe("toAuthFormError", () => {
     it("reads an HTTP-date Retry-After relative to now", () => {
       expect(
         toAuthFormError(rateLimitedError("Thu, 08 Oct 2026 12:00:45 GMT"), {
+          t,
           now: NOW,
         }),
       ).toMatchObject({
@@ -218,6 +233,7 @@ describe("toAuthFormError", () => {
     it("rounds a partial second of an HTTP-date up", () => {
       expect(
         toAuthFormError(rateLimitedError("Thu, 08 Oct 2026 12:00:45 GMT"), {
+          t,
           now: new Date("2026-10-08T12:00:00.250Z"),
         }),
       ).toMatchObject({ retryAfterSeconds: 45 });
@@ -226,6 +242,7 @@ describe("toAuthFormError", () => {
     it("reads an HTTP-date in the past as no wait, with the generic message", () => {
       expect(
         toAuthFormError(rateLimitedError("Thu, 08 Oct 2026 11:59:00 GMT"), {
+          t,
           now: NOW,
         }),
       ).toMatchObject({
@@ -236,7 +253,7 @@ describe("toAuthFormError", () => {
 
     it("shows the generic message for Retry-After 0", () => {
       expect(
-        toAuthFormError(rateLimitedError("0"), { now: NOW }),
+        toAuthFormError(rateLimitedError("0"), { t, now: NOW }),
       ).toMatchObject({
         formError: authErrorMessages.rateLimited,
         retryAfterSeconds: 0,
@@ -256,6 +273,7 @@ describe("toAuthFormError", () => {
       (_case, retryAfter) => {
         expect(
           toAuthFormError(rateLimitedError(retryAfter), {
+            t,
             fields: signInFields,
             now: NOW,
           }),
@@ -274,6 +292,7 @@ describe("toAuthFormError", () => {
     it("shows our own copy on mapped fields, not the API's message", () => {
       expect(
         toAuthFormError(validationError("email", "password"), {
+          t,
           fields: signUpFields,
         }),
       ).toEqual({
@@ -291,6 +310,7 @@ describe("toAuthFormError", () => {
     it("maps parental_consent onto the consent checkbox", () => {
       expect(
         toAuthFormError(validationError("parental_consent"), {
+          t,
           fields: signUpFields,
         }),
       ).toMatchObject({
@@ -304,6 +324,7 @@ describe("toAuthFormError", () => {
     it("maps new_password onto the newPassword field", () => {
       expect(
         toAuthFormError(validationError("new_password"), {
+          t,
           fields: passwordResetConfirmFields,
         }),
       ).toMatchObject({
@@ -315,6 +336,7 @@ describe("toAuthFormError", () => {
     it("maps email on the password reset request form", () => {
       expect(
         toAuthFormError(validationError("email"), {
+          t,
           fields: passwordResetRequestFields,
         }),
       ).toMatchObject({
@@ -329,7 +351,7 @@ describe("toAuthFormError", () => {
       ["a field-less detail", null],
     ])("shows a form-level message for %s", (_case, field) => {
       expect(
-        toAuthFormError(validationError(field), { fields: signInFields }),
+        toAuthFormError(validationError(field), { t, fields: signInFields }),
       ).toEqual({
         code: "validation_error",
         formError: authErrorMessages.invalidInput,
@@ -341,7 +363,10 @@ describe("toAuthFormError", () => {
 
     it("shows the sign-in password copy, not the sign-up length rule", () => {
       expect(
-        toAuthFormError(validationError("password"), { fields: signInFields }),
+        toAuthFormError(validationError("password"), {
+          t,
+          fields: signInFields,
+        }),
       ).toMatchObject({
         formError: null,
         fieldErrors: { password: validationMessages.signInPassword },
@@ -350,20 +375,21 @@ describe("toAuthFormError", () => {
 
     it("shows the copy a custom field map gives", () => {
       const fields: ApiFieldMap<"nickname"> = {
-        nickname: { field: "nickname", message: "Pick another nickname." },
+        nickname: { field: "nickname", message: "emailTaken" },
       };
 
       expect(
-        toAuthFormError(validationError("nickname"), { fields }),
+        toAuthFormError(validationError("nickname"), { t, fields }),
       ).toMatchObject({
         formError: null,
-        fieldErrors: { nickname: "Pick another nickname." },
+        fieldErrors: { nickname: authErrorMessages.emailTaken },
       });
     });
 
     it("shows mapped and unmapped details together", () => {
       expect(
         toAuthFormError(validationError("email", "nickname"), {
+          t,
           fields: signInFields,
         }),
       ).toMatchObject({
@@ -374,21 +400,22 @@ describe("toAuthFormError", () => {
 
     it("keeps the first message when two details land on one field", () => {
       const fields: ApiFieldMap<"secret"> = {
-        password: { field: "secret", message: "First." },
-        email: { field: "secret", message: "Second." },
+        password: { field: "secret", message: "signInPassword" },
+        email: { field: "secret", message: "emailInvalid" },
       };
 
       expect(
-        toAuthFormError(validationError("password", "email"), { fields }),
+        toAuthFormError(validationError("password", "email"), { t, fields }),
       ).toMatchObject({
         formError: null,
-        fieldErrors: { secret: "First." },
+        fieldErrors: { secret: validationMessages.signInPassword },
       });
     });
 
     it("treats a token detail as an invalid reset link", () => {
       expect(
         toAuthFormError(validationError("new_password", "token"), {
+          t,
           fields: passwordResetConfirmFields,
         }),
       ).toEqual({
@@ -406,6 +433,7 @@ describe("toAuthFormError", () => {
     ])("shows a form-level message when details are %s", (_case, details) => {
       expect(
         toAuthFormError(makeApiError(422, "validation_error", { details }), {
+          t,
           fields: signInFields,
         }),
       ).toEqual({
@@ -421,7 +449,7 @@ describe("toAuthFormError", () => {
   describe("other API errors", () => {
     it("shows the unreachable message for service_unavailable", () => {
       expect(
-        toAuthFormError(makeApiError(503, "service_unavailable")),
+        toAuthFormError(makeApiError(503, "service_unavailable"), { t }),
       ).toMatchObject({
         code: "service_unavailable",
         formError: authErrorMessages.unreachable,
@@ -435,7 +463,7 @@ describe("toAuthFormError", () => {
     ])(
       "shows the generic message for %i %s, keeping the code",
       (status, code) => {
-        expect(toAuthFormError(makeApiError(status, code))).toEqual({
+        expect(toAuthFormError(makeApiError(status, code), { t })).toEqual({
           code,
           formError: authErrorMessages.generic,
           fieldErrors: {},
@@ -451,6 +479,7 @@ describe("toAuthFormError", () => {
       expect(
         toAuthFormError(
           makeApiError(401, "invalid_credentials", { requestId: "req-abc" }),
+          { t },
         ),
       ).toMatchObject({ requestId: "req-abc" });
     });
@@ -459,6 +488,7 @@ describe("toAuthFormError", () => {
       expect(
         toAuthFormError(
           makeApiError(401, "invalid_credentials", { requestId: "" }),
+          { t },
         ),
       ).toMatchObject({ requestId: null });
     });
@@ -469,6 +499,7 @@ describe("toAuthFormError", () => {
       expect(
         toAuthFormError(
           new ApiNetworkError({ cause: new TypeError("fetch failed") }),
+          { t },
         ),
       ).toEqual({
         code: "network_error",
@@ -487,7 +518,7 @@ describe("toAuthFormError", () => {
       ["undefined", undefined],
       ["null", null],
     ])("reads %s as an unexpected error", (_case, error) => {
-      expect(toAuthFormError(error)).toEqual({
+      expect(toAuthFormError(error, { t })).toEqual({
         code: "unexpected_error",
         formError: authErrorMessages.generic,
         fieldErrors: {},
@@ -507,7 +538,7 @@ describe("toAuthFormError", () => {
       });
 
       expect(
-        toAuthFormError(error, { fields: signUpFields, now: NOW }),
+        toAuthFormError(error, { t, fields: signUpFields, now: NOW }),
       ).toEqual({
         code: "sign_in_after_sign_up_failed",
         formError: authErrorMessages.signInAfterSignUp,
@@ -522,7 +553,7 @@ describe("toAuthFormError", () => {
         cause: rateLimitedError("Thu, 08 Oct 2026 12:01:00 GMT"),
       });
 
-      expect(toAuthFormError(error, { now: NOW })).toMatchObject({
+      expect(toAuthFormError(error, { t, now: NOW })).toMatchObject({
         retryAfterSeconds: 60,
       });
     });
@@ -532,7 +563,7 @@ describe("toAuthFormError", () => {
         cause: validationError("email"),
       });
 
-      expect(toAuthFormError(error, { fields: signUpFields })).toEqual({
+      expect(toAuthFormError(error, { t, fields: signUpFields })).toEqual({
         code: "sign_in_after_sign_up_failed",
         formError: authErrorMessages.signInAfterSignUp,
         fieldErrors: {},
@@ -546,7 +577,7 @@ describe("toAuthFormError", () => {
         cause: new TypeError("fetch failed"),
       });
 
-      expect(toAuthFormError(error)).toMatchObject({
+      expect(toAuthFormError(error, { t })).toMatchObject({
         code: "sign_in_after_sign_up_failed",
         requestId: null,
       });

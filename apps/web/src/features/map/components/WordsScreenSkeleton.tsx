@@ -2,7 +2,7 @@ import { SkeletonScreen } from "@/components/ui/SkeletonScreen";
 
 // Stands in for WordsScreen while /play/words loads: the cream page, with
 // blocks where the heading and badge, one place's name and its row of word
-// cards, and the bottom nav will be. `data-map-screen` drops LearnerShell's
+// cards will be. The bottom nav (TabBar) stays on screen over it. `data-map-screen` drops LearnerShell's
 // Back and Home bar here too, as on the screen itself.
 export function WordsScreenSkeleton() {
   return (
@@ -24,7 +24,6 @@ export function WordsScreenSkeleton() {
               ))}
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-24 rounded-t-kid-lg bg-white lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-bottom-nav lg:-translate-x-1/2 lg:rounded-kid-lg" />
         </div>
       </SkeletonScreen>
     </div>

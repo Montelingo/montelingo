@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { cn } from "@/lib/cn";
@@ -10,6 +11,7 @@ import {
   type Avatar,
 } from "../model/profile";
 import type { SetupState } from "../model/setup";
+import { SetupErrorText } from "./SetupErrorText";
 import { CHOICE, CHOICE_PICKED } from "./setup-styles";
 
 // Each band's picture on its card, as in Figma A6.
@@ -28,6 +30,7 @@ type AgeStepProps = {
 // Figma A6 "How old is {name}?": three cards, one of which must be picked.
 // The fields only; ProfileSetup's form owns Next.
 export function AgeStep({ state, onBandPick, headingRef }: AgeStepProps) {
+  const t = useTranslations("profile");
   const headingId = useId();
   const errorId = useId();
   const hasError = state.error !== null;
@@ -41,11 +44,9 @@ export function AgeStep({ state, onBandPick, headingRef }: AgeStepProps) {
           tabIndex={-1}
           className="break-words text-4xl font-semibold text-kid-ink outline-none"
         >
-          Koliko godina ima {state.name.trim()}?
+          {t("age.title", { name: state.name.trim() })}
         </h1>
-        <p className="text-lg font-medium text-kid-muted">
-          Izabraćemo riječi i igre po mjeri.
-        </p>
+        <p className="text-lg font-medium text-kid-muted">{t("age.lead")}</p>
       </div>
       <div
         role="radiogroup"
@@ -53,7 +54,7 @@ export function AgeStep({ state, onBandPick, headingRef }: AgeStepProps) {
         aria-describedby={hasError ? errorId : undefined}
         className="flex flex-col gap-4"
       >
-        {AGE_BANDS.map(({ id, label, title, detail }) => {
+        {AGE_BANDS.map(({ id, label }) => {
           const picked = state.ageBand === id;
           return (
             <label
@@ -83,17 +84,15 @@ export function AgeStep({ state, onBandPick, headingRef }: AgeStepProps) {
                   {label}
                 </span>
                 <span className="text-base font-medium text-kid-ink">
-                  {title} · {detail}
+                  {t(`age.bands.${id}`)}
                 </span>
               </span>
             </label>
           );
         })}
       </div>
-      {hasError ? (
-        <p id={errorId} className="text-base font-semibold text-red-700">
-          {state.error}
-        </p>
+      {state.error !== null ? (
+        <SetupErrorText id={errorId} error={state.error} />
       ) : null}
     </>
   );

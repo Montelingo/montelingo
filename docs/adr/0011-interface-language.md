@@ -16,7 +16,7 @@ These facts from the code shape the decisions below:
 - **Almost every page already reads cookies.** `/play` pages check the session with `getCurrentUser()` (`GET /auth/me`). The site header (on `/privatnost` and the password reset pages) and the sign-in and sign-up pages call `getAuthState()`. So every page is rendered per request, except the prerendered `/play/offline`. The proxy only checks that a session cookie exists.
 - **The API sends three emails, all in Montenegrin:** the password reset (`auth/templates.py`), and the account-deleted and inactivity-warning emails of ADR 0008 (`account/templates.py`). They are the only text the API writes for a person to read.
 - **Consent records the policy version** (ADR 0008). The policy text is `features/privacy/content/<version>.mdx`.
-- **Some messages name a place in a Montenegrin case** (#373: "Prvo završi Budvu."). The accusative forms come from a small table keyed by content id.
+- **Some messages name a place in a Montenegrin case** (#373: "Put za Centralnu Crnu Goru još nije otvoren."). The accusative forms come from a small table keyed by content id.
 - **`/play/offline` is prerendered at build time** and renders from the device's storage (ADR 0010). It cannot read a cookie on the server.
 
 ## Decisions

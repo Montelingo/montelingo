@@ -1,10 +1,12 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { cn } from "@/lib/cn";
 
 import { AVATARS, type Avatar, avatarSrc } from "../model/profile";
 import type { SetupState } from "../model/setup";
+import { SetupErrorText } from "./SetupErrorText";
 import { CHOICE, CHOICE_PICKED } from "./setup-styles";
 
 type WhoStepProps = {
@@ -24,6 +26,7 @@ export function WhoStep({
   onAvatarPick,
   headingRef,
 }: WhoStepProps) {
+  const t = useTranslations("profile");
   const nameId = useId();
   const nicknameId = useId();
   const hintId = useId();
@@ -37,18 +40,18 @@ export function WhoStep({
         tabIndex={-1}
         className="text-4xl font-semibold text-kid-ink outline-none"
       >
-        Ko istražuje?
+        {t("who.title")}
       </h1>
       <div className="flex flex-col gap-2">
         <label htmlFor={nameId} className="text-lg font-semibold text-kid-ink">
-          Ime djeteta
+          {t("who.nameLabel")}
         </label>
         <input
           id={nameId}
           name="name"
           value={state.name}
           onChange={(event) => onNameChange(event.target.value)}
-          placeholder="Upiši ime"
+          placeholder={t("who.namePlaceholder")}
           autoComplete="off"
           aria-invalid={hasError}
           aria-describedby={
@@ -61,24 +64,22 @@ export function WhoStep({
             hasError ? "border-red-500 bg-red-50" : "border-kid-ink bg-white",
           )}
         />
-        {hasError ? (
-          <p id={errorId} className="text-base font-semibold text-red-700">
-            {state.error}
-          </p>
+        {state.error !== null ? (
+          <SetupErrorText id={errorId} error={state.error} />
         ) : null}
         <p id={nicknameId} className="text-base font-medium text-kid-muted">
-          Može i nadimak.
+          {t("who.nickname")}
         </p>
         <p id={hintId} className="text-sm font-medium text-kid-muted">
-          Ovo vidiš samo ti
+          {t("who.hint")}
         </p>
       </div>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-lg font-semibold text-kid-ink">
-          Izaberi drugara
+          {t("who.buddy")}
         </legend>
         <div className="grid grid-cols-3 gap-4">
-          {AVATARS.map(({ id, label }) => {
+          {AVATARS.map((id) => {
             const picked = state.avatar === id;
             return (
               <label
@@ -98,7 +99,7 @@ export function WhoStep({
                 />
                 <Image
                   src={avatarSrc(id)}
-                  alt={label}
+                  alt={t(`avatars.${id}`)}
                   width={80}
                   height={80}
                   unoptimized

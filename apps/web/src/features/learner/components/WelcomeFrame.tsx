@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { avatarSrc, PLACEHOLDER_EXPLORER } from "@/features/profile/edge";
@@ -16,6 +17,7 @@ type WelcomeFrameProps = {
 // wide, and the cream panel on the right, which scrolls on a short screen.
 // Fills the screen above whatever is under it.
 export function WelcomeFrame({ art, children }: WelcomeFrameProps) {
+  const t = useTranslations("learner.welcomeFrame");
   return (
     <div
       className={cn(
@@ -41,7 +43,7 @@ export function WelcomeFrame({ art, children }: WelcomeFrameProps) {
               Montelingo
             </span>
             <span className="text-sm font-medium text-kid-ink">
-              Mali istraživači, velike riječi
+              {t("tagline")}
             </span>
           </span>
         </div>

@@ -1,6 +1,6 @@
 import { type ApiClient, createApiClient } from "@app/api-client";
 import type * as Navigation from "next/navigation";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -12,8 +12,15 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import { serveApi } from "../../../test-api";
-import PracticeMemoryPage, { metadata } from "./page";
+import PracticeMemoryPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(),
+);
 
 // The real loader runs, over the fake API in play/test-api.ts. With Podgorica
 // open, the child has learned Budva's "Na plaži" and Podgorica's "Povrće i
@@ -79,15 +86,15 @@ function calledPaths() {
 }
 
 describe("PracticeMemoryPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Vježbaj: Memory");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Vježbaj: Memorija");
   });
 
   it("deals the memory game from the learned words, and reads no progress", async () => {
     await renderPage();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memory" }),
+      screen.getByRole("heading", { level: 1, name: "Vježbaj: Memorija" }),
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole("button", { name: /^karta \d+, licem dolje$/ }),
@@ -117,9 +124,7 @@ describe("PracticeMemoryPage", () => {
     await renderPage();
 
     expect(
-      screen.getByText(
-        "This game didn’t load. Something went wrong on our side.",
-      ),
+      screen.getByText("Ova igra se nije učitala. Nešto nije u redu kod nas."),
     ).toBeInTheDocument();
   });
 

@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import { heartsText } from "../model/hearts";
 import { ChromeIcon } from "./ChromeIcon";
 
 // Screen readers speak what changes in a live region, not what it held when
@@ -14,6 +14,7 @@ const ANNOUNCE_DELAY_MS = 100;
 // may appear after the screen does. Nothing shows when no heart was earned:
 // the child is never told about the daily cap.
 export function HeartNotice() {
+  const t = useTranslations("map");
   const [isAnnounced, setIsAnnounced] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(
@@ -23,7 +24,7 @@ export function HeartNotice() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const text = heartsText(1);
+  const text = t("heartsEarned", { count: 1 });
   return (
     <div className="flex w-full justify-center">
       <p

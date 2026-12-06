@@ -6,7 +6,7 @@ import { fredoka } from "@/lib/fonts";
 import { currentRegion, type MapData } from "../model/map-view";
 import type { MapNotice } from "../model/notices";
 import { LevelCard } from "./LevelCard";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { MapSidePanel } from "./MapSidePanel";
 import { MapTopBar } from "./MapTopBar";
 import { NextStopCard } from "./NextStopCard";
@@ -31,8 +31,9 @@ type MapScreenProps = MapData & {
 // The frame MapHome and RegionScreen share (Figma "TM1" and "M1"): the top
 // bar, the side panel on the right from 1024px wide (on a window too short
 // for it, scrolling on its own by wheel or touch, with no scrollbar drawn over
-// the map), and the bottom nav (with the next stop above it, below
-// 1024px and on a screen tall enough), around the map's frame: the space
+// the map), and the room for the bottom nav, which TabBar draws over it
+// (with the next stop above it, below 1024px and on a screen tall enough),
+// around the map's frame: the space
 // they leave free, where the map fits the country or region whole. The rest
 // of the map's art spills past the frame under them, to the screen's edges,
 // and nothing scrolls. `data-map-screen` tells LearnerShell to drop its own
@@ -93,7 +94,7 @@ export function MapScreen({
             <NextStopCard place={nextPlace} />
           </div>
         ) : null}
-        <MapBottomNav current="map" />
+        <BottomNavRoom />
       </div>
       <LevelCard regions={regions} places={places} />
     </section>

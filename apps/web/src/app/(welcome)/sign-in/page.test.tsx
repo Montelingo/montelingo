@@ -1,11 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { AuthState, CurrentUser } from "@/features/auth";
 
+import { renderWithIntl as render } from "@/i18n/testing";
+
 import WelcomeLayout from "../layout";
-import SignInPage, { metadata } from "./page";
+
+import SignInPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+const intl = vi.hoisted(() => ({ locale: "me" as "me" | "en" }));
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(() => intl.locale),
+);
 
 const { getAuthState } = vi.hoisted(() => ({
   getAuthState: vi.fn<() => Promise<AuthState>>(),
@@ -43,8 +52,17 @@ beforeEach(() => {
 });
 
 describe("SignInPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Prijava");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Prijava");
+  });
+
+  it("is titled in English when the interface is", async () => {
+    intl.locale = "en";
+    try {
+      expect((await generateMetadata()).title).toBe("Sign in");
+    } finally {
+      intl.locale = "me";
+    }
   });
 
   it("shows the form to a signed-out visitor, keeping the destination", async () => {

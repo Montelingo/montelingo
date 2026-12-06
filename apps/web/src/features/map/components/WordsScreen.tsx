@@ -1,21 +1,22 @@
 import { LanguageIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
 import { PLAY_PATH } from "@/features/auth/edge";
 import { type Avatar, avatarSrc } from "@/features/profile/edge";
+import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import { CONTENT_LANG } from "../model/content";
 import { practicePath } from "../model/paths";
 import type { PracticeGameId } from "../model/progress";
-import { type WordsData, wordCount } from "../model/words";
+import type { WordsData } from "../model/words";
 import { ChromeIcon } from "./ChromeIcon";
 import { GAME_ART } from "./GamesArea";
-import { MapBottomNav } from "./MapBottomNav";
+import { BottomNavRoom } from "./MapBottomNav";
 import { PlaceWords } from "./PlaceWords";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
@@ -26,6 +27,7 @@ import { ProgressErrorNotice } from "./ProgressErrorNotice";
 // width, the full width less a 16px gutter on a phone, scrolling above the
 // bottom nav. `data-map-screen` drops LearnerShell's Back and Home bar.
 export function WordsScreen({ words, avatar, needsRetry }: WordsData) {
+  const t = useTranslations("map");
   return (
     <div
       data-map-screen
@@ -38,13 +40,13 @@ export function WordsScreen({ words, avatar, needsRetry }: WordsData) {
         <div className="mx-auto flex w-full max-w-tab flex-col gap-6 px-4 pb-8 pt-safe-t sm:px-gutter">
           <header className="flex items-center justify-between gap-4 pt-6">
             <h1 className="text-4xl font-bold leading-tight text-kid-ink">
-              Moje riječi
+              {t("wordsScreen.title")}
             </h1>
             {/* Unknown (words failed) shows no badge, never a wrong 0. */}
             {words !== null ? (
               <div
                 role="group"
-                aria-label={`Riječi: ${words.total}`}
+                aria-label={t("wordsScreen.total", { count: words.total })}
                 className="flex shrink-0 items-center gap-2 rounded-badge border-3 border-kid-ink bg-white px-4 py-1.5 shadow-raised-4"
               >
                 <ChromeIcon name="words" size={26} />
@@ -57,9 +59,7 @@ export function WordsScreen({ words, avatar, needsRetry }: WordsData) {
               </div>
             ) : null}
           </header>
-          {needsRetry ? (
-            <ProgressErrorNotice message="Your words didn’t load. Something went wrong on our side. Let’s try again." />
-          ) : null}
+          {needsRetry ? <ProgressErrorNotice what="words" /> : null}
           {words !== null && words.places.length === 0 ? (
             <NoWords avatar={avatar} />
           ) : null}
@@ -77,17 +77,21 @@ export function WordsScreen({ words, avatar, needsRetry }: WordsData) {
           words.nextPlace !== null ? (
             <p className="flex items-center gap-3 rounded-kid-lg border-3 border-dashed border-kid-line bg-kid-fog px-5 py-4 text-lg font-semibold text-kid-muted">
               <ChromeIcon name="lock" size={24} />
-              {/* Montenegrin, read as one. The name stays as the API sends it (the
-                  nominative), so the copy must not put it after a verb. */}
-              <span lang={CONTENT_LANG}>
-                {`Sljedeće mjesto: ${words.nextPlace.name} · još ${wordCount(words.nextPlace.wordCount)}`}
+              {/* The name stays as the API sends it (the nominative), so the
+                  copy must not put it after a verb. */}
+              <span>
+                {t.rich("wordsScreen.nextPlace", {
+                  place: words.nextPlace.name,
+                  count: words.nextPlace.wordCount,
+                  word: (name) => <Word>{name}</Word>,
+                })}
               </span>
             </p>
           ) : null}
         </div>
       </div>
       <div className="flex flex-col lg:items-center lg:pb-5">
-        <MapBottomNav current="words" />
+        <BottomNavRoom />
       </div>
     </div>
   );
@@ -103,13 +107,11 @@ const PRACTICE_ART = {
   spell: { ActivityIcon: LanguageIcon, fill: "bg-kid-pink" },
 } as const;
 
-const PRACTICE: readonly { id: PracticeGameId; label: string }[] = [
-  { id: "memory", label: "Memory" },
-  { id: "match", label: "Spoji riječi" },
-  { id: "spell", label: "Sastavi riječi" },
-];
+// Their names are the catalogs' `activities`, as on a chapter's cards.
+const PRACTICE: readonly PracticeGameId[] = ["memory", "match", "spell"];
 
 function Practice() {
+  const t = useTranslations();
   const titleId = useId();
   return (
     <div
@@ -118,10 +120,10 @@ function Practice() {
       className="flex flex-col gap-3 rounded-kid-lg border-3 border-kid-ink bg-white p-4 shadow-raised-4"
     >
       <h2 id={titleId} className="text-2xl font-bold text-kid-ink">
-        Vježbaj
+        {t("map.wordsScreen.practice")}
       </h2>
       <div className="grid grid-cols-3 gap-3">
-        {PRACTICE.map(({ id, label }) => {
+        {PRACTICE.map((id) => {
           const { ActivityIcon, fill } = PRACTICE_ART[id];
           return (
             <Link
@@ -136,7 +138,7 @@ function Practice() {
               )}
             >
               <ActivityIcon aria-hidden="true" className="size-7 shrink-0" />
-              {label}
+              {t(`activities.${id}`)}
             </Link>
           );
         })}
@@ -148,6 +150,7 @@ function Practice() {
 // Before the first lesson: the child's buddy, what the tab is for, and the
 // way to the map, where the lessons are.
 function NoWords({ avatar }: { avatar: Avatar }) {
+  const t = useTranslations("map.wordsScreen");
   return (
     <div className="flex flex-col items-center gap-3 pt-6 text-center">
       <div className="mb-2 rounded-full border-3 border-kid-ink bg-kid-yellow p-2 shadow-raised-6">
@@ -163,16 +166,14 @@ function NoWords({ avatar }: { avatar: Avatar }) {
         />
       </div>
       <h2 className="text-3xl font-bold leading-tight text-kid-ink">
-        Još nemaš riječi
+        {t("noWordsTitle")}
       </h2>
-      <p className="text-lg font-medium text-kid-muted">
-        Pogledaj prvu lekciju i riječi će stići ovdje.
-      </p>
+      <p className="text-lg font-medium text-kid-muted">{t("noWordsBody")}</p>
       <Link
         href={PLAY_PATH}
         className={cn(BIG_BUTTON, "mt-3 max-w-xs bg-kid-yellow")}
       >
-        Na mapu
+        {t("toMap")}
       </Link>
     </div>
   );
