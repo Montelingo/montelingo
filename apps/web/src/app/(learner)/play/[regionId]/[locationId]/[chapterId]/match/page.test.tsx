@@ -13,6 +13,7 @@ import {
 import { axe } from "vitest-axe";
 
 import { renderWithIntl as render } from "@/i18n/testing";
+import { stubAudio } from "@/lib/test-audio";
 
 import { serveApi } from "../../../../test-api";
 import MatchPage, { generateMetadata } from "./page";
@@ -115,6 +116,18 @@ describe("MatchPage", () => {
     ).toHaveLength(3);
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
+  });
+
+  it("plays the right word's recording, which the chapter's words carry (#407)", async () => {
+    const audio = stubAudio();
+    await renderPage("podgorica-vegetables");
+    const game = screen.getByRole("group", { name: "Spoji riječ i sliku" });
+    const word = within(game).getByRole("img").getAttribute("aria-label");
+
+    fireEvent.click(within(game).getByRole("button", { name: word ?? "" }));
+
+    const number = word?.replace("riječ ", "").padStart(4, "0");
+    expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
 
   it("leads to the map with Otvorio se put! when the game finishes the place (#371)", async () => {

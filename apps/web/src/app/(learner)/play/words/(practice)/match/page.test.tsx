@@ -16,6 +16,7 @@ import { PRACTICE_ROUNDS } from "@/features/games";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
 import { renderWithIntl as render } from "@/i18n/testing";
+import { stubAudio } from "@/lib/test-audio";
 
 import { serveApi } from "../../../test-api";
 import PracticeMatchPage, { generateMetadata } from "./page";
@@ -155,6 +156,18 @@ describe("PracticeMatchPage", () => {
     expect(
       fetchMock.mock.calls.map(([request]) => new URL(request.url).pathname),
     ).not.toContain("/api/v1/progress");
+  });
+
+  it("plays the right word's recording, which the learned words carry (#407)", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const audio = stubAudio();
+    await renderPage();
+    const text = within(game()).getByRole("img").getAttribute("aria-label");
+
+    fireEvent.click(within(game()).getByRole("button", { name: text ?? "" }));
+
+    const number = String(numberOf(text ?? "")).padStart(4, "0");
+    expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
 
   it("deals from every learned place", async () => {

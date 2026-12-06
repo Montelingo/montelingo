@@ -18,6 +18,8 @@ export type MemoryWord = {
   imageUrl: string | null;
   /** The 512 px picture (#206); `null` when the API sent none. */
   imageUrl512: string | null;
+  /** The word's recording (#397), said when it is found (#407). */
+  audioUrl?: string | null;
 };
 
 export type MemoryCard = {
@@ -27,6 +29,8 @@ export type MemoryCard = {
   text: string;
   imageUrl: string;
   imageUrl512: string | null;
+  /** The word's recording, said when its pair is found. */
+  audioUrl: string | null;
 };
 
 export type MemoryState = {
@@ -78,6 +82,7 @@ export function createMemoryGame(
       text: word.text,
       imageUrl: word.imageUrl,
       imageUrl512: word.imageUrl512,
+      audioUrl: word.audioUrl ?? null,
     })),
   );
 

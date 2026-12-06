@@ -13,6 +13,7 @@ import {
 import { axe } from "vitest-axe";
 
 import { renderWithIntl as render } from "@/i18n/testing";
+import { stubAudio } from "@/lib/test-audio";
 
 import { serveApi } from "../../../../test-api";
 import MemoryPage, { generateMetadata } from "./page";
@@ -137,6 +138,26 @@ describe("MemoryPage", () => {
     ).toHaveLength(12);
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
+  });
+
+  it("plays a found pair's recording, which the chapter's words carry (#407)", async () => {
+    const audio = stubAudio();
+    await renderPage("podgorica-vegetables");
+    const [first, second] = screen.getAllByRole("button", {
+      name: /^karta \d+/,
+    });
+
+    if (first === undefined || second === undefined) {
+      throw new Error("no cards");
+    }
+
+    fireEvent.click(first);
+    fireEvent.click(second);
+
+    const number = /riječ (\d+)/
+      .exec(first.getAttribute("aria-label") ?? "")?.[1]
+      ?.padStart(4, "0");
+    expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
 
   it("leads on from Bravo! to the chapter's Match, which the server opened (#372)", async () => {

@@ -101,7 +101,10 @@ function apiChapter(
         pictures === "pictures"
           ? `/media/words/${String(first + index).padStart(4, "0")}-512.webp`
           : null,
-      audio_url: null,
+      audio_url:
+        pictures === "pictures"
+          ? `/media/words/${String(first + index).padStart(4, "0")}.mp3`
+          : null,
     })),
   };
 }

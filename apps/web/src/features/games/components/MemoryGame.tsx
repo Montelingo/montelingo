@@ -33,6 +33,7 @@ import {
   type MemoryWord,
 } from "../model/memory";
 import { useGameVisit } from "../hooks/use-game-visit";
+import { useRightWordSound } from "../hooks/use-right-word-sound";
 import { bravoNext, BravoScreen, type GameReward } from "./BravoScreen";
 
 export type MemoryGameProps = {
@@ -96,7 +97,10 @@ const NO_GAME: MemoryState = { cards: [], faceUp: [], matched: [] };
 /** How long a miss stays turned over, so the child sees both pictures. */
 export const MISS_DELAY_MS = 1000;
 
-/** How long the last pair shows before "Bravo!", so the child sees it. */
+/**
+ * How long the last pair shows before "Bravo!", so the child sees it; longer
+ * while its word is said.
+ */
 export const BRAVO_DELAY_MS = 800;
 
 /** How long the "Bravo!" buttons ignore presses after the screen appears. */
@@ -163,14 +167,10 @@ export function MemoryGame({
     setPhase((current) => (current === "playing" ? "complete" : current));
   }, []);
 
-  // The last pair stays on the board a moment, then "Bravo!".
-  useEffect(() => {
-    if (phase !== "complete") {
-      return;
-    }
-    const timer = setTimeout(() => setPhase("bravo"), BRAVO_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  // The board shows the last pair a moment, then "Bravo!".
+  const handleBravo = useCallback(() => {
+    setPhase((current) => (current === "complete" ? "bravo" : current));
+  }, []);
 
   const { game, isReplay, playAgain } = useGameVisit(
     phase !== "playing",
@@ -219,6 +219,7 @@ export function MemoryGame({
       random={random}
       shouldFocusFirstOnMount={isReplay}
       onComplete={handleComplete}
+      onBravo={handleBravo}
     />
   );
 }
@@ -230,6 +231,8 @@ type BoardProps = {
   shouldFocusFirstOnMount: boolean;
   /** Called when every pair is found, with the number of pairs. */
   onComplete: (pairs: number) => void;
+  /** Called once the last pair has shown, and its word has been said. */
+  onBravo: () => void;
 };
 
 // One round: the cards, dealt once, when the board mounts. The board waits
@@ -240,6 +243,7 @@ function Board({
   random,
   shouldFocusFirstOnMount,
   onComplete,
+  onBravo,
 }: BoardProps) {
   const [state, dispatch] = useReducer(
     memoryReducer,
@@ -274,6 +278,19 @@ function Board({
       onComplete(pairs);
     }
   }, [complete, pairs, onComplete]);
+
+  // A found pair's word is said (#407); the child can go on turning cards,
+  // and the next pair's word cuts it short. The last pair waits for it before
+  // "Bravo!".
+  const lastFound = state.cards.find(
+    ({ wordId }) => wordId === state.matched.at(-1),
+  );
+  const unlockSound = useRightWordSound(
+    lastFound === undefined
+      ? null
+      : { key: state.matched.length, audioUrl: lastFound.audioUrl },
+    complete ? { delayMs: BRAVO_DELAY_MS, onDone: onBravo } : undefined,
+  );
 
   const boardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -312,7 +329,10 @@ function Board({
             position={index + 1}
             face={cardFace(state, card.id)}
             locked={missShowing}
-            onFlip={() => dispatch({ type: "flip", cardId: card.id })}
+            onFlip={() => {
+              unlockSound(card.audioUrl);
+              dispatch({ type: "flip", cardId: card.id });
+            }}
           />
         ))}
       </div>
