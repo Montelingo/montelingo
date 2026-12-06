@@ -14,7 +14,7 @@ import { setSoundOn } from "@/lib/sound-setting";
 import { type AudioStub, stubAudio } from "@/lib/test-audio";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
 
-import { renderWithIntl as render } from "@/i18n/testing";
+import { IntlTestProvider, renderWithIntl as render } from "@/i18n/testing";
 
 import { SOUND_LIMIT_MS } from "../hooks/use-right-word-sound";
 import { spellLetters, type SpellWord } from "../model/spell";
@@ -54,8 +54,11 @@ function renderGame(props: Partial<SpellGameProps> = {}) {
   );
 }
 
+/** The board, named in either interface language. */
 function game() {
-  return screen.getByRole("group", { name: "Sastavi riječ za sliku" });
+  return screen.getByRole("group", {
+    name: /^(Sastavi riječ za sliku|Spell the word for the picture)$/,
+  });
 }
 
 function picture() {
@@ -139,7 +142,8 @@ describe("SpellGame", () => {
       "k",
       "r",
     ]);
-    expect(game()).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(picture()).toHaveAttribute("lang", "sr-Latn-ME");
+    expect(tiles()[0]?.closest("[lang]")).toHaveAttribute("lang", "sr-Latn-ME");
     expect(status()).toHaveTextContent("Riječ 1 od 5");
   });
 
@@ -297,6 +301,62 @@ describe("SpellGame", () => {
 });
 
 // The spelled word's recording (#407): see stubAudio.
+describe("SpellGame, in English (ADR 0011)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function renderInEnglish() {
+    return render(
+      <SpellGame
+        words={makeWords()}
+        placeHref={WORDS_HREF}
+        backLabel="Back to the words"
+        random={NO_SHUFFLE}
+      />,
+      { locale: "en" },
+    );
+  }
+
+  it("names the board and says each step in English, the word in Montenegrin", () => {
+    renderInEnglish();
+
+    expect(
+      screen.getByRole("group", { name: "Spell the word for the picture" }),
+    ).not.toHaveAttribute("lang");
+    expect(status()).toHaveTextContent("Word 1 of 5");
+
+    fireEvent.click(tile("a"));
+    expect(status()).toHaveTextContent("Try again.");
+
+    fireEvent.click(tile("r"));
+    expect(within(status()).getByText("r")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+
+    fireEvent.click(tile("a"));
+    fireEvent.click(tile("k"));
+    expect(status()).toHaveTextContent("Correct! rak");
+    expect(within(status()).getByText("rak")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+  });
+
+  it("praises the whole game in English", () => {
+    renderInEnglish();
+
+    playToBravo();
+
+    expect(screen.getByText("You spelled every word!")).toBeVisible();
+  });
+});
+
 describe("SpellGame sound", () => {
   let audio: AudioStub;
 
@@ -389,11 +449,13 @@ describe("SpellGame sound", () => {
 describe("SpellGame on the server", () => {
   it("renders no round", () => {
     const html = renderToString(
-      <SpellGame
-        words={makeWords()}
-        placeHref={WORDS_HREF}
-        backLabel={BACK_LABEL}
-      />,
+      <IntlTestProvider>
+        <SpellGame
+          words={makeWords()}
+          placeHref={WORDS_HREF}
+          backLabel={BACK_LABEL}
+        />
+      </IntlTestProvider>,
     );
 
     expect(html).toBe("");

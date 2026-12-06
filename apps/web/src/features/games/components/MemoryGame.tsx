@@ -12,11 +12,11 @@ import {
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { useWordPicturesReady } from "@/components/ui/use-word-pictures-ready";
+import { Word } from "@/components/ui/Word";
 import { WordImage } from "@/components/ui/WordImage";
 import { CONTENT_LANG } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
-import { MONTENEGRIN } from "@/lib/locale";
 import type { Random } from "@/lib/random";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 import { SETTLE_DELAY_MS } from "@/lib/use-settled";
@@ -245,6 +245,7 @@ function Board({
   onComplete,
   onBravo,
 }: BoardProps) {
+  const tActivities = useTranslations("activities");
   const [state, dispatch] = useReducer(
     memoryReducer,
     undefined,
@@ -311,15 +312,12 @@ function Board({
 
   const found = state.matched.length;
   return (
-    <div
-      lang={CONTENT_LANG}
-      className={cn(fredoka.className, BOARD_FRAME, "text-kid-ink")}
-    >
+    <div className={cn(fredoka.className, BOARD_FRAME, "text-kid-ink")}>
       <PairsFound total={pairs} found={found} />
       <div
         ref={boardRef}
         role="group"
-        aria-label="Memorija"
+        aria-label={tActivities("memory")}
         className={BOARD_GRID}
       >
         {state.cards.map((card, index) => (
@@ -352,6 +350,7 @@ type PairsFoundProps = {
 // a status line says "2 od 6 parova" once per new pair, as the cards already
 // say "…, par pronađen" when they turn.
 function PairsFound({ total, found }: PairsFoundProps) {
+  const t = useTranslations("games.memory");
   return (
     <>
       <div
@@ -383,7 +382,7 @@ function PairsFound({ total, found }: PairsFoundProps) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {found > 0 ? pairsFoundText(found, total) : null}
+        {found > 0 ? t("pairsFound", { found, total }) : null}
       </p>
     </>
   );
@@ -411,7 +410,6 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
   return (
     <button
       type="button"
-      aria-label={cardLabel(card, position, face)}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onFlip}
       className={cn(
@@ -451,11 +449,17 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
             placeholderClassName="rounded-kid"
           />
           {face === "matched" && (
-            <span className="text-center text-xl font-semibold md:text-2xl">
+            <span
+              lang={CONTENT_LANG}
+              className="text-center text-xl font-semibold md:text-2xl"
+            >
               {card.text.toLocaleLowerCase(CONTENT_LANG)}
             </span>
           )}
         </span>
+      </span>
+      <span className="sr-only">
+        <CardLabel card={card} position={position} face={face} />
       </span>
     </button>
   );
@@ -469,12 +473,13 @@ type BoardSkeletonProps = {
 // The board while its pictures load: a block for each card, where the cards
 // will be. Marked busy, it says "Loading…" once to screen readers.
 function BoardSkeleton({ count }: BoardSkeletonProps) {
+  const t = useTranslations("common");
   return (
     <div aria-busy="true" className={BOARD_FRAME}>
       {/* The pairs row's height, so the board does not move when it comes. */}
       <span aria-hidden="true" className={cn(PAIR_MARKER, "shrink-0")} />
       <span role="status" className="sr-only">
-        Loading…
+        {t("loading")}
       </span>
       <div className={BOARD_GRID}>
         {Array.from({ length: count }, (_, index) => (
@@ -490,27 +495,23 @@ function BoardSkeleton({ count }: BoardSkeletonProps) {
   );
 }
 
+type CardLabelProps = Pick<CardProps, "card" | "position" | "face">;
+
 // What a screen reader hears: where a face-down card is, and what a turned
-// card shows, so the game can be played without seeing the pictures.
-function cardLabel(card: MemoryCard, position: number, face: CardFace): string {
+// card shows, so the game can be played without seeing the pictures. The word
+// is Montenegrin on any screen (ADR 0011), so it is marked, which a label
+// attribute cannot be.
+function CardLabel({ card, position, face }: CardLabelProps) {
+  const t = useTranslations("games.memory");
   switch (face) {
     case "down":
-      return `karta ${position}, licem dolje`;
+      return t("cardDown", { position });
     case "up":
-      return card.text;
+      return <Word>{card.text}</Word>;
     case "matched":
-      return `${card.text}, par pronađen`;
+      return t.rich("cardFound", {
+        text: card.text,
+        word: (text) => <Word>{text}</Word>,
+      });
   }
-}
-
-const pairRules = new Intl.PluralRules(MONTENEGRIN);
-
-/**
- * "2 od 6 parova": the pairs found, of the board's `total`. After "od", the
- * noun is genitive: "para" for 1 to 4 (and 21, 22, …), "parova" otherwise.
- */
-export function pairsFoundText(found: number, total: number): string {
-  const rule = pairRules.select(total);
-  const noun = rule === "one" || rule === "few" ? "para" : "parova";
-  return `${found} od ${total} ${noun}`;
 }

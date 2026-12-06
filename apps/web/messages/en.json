@@ -366,7 +366,25 @@
     },
     "allPairs": "You found every pair!",
     "allWords": "You found every word!",
-    "pageTitle": "{game}: {chapter}"
+    "pageTitle": "{game}: {chapter}",
+    "right": "Correct!",
+    "tryAgain": "Try again.",
+    "memory": {
+      "cardDown": "card {position}, face down",
+      "cardFound": "<word>{text}</word>, pair found",
+      "pairsFound": "{found} of {total, plural, one {# pair} other {# pairs}}"
+    },
+    "match": {
+      "board": "Match the word to the picture",
+      "prompt": "Which word goes with the picture?",
+      "round": "Picture {index} of {count}"
+    },
+    "spell": {
+      "board": "Spell the word for the picture",
+      "round": "Word {index} of {count}",
+      "solved": "Correct! <word>{text}</word>",
+      "allSpelled": "You spelled every word!"
+    }
   },
   "lesson": {
     "done": "Now it’s time to play!",

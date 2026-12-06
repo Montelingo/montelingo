@@ -366,7 +366,25 @@
     },
     "allPairs": "Svi parovi su pronađeni!",
     "allWords": "Sve riječi su pronađene!",
-    "pageTitle": "{game}: {chapter}"
+    "pageTitle": "{game}: {chapter}",
+    "right": "Tačno!",
+    "tryAgain": "Pokušaj ponovo.",
+    "memory": {
+      "cardDown": "karta {position}, licem dolje",
+      "cardFound": "<word>{text}</word>, par pronađen",
+      "pairsFound": "{found} od {total, plural, one {# para} few {# para} other {# parova}}"
+    },
+    "match": {
+      "board": "Spoji riječ i sliku",
+      "prompt": "Koja riječ ide uz sliku?",
+      "round": "Slika {index} od {count}"
+    },
+    "spell": {
+      "board": "Sastavi riječ za sliku",
+      "round": "Riječ {index} od {count}",
+      "solved": "Tačno! <word>{text}</word>",
+      "allSpelled": "Sve riječi su složene!"
+    }
   },
   "lesson": {
     "done": "Sad je vrijeme za igru!",

@@ -155,7 +155,7 @@ describe("MemoryPage", () => {
     fireEvent.click(second);
 
     const number = /riječ (\d+)/
-      .exec(first.getAttribute("aria-label") ?? "")?.[1]
+      .exec(first.textContent ?? "")?.[1]
       ?.padStart(4, "0");
     expect(audio.played).toEqual([`/media/words/${number}.mp3`]);
   });
