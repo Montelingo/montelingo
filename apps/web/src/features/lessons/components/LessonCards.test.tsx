@@ -646,66 +646,112 @@ describe("LessonCards sound", () => {
 
   const MAJICA = "/media/words/0061.mp3?v=1a2b3c4d";
 
-  it("plays a word's recording on its word card, not on its picture", async () => {
+  const SORC = "/media/words/0062.mp3?v=1a2b3c4d";
+
+  it("plays a word's recording on its picture card, not on its word card (#406)", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });
 
     await user.click(playButton("Počni"));
-    expect(played).toEqual([]);
+    expect(picture("majica")).toBeInTheDocument();
+    expect(played).toEqual([MAJICA]);
 
+    ended();
     play(1);
 
     expectWordAlone("majica");
     expect(played).toEqual([MAJICA]);
   });
 
-  it("keeps a word card's second when its recording is shorter", async () => {
+  it("loads the next word's recording on the word card before its picture", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });
-    await goToCard(user, 2);
-
+    const loaded = vi.spyOn(HTMLMediaElement.prototype, "src", "set");
+    await goToCard(user, 1);
     ended();
+    play(1);
+
     expectWordAlone("majica");
+    expect(loaded).toHaveBeenLastCalledWith(SORC);
     play(1);
 
     expect(picture("šorc")).toBeInTheDocument();
+    expect(played).toEqual([MAJICA, SORC]);
   });
 
-  it("holds a word card until a longer recording ends, then gives the next picture its second", async () => {
+  it("keeps a picture card's second when its recording is shorter", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });
-    await goToCard(user, 2);
+    await goToCard(user, 1);
+
+    ended();
+    expect(picture("majica")).toBeInTheDocument();
+    play(1);
+
+    expectWordAlone("majica");
+  });
+
+  it("holds a picture card until a longer recording ends, then gives the word its second", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 1);
 
     play(1);
-    expectWordAlone("majica");
+    expect(picture("majica")).toBeInTheDocument();
     ended();
-    expect(picture("šorc")).toBeInTheDocument();
+    expectWordAlone("majica");
 
     act(() => {
       vi.advanceTimersByTime(CARD_MS - 1);
     });
-    expect(picture("šorc")).toBeInTheDocument();
+    expectWordAlone("majica");
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expectWordAlone("šorc");
+    expect(picture("šorc")).toBeInTheDocument();
   });
 
   it("goes on after one more second when a recording does not end", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });
-    await goToCard(user, 2);
+    await goToCard(user, 1);
 
     play(1);
+    expect(picture("majica")).toBeInTheDocument();
+    play(1);
+
     expectWordAlone("majica");
-    play(1);
-
-    expect(picture("šorc")).toBeInTheDocument();
   });
 
   it("stops the recording on Pauza and plays it again from the start on Nastavi", async () => {
     const { user } = renderLesson({ words: wordsWithSound() });
-    await goToCard(user, 2);
+    await goToCard(user, 1);
     pause.mockClear();
 
     await user.click(playButton("Pauza"));
     expect(pause).toHaveBeenCalled();
+    await user.click(playButton("Nastavi"));
+
+    expect(picture("majica")).toBeInTheDocument();
+    expect(played).toEqual([MAJICA, MAJICA]);
+  });
+
+  it("plays nothing on a word card resumed with Nastavi", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 1);
+    ended();
+    play(1);
+    expectWordAlone("majica");
+
+    await user.click(playButton("Pauza"));
+    await user.click(playButton("Nastavi"));
+
+    expect(played).toEqual([MAJICA]);
+  });
+
+  it("stops the recording when the page is hidden, and plays it again on Nastavi", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+    await goToCard(user, 1);
+    pause.mockClear();
+
+    setPageHidden(true);
+    expect(pause).toHaveBeenCalled();
+    setPageHidden(false);
     await user.click(playButton("Nastavi"));
 
     expect(played).toEqual([MAJICA, MAJICA]);
