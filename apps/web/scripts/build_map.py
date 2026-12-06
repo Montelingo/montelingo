@@ -35,7 +35,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from math import cos, pi, sin
+from math import sin
 from pathlib import Path
 
 from shapely.affinity import translate
@@ -106,46 +106,59 @@ NEIGHBOUR_LABEL_CENTRES = {
 # is. Every place has its art now.
 HIDDEN_ART: set[str] = set()
 
-# Buildings that stand on the shore beside their marker, on its sea side,
-# instead of behind their name: Budva's Dancer stands on her rock at the
-# water's edge by the old town. The side is -1 for west, 1 for east.
-ON_SHORE = {"budva": -1}
-
-# The coastal towns sit on the coastline, at the point of it nearest to where
-# each really is: its latitude and longitude, through a least-squares fit of
-# the map to the real positions of the inland towns. Each one's building moves
-# with it, centred on the shore.
-#
-# The map's coast is drawn freely, so the fit puts the towns around the Bay of
-# Kotor and Ulcinj a little off: theirs are set by hand along the coast, where
-# they are on the map's bay. Herceg Novi at its mouth; Tivat on the east
-# shore of Tivat's bay; Kotor at the far end of its inlet; Ulcinj 70% of the
-# way from Bar to the Bojana, at the border.
-COASTAL_TOWNS = {
-    "herceg-novi": (535, 646),
-    "kotor": (634, 660),
-    "tivat": (604, 659),
-    "budva": (654, 710),
-    "bar": (762, 816),
-    "ulcinj": (835, 925),
+# Every place stands where it really is (#409): its latitude and longitude,
+# the town's centre, through GEO_FIT. Skadar Lake's is the middle of the
+# lake's Montenegrin half. The Bay of Kotor's towns are in BAY_TOWNS.
+PLACE_COORDINATES = {
+    "budva": (42.2911, 18.8403),
+    "bar": (42.0931, 19.1003),
+    "ulcinj": (41.9294, 19.2244),
+    "cetinje": (42.3906, 18.9142),
+    "podgorica": (42.4411, 19.2636),
+    "danilovgrad": (42.5538, 19.1077),
+    "niksic": (42.7731, 18.9445),
+    "skadar-lake": (42.2500, 19.2000),
+    "durmitor": (43.1542, 19.1236),
+    "pljevlja": (43.3567, 19.3584),
+    "bijelo-polje": (43.0383, 19.7476),
+    "kolasin": (42.8223, 19.5165),
+    "berane": (42.8425, 19.8733),
+    "rozaje": (42.8442, 20.1664),
 }
 
-# Inland places the export draws away from where they are, moved to their
-# real place as the map's coast frames it: Cetinje, inland between Kotor and
-# Budva, just north of the coast's border. The others are their latitude and
-# longitude through the same fit: the export draws Podgorica, Danilovgrad,
-# Nikšić and Berane 3 to 6 km north of where they are, and Rožaje 7 km to the
-# south-west.
-INLAND_TOWNS = {
-    "cetinje": (684, 660),
-    "podgorica": (826, 646),
-    "danilovgrad": (766, 579),
-    "niksic": (699, 459),
-    "berane": (1074, 421),
-    "rozaje": (1192, 420),
-}
+# Longitude and latitude to the map's viewBox: a least-squares fit of the
+# export's inland towns (Podgorica, Danilovgrad, Nikšić, Berane, Rožaje),
+# which it draws within 3 units (about 600 m) of it. One unit is about 205 m.
+# x = a·lon + b·lat + c, y = d·lon + e·lat + f.
+GEO_FIT = ((402.792, 3.499, -7080.784), (1.514, -559.783, 24373.193))
 
-MOVED_TOWNS = set(COASTAL_TOWNS) | set(INLAND_TOWNS)
+
+def geo_point(latitude: float, longitude: float) -> tuple[float, float]:
+    """Where a latitude and longitude are on the map, through GEO_FIT."""
+    (a, b, c), (d, e, f) = GEO_FIT
+    return (a * longitude + b * latitude + c, d * longitude + e * latitude + f)
+
+
+# The coast's towns stand on the drawn shore, at the point of it nearest to
+# where each really is: the map's coast is drawn freely, so a town's real
+# place can fall a little out to sea or inland.
+SHORE_REGIONS = {"coast"}
+
+# The Bay of Kotor is traced from a real map and drawn taller than life
+# (BAY_TRACE), so its towns stand where they are on that trace, in its
+# pixels, not through GEO_FIT: Herceg Novi on the north shore of the mouth,
+# Tivat in Tivat's bay by its east shore, Kotor at the far end of its arm.
+# Each is a point in the water just off its shore, which the shore takes,
+# but for ON_THE_WATER's.
+BAY_TOWNS = {
+    "herceg-novi": (30, 396),
+    "tivat": (277, 498),
+    "kotor": (488, 437),
+}
+# Places whose building stands on the water, so their spot is not moved to
+# the shore: Tivat's is its marina's yacht, in Tivat's bay, its name just
+# under it, by the bay's east shore where the town is.
+ON_THE_WATER = {"tivat"}
 
 # The regions' fill and their white border, redrawn from each region's merged
 # outline: the export draws a region in pieces, each with its own border, so
@@ -194,7 +207,6 @@ def main(export_path: Path) -> None:
     }
 
     bay_land, bay_water = reshape_bay(by_id)
-    land = path_points(by_id["country-outline"].get("d", ""))
     # Only Montenegro's part of the lake: the export draws all of it, half in
     # Albania, outside the region's fog.
     lake = polygon_of(by_id["skadar-lake-water"]).intersection(polygon_of(by_id["country-outline"]))
@@ -229,7 +241,6 @@ def main(export_path: Path) -> None:
     # Each region's places are laid out once every region's dots are known:
     # zoomed in, the other regions' towns still show as dots.
     prepared: dict[str, tuple[ET.Element, dict, dict, RegionRoom]] = {}
-    all_dots: dict[str, tuple[float, float]] = {}
     for region in regions:
         group = by_id[f"region-{region}"]
         shape = shapes[region]
@@ -247,17 +258,17 @@ def main(export_path: Path) -> None:
         veil = by_id.get(f"fog-veil-{region}")
         if veil is not None:
             veil.set("d", path_data(shape))
-        write_svg(MAPS_DIR / f"fog-{region}.svg", wrap(by_id[f"overlay-fog-{region}"]))
+        # The coast is never locked, and an export may leave its fog out:
+        # then its fog-coast.svg is kept as it is.
+        if f"overlay-fog-{region}" in by_id:
+            write_svg(MAPS_DIR / f"fog-{region}.svg", wrap(by_id[f"overlay-fog-{region}"]))
 
         places = new_svg()
         arts: dict[str, dict[str, float]] = {}
         dots: dict[str, tuple[float, float]] = {}
         shifts: dict[str, tuple[float, float]] = {}
-        radius = 24.0
         for location_group in [el for el in group if (el.get("id") or "").startswith("location-")]:
             location = location_group.get("id").removeprefix("location-")
-            disc = rect_of(child_rect(by_id[f"marker-{location}"]))
-            radius = round(disc["width"] / 2, 2)
             # The marker sits beside its place's art, so the leader lines that
             # joined art and marker in the export are not drawn.
             visual = copy.deepcopy(by_id[f"location-{location}-visual"])
@@ -270,17 +281,21 @@ def main(export_path: Path) -> None:
             if location not in HIDDEN_ART:
                 art = bbox_of(find(visual, f"illustration-{location}"))
             centre = (art["x"] + art["width"] / 2, art["y"] + art["height"] / 2)
-            if location in COASTAL_TOWNS and not coastline.is_empty:
-                shore = nearest_points(coastline, Point(COASTAL_TOWNS[location]))[0]
+            dot = (
+                bay_point(BAY_TOWNS[location])
+                if location in BAY_TOWNS
+                else geo_point(*PLACE_COORDINATES[location])
+            )
+            if (
+                region in SHORE_REGIONS
+                and location not in ON_THE_WATER
+                and not coastline.is_empty
+            ):
+                shore = nearest_points(coastline, Point(dot))[0]
                 dot = (shore.x, shore.y)
-            elif location in INLAND_TOWNS:
-                dot = INLAND_TOWNS[location]
-            else:
-                dot = on_land(centre, land)
-            # A place moved to the shore, or inland, takes its building with it.
+            # Each place takes its building with it to where it really is.
             shifts[location] = (dot[0] - centre[0], dot[1] - centre[1])
-            if location in MOVED_TOWNS:
-                art = moved(art, shifts[location])
+            art = moved(art, shifts[location])
             dots[location] = dot
             if location in HIDDEN_ART:
                 # Nothing is drawn: only the place's marker and name.
@@ -295,11 +310,9 @@ def main(export_path: Path) -> None:
         # and names, so it looks about the size it has on the whole map.
         for location in arts:
             if location not in HIDDEN_ART:
-                shift = shifts[location] if location in MOVED_TOWNS else (0, 0)
-                shifts[location] = shift
                 illustration = find(places, f"illustration-{location}")
                 arts[location] = shrink(
-                    illustration, building_scale(illustration, scale), shift
+                    illustration, building_scale(illustration, scale), shifts[location]
                 )
         decorations = wrap(by_id[f"decorations-{region}"])
         remove_ids(decorations, REMOVED_IDS)
@@ -317,13 +330,8 @@ def main(export_path: Path) -> None:
             places,
             arts,
             dots,
-            RegionRoom(
-                radius=radius * scale,
-                scale=scale,
-                blockers=unary_union([others, neighbours]),
-            ),
+            RegionRoom(scale=scale),
         )
-        all_dots.update(dots)
 
         # Places, fog, decorations and chips are drawn in their own layers.
         for child in list(group):
@@ -332,13 +340,7 @@ def main(export_path: Path) -> None:
                 group.remove(child)
 
     for region, (places, arts, dots, room) in prepared.items():
-        laid_out = layout_places(
-            arts,
-            dots,
-            names,
-            room,
-            other_dots=[dot for location, dot in all_dots.items() if location not in dots],
-        )
+        laid_out = layout_places(arts, dots, names, room)
         for location, placed in laid_out.items():
             if location not in HIDDEN_ART:
                 illustration = find(places, f"illustration-{location}")
@@ -358,8 +360,15 @@ def main(export_path: Path) -> None:
                 "regionId": region,
                 "dot": {"cx": r2(dots[location][0]), "cy": r2(dots[location][1])},
                 **placed,
+                # The close-up stands where the building does, over its name.
                 "spot": write_close_up(
-                    location, find(places, f"illustration-{location}"), dots[location], room
+                    location,
+                    find(places, f"illustration-{location}"),
+                    (
+                        placed["art"]["x"] + placed["art"]["width"] / 2,
+                        placed["art"]["y"] + placed["art"]["height"],
+                    ),
+                    room,
                 ),
             }
 
@@ -477,21 +486,6 @@ def name_point(polygon: list[tuple[float, float]], name: str) -> dict[str, float
     return best or interior_point(polygon)
 
 
-def on_land(point: tuple[float, float], land: list[tuple[float, float]]) -> tuple[float, float]:
-    """`point`, or the nearest point to it on land, a little way in."""
-    if inside(point, land):
-        return point
-    x, y = point
-    for radius in range(4, 120, 4):
-        for step in range(16):
-            angle = step * pi / 8
-            candidate = (x + radius * cos(angle), y + radius * sin(angle))
-            if inside(candidate, land) and inside(
-                (candidate[0] + 6 * cos(angle), candidate[1] + 6 * sin(angle)), land
-            ):
-                return (candidate[0] + 6 * cos(angle), candidate[1] + 6 * sin(angle))
-    return point
-
 
 def shrink(
     element: ET.Element, scale: float, shift: tuple[float, float] = (0, 0)
@@ -578,6 +572,12 @@ BAY_MIN_WIDTH = 4
 BAY_OLD_CHANNEL = {"x": 528, "y": 630, "width": 112, "height": 58}
 
 
+def bay_point(point: tuple[float, float]) -> tuple[float, float]:
+    """A point of BAY_TRACE's real map, in the map's viewBox."""
+    (ox, oy), (sx, sy) = BAY_ORIGIN, BAY_SCALE
+    return (ox + point[0] * sx, oy + (point[1] - BAY_MOUTH_Y) * sy)
+
+
 def reshape_bay(by_id: dict) -> tuple[BaseGeometry, BaseGeometry]:
     """Redraws the Bay of Kotor in the country's outline and its shadow, and
     returns the land filled in and the bay's water, for the regions."""
@@ -587,9 +587,7 @@ def reshape_bay(by_id: dict) -> tuple[BaseGeometry, BaseGeometry]:
     shadow = polygon_of(shadow_element)
     dx = shadow.bounds[0] - country.bounds[0]
     dy = shadow.bounds[1] - country.bounds[1]
-    ox, oy = BAY_ORIGIN
-    sx, sy = BAY_SCALE
-    water = Polygon([(ox + x * sx, oy + (y - BAY_MOUTH_Y) * sy) for x, y in BAY_TRACE]).buffer(
+    water = Polygon([bay_point(point) for point in BAY_TRACE]).buffer(
         BAY_MIN_WIDTH / 2
     )
     filled = country.convex_hull.intersection(box_polygon(BAY_OLD_CHANNEL)).difference(country)
@@ -1105,42 +1103,26 @@ def label_width(name: str, scale: float) -> float:
     return (len(name) * LABEL_FONT_SIZE * 0.68 + 26) * scale
 
 
-# Where a place's name and building may sit over its marker, as a share of
-# the name's width to one side, in order of preference: straight above
-# first. Under half, so the number always stays under its name.
-CARD_SHIFTS = (0, -0.2, 0.2, -0.4, 0.4)
-# How far a building may sit to one side behind its name, as a share of its
-# own width: never off the name.
-BUILDING_SHIFTS = (0, -0.25, 0.25)
-# How far a name pill comes down over the top of its marker.
-NAME_OVER_MARKER = 3
-# How big another region's town dot is, zoomed in (MontenegroMap.tsx's
-# PlaceDot: a disc of radius 9 and half its 3-wide outline), so no name or
-# building covers it.
-OTHER_DOT_RADIUS = 10.5
-
-# What a spot for a place's name and building costs: covering another
-# place's name, marker or dot costs the most, then a building over another
-# region or country, then sliding the name off straight above, and a
-# building just touching another least.
-COVERED_COST = 100
-# How many times a region's places may be placed, each around the others'
-# last places, before the layout stops.
-LAYOUT_PASSES = 5
-OFF_REGION_COST = 300
-SHIFT_COST = 30
-TOUCHING_COST = 2
+# How far down its name pill a building's foot goes, as a share of the
+# pill's height: the name covers the grass many buildings stand on, which
+# would otherwise blend into the land and leave the building floating over
+# its name, and not much more of the building.
+NAME_OVER_BUILDING = 0.4
+# A closed place's lock (or another state's badge) sits on its name pill's
+# right end: its radius as a share of the pill's height, and how far it sits
+# out past the pill's end, as a share of that radius. The right, as the Bay
+# of Kotor's towns crowd to the west of Kotor, and Kotor's dot to the west of
+# Cetinje.
+BADGE_SIZE = 0.62
+BADGE_OUT = 0.35
 
 
 @dataclass(frozen=True)
 class RegionRoom:
-    """What one region's places are laid out in, zoomed in: the marker's
-    radius and the names' scale, in the map's units at its zoom, and what its
-    buildings stay off (the other regions and countries; the sea is fine)."""
+    """What one region's places are laid out in, zoomed in: the names' and
+    buildings' scale, in the map's units at its zoom."""
 
-    radius: float
     scale: float
-    blockers: BaseGeometry
 
 
 def layout_places(
@@ -1148,157 +1130,58 @@ def layout_places(
     dots: dict[str, tuple[float, float]],
     names: dict[str, str],
     room: RegionRoom,
-    other_dots: list[tuple[float, float]],
 ) -> dict[str, dict]:
-    """One region's places, zoomed in: each place's marker on the very spot of
-    its town, and over it its name pill, with its building behind the name.
-
-    The markers never move. The name and building (the card) go straight
-    above the marker, or slide a little to one side, to clear every other
-    place's name and marker and the other regions' town dots (`other_dots`),
-    and to keep the building off the room's blockers. The places are placed
-    again, each around the others' last places, until none moves (at least
-    twice, at most LAYOUT_PASSES times).
-    """
-    markers = {
-        location: {"cx": r2(x), "cy": r2(y), "r": r2(room.radius)}
-        for location, (x, y) in dots.items()
-    }
-    other_dot_boxes = [
-        circle_box({"cx": x, "cy": y, "r": OTHER_DOT_RADIUS}) for x, y in other_dots
-    ]
+    """One region's places, zoomed in, every one laid out alike (#409): its
+    name pill centred on the town's very spot, its building standing on the
+    name, its foot a little way behind it (NAME_OVER_BUILDING), and its badge (a closed place's lock) on the pill's right
+    end. Nothing moves to make room: each place is where the town is."""
     placed: dict[str, dict] = {}
-    for _ in range(LAYOUT_PASSES):
-        before = copy.deepcopy(placed)
-        for location in sorted(arts):
-            others = [entry for other, entry in placed.items() if other != location]
-            on_shore = location in ON_SHORE
-            placed[location] = best_place(
-                art=arts[location],
-                marker=markers[location],
-                name=names.get(location, location),
-                drawn=location not in HIDDEN_ART and not on_shore,
-                solid=[
-                    *(label_box_of(entry["label"]) for entry in others),
-                    *(circle_box(marker) for other, marker in markers.items() if other != location),
-                    *other_dot_boxes,
-                ],
-                buildings=[entry["art"] for entry in others if entry["drawn"]],
-                room=room,
-            )
-            if on_shore:
-                placed[location] = on_the_shore(
-                    placed[location], arts[location], ON_SHORE[location]
-                )
-        if placed == before:
-            break
-    for entry in placed.values():
-        entry.pop("drawn")
-    return placed
-
-
-def best_place(
-    *,
-    art: dict[str, float],
-    marker: dict[str, float],
-    name: str,
-    drawn: bool,
-    solid: list[dict[str, float]],
-    buildings: list[dict[str, float]],
-    room: RegionRoom,
-) -> dict:
-    """The place's name and building over its `marker`: clear of `solid`
-    (other places' names and markers, and other regions' dots), its name clear
-    of `buildings`, its building off the room's blockers, and as near
-    straight above the marker as can be."""
-    label_height = LABEL_HEIGHT * room.scale
-    pill_width = label_width(name, room.scale)
-    label_cy = marker["cy"] - marker["r"] - label_height / 2 + NAME_OVER_MARKER * room.scale
-    best = None
-    for shift in CARD_SHIFTS:
-        cx = marker["cx"] + shift * pill_width
+    for location, (x, y) in dots.items():
+        art = arts[location]
+        drawn = location not in HIDDEN_ART
+        width, height = (art["width"], art["height"]) if drawn else (0, 0)
+        label_height = LABEL_HEIGHT * room.scale
+        pill_width = label_width(names.get(location, location), room.scale)
+        foot = y - label_height / 2 + label_height * NAME_OVER_BUILDING
+        building = {
+            "x": r2(x - width / 2),
+            "y": r2(foot - height),
+            "width": r2(width),
+            "height": r2(height),
+        }
         label = {
-            "cx": r2(cx),
-            "cy": r2(label_cy),
+            "cx": r2(x),
+            "cy": r2(y),
             "width": r2(pill_width),
             "height": r2(label_height),
             "fontSize": r2(LABEL_FONT_SIZE * room.scale),
         }
-        label_box = label_box_of(label)
-        for building_shift in BUILDING_SHIFTS if drawn else (0,):
-            building = {
-                "x": r2(cx + (building_shift - 0.5) * art["width"]),
-                "y": r2(label_cy - art["height"]),
-                "width": art["width"],
-                "height": art["height"],
-            }
-            card = union([building, label_box]) if drawn else label_box
-            # Its name on another's building, or its card on another's name,
-            # marker or dot.
-            covered = sum(overlap(label_box, other) for other in buildings) + sum(
-                overlap(card, other) for other in solid
-            )
-            touching = sum(overlap(building, other) for other in buildings) if drawn else 0
-            off_region = 0.0
-            if drawn:
-                shape = box_polygon(building)
-                off_region = shape.intersection(room.blockers).area / max(shape.area, 0.01)
-            cost = (
-                covered * COVERED_COST
-                + off_region * OFF_REGION_COST
-                + (abs(shift) + abs(building_shift) / 2) * SHIFT_COST
-                + touching * TOUCHING_COST
-            )
-            if best is None or cost < best[0]:
-                best = (
-                    cost,
-                    {
-                        "art": building if drawn else label_box,
-                        "marker": marker,
-                        "label": label,
-                        # The building and its name together, which covers no
-                        # other place's name or marker.
-                        "card": card,
-                        "drawn": drawn,
-                    },
-                )
-    return best[1]
-
-
-def on_the_shore(entry: dict, art: dict[str, float], side: int) -> dict:
-    """`entry`, a place laid out with its name only, with its building
-    standing beside its marker on the `side` of it, its foot a little below
-    the marker's middle, at the water's edge."""
-    marker = entry["marker"]
-    gap = 1.0
-    left = (
-        marker["cx"] - marker["r"] - gap - art["width"]
-        if side < 0
-        else marker["cx"] + marker["r"] + gap
-    )
-    building = {
-        "x": r2(left),
-        "y": r2(marker["cy"] + marker["r"] / 3 - art["height"]),
-        "width": art["width"],
-        "height": art["height"],
-    }
-    return {
-        **entry,
-        "art": building,
-        "card": union([building, label_box_of(entry["label"])]),
-        "drawn": True,
-    }
+        badge_r = label_height * BADGE_SIZE
+        marker = {
+            "cx": r2(x + pill_width / 2 + badge_r * BADGE_OUT),
+            "cy": label["cy"],
+            "r": r2(badge_r),
+        }
+        boxes = [label_box_of(label), circle_box(marker)]
+        placed[location] = {
+            "art": building if drawn else label_box_of(label),
+            "marker": marker,
+            "label": label,
+            # The building, its name and its badge together.
+            "card": union([building, *boxes] if drawn else boxes),
+        }
+    return placed
 
 
 def write_close_up(
     location: str,
     illustration: ET.Element,
-    dot: tuple[float, float],
+    foot: tuple[float, float],
     room: RegionRoom,
 ) -> dict[str, float]:
     """Writes the place's close-up art (place-<id>.svg), what its level card
     and its sticker show over the map: its building alone, at its zoomed-in
-    size, standing on the town's very spot. Returns where it stands."""
+    size, its foot on `foot`. Returns where it stands."""
     alone = copy.deepcopy(illustration)
     drawn = bbox_of(alone)
     scale = building_scale(alone, room.scale)
@@ -1307,14 +1190,14 @@ def write_close_up(
         alone,
         scale,
         (
-            dot[0] - (drawn["x"] + drawn["width"] / 2),
-            dot[1] - height / 2 - (drawn["y"] + drawn["height"] / 2),
+            foot[0] - (drawn["x"] + drawn["width"] / 2),
+            foot[1] - height / 2 - (drawn["y"] + drawn["height"] / 2),
         ),
     )
     write_svg(MAPS_DIR / "places" / f"{location}.svg", wrap(alone))
     return {
-        "x": r2(dot[0] - width / 2),
-        "y": r2(dot[1] - height),
+        "x": r2(foot[0] - width / 2),
+        "y": r2(foot[1] - height),
         "width": r2(width),
         "height": r2(height),
     }
@@ -1333,11 +1216,6 @@ def circle_box(marker: dict[str, float]) -> dict[str, float]:
     r = marker["r"]
     return {"x": marker["cx"] - r, "y": marker["cy"] - r, "width": 2 * r, "height": 2 * r}
 
-
-def overlap(a: dict[str, float], b: dict[str, float]) -> float:
-    width = min(a["x"] + a["width"], b["x"] + b["width"]) - max(a["x"], b["x"])
-    height = min(a["y"] + a["height"], b["y"] + b["height"]) - max(a["y"], b["y"])
-    return max(width, 0) * max(height, 0)
 
 
 def inside(point: tuple[float, float], polygon: list[tuple[float, float]]) -> bool:

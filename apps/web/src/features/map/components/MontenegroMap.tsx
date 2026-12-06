@@ -420,11 +420,11 @@ type PlaceProps = {
   onActivate: () => void;
 };
 
-// A town in a zoomed-in region: its marker on the town's very spot, its name
-// just above (over the marker's top), and its building (in the art) behind
-// the name. An open or finished place has no marker, only its building and
-// name (#409): the region's map is crowded, and a disc on every town hid the
-// art. The lock still marks a closed one.
+// A town in a zoomed-in region, laid out like every other (#409): its
+// name pill on the town's real spot, its building (in the art) standing on
+// the name, and its marker as a badge on the pill's right end. An open or
+// finished place has no marker, only its building and name: the region's map
+// is crowded. A closed place's lock is its badge.
 function Place({ place, geometry, onActivate }: PlaceProps) {
   const t = useTranslations("map");
   const { marker, label, card } = geometry;

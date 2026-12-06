@@ -223,19 +223,24 @@ describe("MAP_GEOMETRY", () => {
   const DOT_RADIUS = 10.5;
   const places = Object.entries(MAP_GEOMETRY.locations);
 
-  it("never covers a place's name or marker with another place", () => {
+  // Every place is laid out alike (#409), where its town is, and nothing
+  // moves to make room: no name covers another, nor any building another.
+  // The lock badges, on the names' right ends, may graze a neighbour in the
+  // crowded Bay of Kotor.
+  it("never covers a place's name or building with another place's", () => {
     for (const [id, a] of places) {
       for (const [otherId, b] of places) {
         if (otherId === id || b.regionId !== a.regionId) {
           continue;
         }
-        for (const mine of [a.card, markerBox(a.marker)]) {
-          expect(
-            overlaps(mine, labelBox(b.label)) ||
-              overlaps(mine, markerBox(b.marker)),
-            `${id} covers ${otherId}`,
-          ).toBe(false);
-        }
+        expect(
+          overlaps(labelBox(a.label), labelBox(b.label)),
+          `${id}'s name covers ${otherId}'s`,
+        ).toBe(false);
+        expect(
+          overlaps(a.art, b.art),
+          `${id}'s building covers ${otherId}'s`,
+        ).toBe(false);
       }
     }
   });
@@ -254,41 +259,37 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
-  it("puts each place's marker on its town, under its own name", () => {
-    for (const [id, { dot, marker, label }] of places) {
-      expect([marker.cx, marker.cy], id).toEqual([dot.cx, dot.cy]);
-      expect(label.cy, id).toBeLessThan(marker.cy);
-      expect(Math.abs(label.cx - marker.cx), id).toBeLessThan(label.width / 2);
+  it("centres each place's name on its town's very spot", () => {
+    for (const [id, { dot, label }] of places) {
+      expect([label.cx, label.cy], id).toEqual([dot.cx, dot.cy]);
     }
   });
 
-  // build_map.py's ON_SHORE: buildings beside their marker, on the shore.
-  const ON_SHORE = new Set(["budva"]);
-
-  it("puts each building behind its own name", () => {
+  it("stands each building on its own name, its foot a little way behind it", () => {
+    // build_map.py's NAME_OVER_BUILDING.
+    const NAME_OVER_BUILDING = 0.4;
     for (const [id, { art, label }] of places) {
-      if (!ON_SHORE.has(id)) {
-        expect(art.x, id).toBeLessThan(label.cx);
-        expect(art.x + art.width, id).toBeGreaterThan(label.cx);
-        expect(art.y + art.height, id).toBeCloseTo(label.cy, 1);
-      }
+      expect(art.x + art.width / 2, id).toBeCloseTo(label.cx, 1);
+      const nameTop = label.cy - label.height / 2;
+      expect(art.y + art.height, id).toBeCloseTo(
+        nameTop + label.height * NAME_OVER_BUILDING,
+        1,
+      );
     }
   });
 
-  it("stands Budva's Dancer on the shore just west of its marker", () => {
-    const { art, marker } = MAP_GEOMETRY.locations.budva;
-
-    expect(art.x + art.width).toBeLessThan(marker.cx - marker.r);
-    expect(art.x + art.width).toBeGreaterThan(marker.cx - marker.r - 3);
-    const foot = art.y + art.height;
-    expect(foot).toBeGreaterThan(marker.cy);
-    expect(foot).toBeLessThan(marker.cy + marker.r);
+  it("puts each place's badge on its name's right end", () => {
+    for (const [id, { marker, label }] of places) {
+      expect(marker.cy, id).toBe(label.cy);
+      expect(marker.cx, id).toBeGreaterThan(label.cx + label.width / 2);
+      expect(marker.cx - marker.r, id).toBeLessThan(label.cx + label.width / 2);
+    }
   });
 
-  it("stands each place's own building on its town's very spot, for its card", () => {
-    for (const [id, { dot, spot, art }] of places) {
-      expect(spot.x + spot.width / 2, id).toBeCloseTo(dot.cx, 1);
-      expect(spot.y + spot.height, id).toBeCloseTo(dot.cy, 1);
+  it("stands each place's own building where it stands on the map, for its card", () => {
+    for (const [id, { spot, art }] of places) {
+      expect(spot.x + spot.width / 2, id).toBeCloseTo(art.x + art.width / 2, 1);
+      expect(spot.y + spot.height, id).toBeCloseTo(art.y + art.height, 1);
       expect([spot.width, spot.height], id).toEqual([art.width, art.height]);
     }
   });
@@ -301,7 +302,8 @@ describe("MAP_GEOMETRY", () => {
       const scale = MAP_GEOMETRY.regions[regionId]?.scale ?? NaN;
       const side = Math.sqrt(art.width * art.height) / scale;
       const longest = Math.max(art.width, art.height) / scale;
-      expect(longest, id).toBeLessThanOrEqual(LONGEST_SIDE + 0.5);
+      // Within 1%: the region's scale is rounded to two places.
+      expect(longest, id).toBeLessThanOrEqual(LONGEST_SIDE * 1.01);
       if (longest < LONGEST_SIDE - 0.5) {
         expect(side, id).toBeCloseTo(SIDE, 0);
       }
