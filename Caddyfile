@@ -1,27 +1,51 @@
-# TLS edge for compose.prod.yaml. Caddy gets and renews the certificate for
-# STAGING_DOMAIN itself and redirects HTTP to HTTPS. Values come from the
-# caddy service's environment (see .env.production.example).
+# TLS edge for every environment (compose.edge.yaml). Caddy gets and renews a
+# certificate for each domain and redirects HTTP to HTTPS. Values come from the
+# caddy service's environment (see .env.edge.example).
+#
+# Each site block picks what it needs: staging is private (basic auth, health
+# checks open) and hidden from search engines; production is neither.
 {
 	email {$ACME_EMAIL}
+	# Production's placeholder domain (production.localhost) gets a certificate
+	# from Caddy's local CA; there is no system trust store to install it in.
+	skip_install_trust
 }
 
-{$STAGING_DOMAIN} {
+# Every site: compression, HSTS, no Server header.
+(common) {
 	encode zstd gzip
-
 	header {
 		Strict-Transport-Security "max-age=31536000"
-    X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
-  # Basic auth is temporarily off so the team can test registration and sign-in directly.
-	# To turn it back on, remove the # from the four lines below.
-	# Staging is private. Health checks stay open for the uptime monitor.
-  #	@private not path /api/v1/health/*
-	# basic_auth @private {
-	#	{$STAGING_BASIC_AUTH_USER} {$STAGING_BASIC_AUTH_HASH}
-	# }
+}
 
-	# Caddy replaces any X-Forwarded-For the client sent with the client's
-	# address, which the web reads with TRUSTED_PROXY_HOPS=1.
-	reverse_proxy web:3000
+# Keeps search engines out.
+(noindex) {
+	header X-Robots-Tag "noindex, nofollow"
+}
+
+# Basic auth on everything but the health checks, which the uptime monitor and
+# the Deploy workflow call.
+(private) {
+	@private not path /api/v1/health/*
+	basic_auth @private {
+		{$STAGING_BASIC_AUTH_USER} {$STAGING_BASIC_AUTH_HASH}
+	}
+}
+
+# Caddy replaces any X-Forwarded-For the client sent with the client's address,
+# which the web reads with TRUSTED_PROXY_HOPS=1. The upstreams are the web
+# containers' aliases on the shared `edge` network.
+
+{$STAGING_DOMAIN} {
+	import common
+	import noindex
+	import private
+	reverse_proxy staging-web:3000
+}
+
+{$PRODUCTION_DOMAIN} {
+	import common
+	reverse_proxy production-web:3000
 }

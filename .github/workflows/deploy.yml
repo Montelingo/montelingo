@@ -3,6 +3,9 @@ name: Deploy
 # Deploys main to staging after the Containers workflow has pushed its images.
 # Run it by hand (Actions > Deploy > Run workflow) with an older commit SHA to
 # roll back. See docs/deployment.md.
+#
+# It touches only staging's folder on the server. The edge stack (Caddy,
+# compose.edge.yaml) is updated by hand and never restarted by a deploy.
 
 on:
   workflow_run:
@@ -39,7 +42,7 @@ jobs:
       COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.commit || github.event.workflow_run.head_sha }}
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_DIR: /opt/montelingo
+      DEPLOY_DIR: /opt/montelingo/staging
       STAGING_URL: ${{ vars.STAGING_URL }}
     steps:
       - name: Check that the server is configured
@@ -89,7 +92,7 @@ jobs:
       - name: Copy the deploy files
         if: steps.configured.outputs.ready == 'true'
         run: |
-          rsync -a --chmod=F644,D755 compose.prod.yaml Caddyfile "staging:$DEPLOY_DIR/"
+          rsync -a --chmod=F644,D755 compose.prod.yaml "staging:$DEPLOY_DIR/"
           rsync -a --delete --chmod=F755,D755 deploy/ "staging:$DEPLOY_DIR/deploy/"
 
       - name: Deploy

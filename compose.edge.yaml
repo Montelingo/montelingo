@@ -1,0 +1,51 @@
+# The edge stack: one Caddy for every environment on the server (see
+# docs/deployment.md). It owns ports 80 and 443, gets and renews a certificate
+# for each domain, and proxies each domain to its environment's web over the
+# shared `edge` network (staging-web, production-web). The app stacks
+# (compose.prod.yaml) never start, stop or restart it.
+#
+# Lives in /opt/montelingo/edge with the Caddyfile and its own .env (from
+# .env.edge.example). Run from that folder:
+#
+#   docker compose -f compose.edge.yaml up -d --force-recreate
+
+name: montelingo-edge
+
+services:
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?}
+      STAGING_BASIC_AUTH_USER: ${STAGING_BASIC_AUTH_USER:?}
+      STAGING_BASIC_AUTH_HASH: ${STAGING_BASIC_AUTH_HASH:?}
+      # Until production has a domain, a *.localhost name keeps its site block
+      # inert: Caddy gives it a local certificate and no public request matches.
+      PRODUCTION_DOMAIN: ${PRODUCTION_DOMAIN:-production.localhost}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  # Created once with `docker network create edge` (deploy/deploy.sh does it
+  # too). External, so taking this stack down never touches the app stacks.
+  edge:
+    external: true
+    name: edge
