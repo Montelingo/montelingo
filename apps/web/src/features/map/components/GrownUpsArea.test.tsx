@@ -122,8 +122,8 @@ describe("GrownUpsArea", () => {
   });
 });
 
-describe("GrownUpsArea, still Montenegrin (#322)", () => {
-  it("names the placeholder child in Montenegrin on an English page too", () => {
+describe("GrownUpsArea, in English (ADR 0011)", () => {
+  it("names the placeholder child in English", () => {
     render(
       <GrownUpsArea
         {...MIA}
@@ -134,6 +134,8 @@ describe("GrownUpsArea, still Montenegrin (#322)", () => {
       { locale: "en" },
     );
 
-    expect(screen.getByText("Napredak: Istraživač")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Explorer’s progress" }),
+    ).toBeInTheDocument();
   });
 });

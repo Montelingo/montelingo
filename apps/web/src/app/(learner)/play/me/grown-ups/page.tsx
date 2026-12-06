@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SMALL_LINK } from "@/components/ui/kid-styles";
 import {
@@ -18,9 +19,10 @@ import { PlayersCard } from "@/features/profile";
 import { MontenegrinOnly } from "@/i18n/MontenegrinOnly";
 import { cn } from "@/lib/cn";
 
-export const metadata: Metadata = {
-  title: "Za roditelje",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("grownUps.area");
+  return { title: t("title") };
+}
 
 // The grown-ups area: the gate first on every load (#177), then the child's
 // progress and the account (#178), and the players, with Add player (#183).
@@ -35,29 +37,22 @@ export default async function GrownUpsPage() {
     redirect(signInHref(GROWN_UPS_PATH));
   }
   const { players, ...data } = await loadGrownUps();
+  const t = await getTranslations("home");
 
   return (
     <GrownUpsGate closeHref={ME_PATH}>
       <GrownUpsArea
         {...data}
         email={user.email}
-        // Montenegrin with the rest of the area until #322 translates it.
         playersCard={
           players === null ? null : (
-            <MontenegrinOnly>
-              <PlayersCard players={players} art={<MapArt />} />
-            </MontenegrinOnly>
+            <PlayersCard players={players} art={<MapArt />} />
           )
         }
         downloadData={<DownloadAccountData />}
-        // The area is Montenegrin until #322, so its account controls stay
-        // Montenegrin with it.
-        signOut={
-          <MontenegrinOnly>
-            <SignOutConfirm email={user.email} />
-          </MontenegrinOnly>
-        }
-        // Montenegrin until #322 translates it; its errors are shared auth ones.
+        signOut={<SignOutConfirm email={user.email} />}
+        // Montenegrin until #322's part 2 translates it; its errors are
+        // shared auth ones.
         deleteAccount={
           <MontenegrinOnly>
             <DeleteAccountConfirm />
@@ -65,7 +60,7 @@ export default async function GrownUpsPage() {
         }
       >
         <Link href={PRIVACY_PATH} className={cn(SMALL_LINK, "self-start")}>
-          Politika privatnosti
+          {t("privacyPolicy")}
         </Link>
       </GrownUpsArea>
     </GrownUpsGate>

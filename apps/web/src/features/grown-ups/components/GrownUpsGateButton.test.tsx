@@ -1,8 +1,11 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { drawPuzzle, type GatePuzzle, numberWord } from "../model/gate";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import { drawPuzzle, type GatePuzzle } from "../model/gate";
+import { gateHeading } from "../test-gate";
 import { clearEntry, hasEntry } from "./gate-entry";
 import { GrownUpsGateButton } from "./GrownUpsGateButton";
 
@@ -18,7 +21,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const PUZZLE = drawPuzzle(() => 0);
 
 function heading(puzzle: GatePuzzle): string {
-  return `Pritisni i drži broj ${numberWord(puzzle.target)}`;
+  return gateHeading(puzzle);
 }
 
 function renderRow() {

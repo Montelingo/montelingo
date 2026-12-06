@@ -125,6 +125,10 @@
       "label": "Nalog",
       "signIn": "Prijavi se",
       "signUp": "Napravi nalog"
+    },
+    "downloadData": {
+      "label": "Preuzmi podatke",
+      "hint": "Fajl sa nalogom i napretkom svih igrača (JSON)."
     }
   },
   "pageError": {
@@ -395,5 +399,23 @@
     "pause": "Pauza",
     "resume": "Nastavi",
     "position": "<word>{text}</word>, {index} od {count}"
+  },
+  "grownUps": {
+    "gate": {
+      "badge": "Samo za roditelje",
+      "close": "Zatvori",
+      "title": "Pritisni i drži broj <number>{word}</number>",
+      "hint": "Brojevi napisani slovima čuvaju podešavanja od malih ruku.",
+      "holding": "Držiš… samo nastavi",
+      "retry": "Pokušaj ponovo. Pritisni i drži broj {word}.",
+      "number": "{digit, select, 1 {jedan} 2 {dva} 3 {tri} 4 {četiri} 5 {pet} 6 {šest} 7 {sedam} 8 {osam} 9 {devet} other {{digit}}}"
+    },
+    "area": {
+      "title": "Za roditelje",
+      "progress": "Napredak: {name}",
+      "progressError": "Napredak tvog djeteta se nije učitao do kraja. Nešto nije u redu kod nas. Pokušajmo ponovo.",
+      "counts": "{words, plural, one {# naučena riječ} few {# naučene riječi} other {# naučenih riječi}} · {stickers, plural, one {# naljepnica} few {# naljepnice} other {# naljepnica}}",
+      "account": "Nalog"
+    }
   }
 }

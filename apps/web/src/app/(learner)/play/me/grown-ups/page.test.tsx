@@ -19,7 +19,13 @@ import { GrownUpsGate } from "@/features/grown-ups";
 import { renderWithIntl as render } from "@/i18n/testing";
 
 import { errorResponse, serveApi } from "../../test-api";
-import GrownUpsPage, { metadata } from "./page";
+import GrownUpsPage, { generateMetadata } from "./page";
+
+// next-intl/server runs only in a React Server render.
+const intl = vi.hoisted(() => ({ locale: "me" as "me" | "en" }));
+vi.mock("next-intl/server", async () =>
+  (await import("@/i18n/testing")).nextIntlServerMock(() => intl.locale),
+);
 
 // The real loader runs, over a fake API.
 const fetchMock = vi.hoisted(() =>
@@ -71,8 +77,17 @@ async function renderArea() {
 }
 
 describe("GrownUpsPage", () => {
-  it("is titled", () => {
-    expect(metadata.title).toBe("Za roditelje");
+  it("is titled", async () => {
+    expect((await generateMetadata()).title).toBe("Za roditelje");
+  });
+
+  it("is titled in English when the interface is", async () => {
+    intl.locale = "en";
+    try {
+      expect((await generateMetadata()).title).toBe("Grown-ups area");
+    } finally {
+      intl.locale = "me";
+    }
   });
 
   it("shows the gate on load, and not the area behind it", async () => {
@@ -135,6 +150,42 @@ describe("GrownUpsPage", () => {
       "href",
       "/play/me",
     );
+  });
+
+  it("speaks English when the interface is, the place names Montenegrin (ADR 0011)", async () => {
+    serveApi(fetchMock, "podgorica-open");
+    intl.locale = "en";
+    try {
+      vi.mocked(GrownUpsGate).mockImplementationOnce(({ children }) => (
+        <>{children}</>
+      ));
+      render(await GrownUpsPage(), { locale: "en" });
+    } finally {
+      intl.locale = "me";
+    }
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Grown-ups area" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Mia’s progress" }),
+    ).toHaveTextContent("40 words learned · 1 sticker");
+    const coast = screen.getByRole("group", { name: "Obala: 1 of 6 places" });
+    expect(within(coast).getByText("Obala")).toHaveAttribute(
+      "lang",
+      "sr-Latn-ME",
+    );
+    const account = screen.getByRole("region", { name: "Account" });
+    expect(
+      within(account).getByRole("link", { name: "Download data" }),
+    ).toHaveAccessibleDescription(
+      "A file with the account and every player’s progress (JSON).",
+    );
+    expect(screen.getByRole("region", { name: "Players" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy policy" }),
+    ).toBeInTheDocument();
   });
 
   it("links to the privacy policy, behind the gate", async () => {

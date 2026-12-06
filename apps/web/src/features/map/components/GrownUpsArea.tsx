@@ -1,32 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createTranslator } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
 import { GROWN_UPS_CARD, ICON_BUTTON } from "@/components/ui/kid-styles";
 import { avatarSrc } from "@/features/profile/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
-import { MESSAGES } from "@/i18n/messages";
-import { MONTENEGRIN } from "@/lib/locale";
 
 import { CONTENT_LANG } from "../model/content";
-import {
-  countsText,
-  type GrownUpsData,
-  type RegionProgress,
-} from "../model/grown-ups";
+import type { GrownUpsData, RegionProgress } from "../model/grown-ups";
 import { ME_PATH } from "../model/paths";
 import { ChromeIcon } from "./ChromeIcon";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
-
-// The area is still typed in Montenegrin (#322), so the placeholder child's
-// name is the Montenegrin one in any interface language.
-const MONTENEGRIN_EXPLORER = createTranslator({
-  locale: MONTENEGRIN,
-  messages: MESSAGES.me,
-  namespace: "profile.explorer",
-});
 
 type GrownUpsAreaProps = Omit<GrownUpsData, "players"> & {
   /** The account's email, from `auth/me`. */
@@ -64,6 +50,9 @@ export function GrownUpsArea({
   deleteAccount,
   children,
 }: GrownUpsAreaProps) {
+  const t = useTranslations("grownUps.area");
+  const tMap = useTranslations("map");
+  const tExplorer = useTranslations("profile.explorer");
   const progressId = useId();
   return (
     <div
@@ -75,15 +64,19 @@ export function GrownUpsArea({
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3.5 px-4 pb-10 pt-safe-t sm:px-gutter">
         <header className="grid grid-cols-[3.5rem_1fr_3.5rem] items-center gap-2 pt-1">
-          <Link href={ME_PATH} aria-label="Nazad" className={ICON_BUTTON}>
+          <Link
+            href={ME_PATH}
+            aria-label={tMap("back")}
+            className={ICON_BUTTON}
+          >
             <ChromeIcon name="back" size={28} />
           </Link>
           <h1 className="text-center text-2xl font-semibold leading-tight text-kid-ink">
-            Za roditelje
+            {t("title")}
           </h1>
         </header>
         {needsRetry ? (
-          <ProgressErrorNotice message="Your child’s progress didn’t load fully. Something went wrong on our side. Let’s try again." />
+          <ProgressErrorNotice message={t("progressError")} />
         ) : null}
         <section aria-labelledby={progressId} className={GROWN_UPS_CARD}>
           <div className="flex items-center gap-2.5">
@@ -100,8 +93,9 @@ export function GrownUpsArea({
               id={progressId}
               className="min-w-0 break-words text-2xl font-semibold leading-tight text-kid-ink"
             >
-              Napredak:{" "}
-              {explorer.name ?? MONTENEGRIN_EXPLORER("placeholderName")}
+              {t("progress", {
+                name: explorer.name ?? tExplorer("placeholderName"),
+              })}
             </h2>
           </div>
           <ul className="flex flex-col gap-2.5">
@@ -111,12 +105,15 @@ export function GrownUpsArea({
           </ul>
           {counts !== null ? (
             <p className="text-sm font-medium text-kid-muted">
-              {countsText(counts)}
+              {t("counts", {
+                words: counts.wordsLearned,
+                stickers: counts.stickers,
+              })}
             </p>
           ) : null}
         </section>
         {playersCard}
-        <section aria-label="Nalog" className={GROWN_UPS_CARD}>
+        <section aria-label={t("account")} className={GROWN_UPS_CARD}>
           <p className="flex items-center gap-2.5 text-xl font-medium text-kid-ink">
             <Image
               src="/learner/icon-mail.svg"
@@ -142,6 +139,7 @@ export function GrownUpsArea({
 // A region's name, its completed places out of all of them, and a green bar
 // of the same. One name for screen readers, as on the map's region pill.
 function RegionRow({ region }: { region: RegionProgress }) {
+  const t = useTranslations();
   const { name, completed, total } = region;
   const percent =
     completed === null || total === 0 ? 0 : (completed / total) * 100;
@@ -149,11 +147,13 @@ function RegionRow({ region }: { region: RegionProgress }) {
     <li className="flex">
       <div
         role="group"
-        aria-label={
-          completed === null
-            ? `${name}: nije učitano`
-            : `${name}: ${completed} od ${total} mjesta`
-        }
+        aria-label={t("common.count", {
+          label: name,
+          value:
+            completed === null
+              ? t("common.notLoaded")
+              : t("map.placesDone", { completed, total }),
+        })}
         className="flex flex-1 flex-col gap-1"
       >
         <div

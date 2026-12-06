@@ -1,9 +1,12 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { drawPuzzle, type GatePuzzle, numberWord } from "../model/gate";
+import { renderWithIntl as render } from "@/i18n/testing";
+
+import { drawPuzzle, type GatePuzzle } from "../model/gate";
+import { gateHeading } from "../test-gate";
 import { seededRandom } from "../test-random";
 import { GateDialog } from "./GateDialog";
 
@@ -38,7 +41,7 @@ function renderGate() {
 }
 
 function headingFor(puzzle: GatePuzzle): string {
-  return `Pritisni i drži broj ${numberWord(puzzle.target)}`;
+  return gateHeading(puzzle);
 }
 
 function digitButton(digit: number) {
@@ -165,6 +168,41 @@ describe("GateDialog", () => {
       `Pokušaj ponovo. ${headingFor(SECOND)}.`,
     );
     expect(onPass).not.toHaveBeenCalled();
+  });
+
+  it("speaks English in English, numbers written out in English (ADR 0011)", async () => {
+    render(
+      <GateDialog
+        onPass={onPass}
+        onCancel={onCancel}
+        random={seededRandom(SEED)}
+      />,
+      { locale: "en" },
+    );
+
+    const dialog = screen.getByRole("dialog", {
+      name: gateHeading(FIRST, "en"),
+    });
+    expect(gateHeading(FIRST, "en")).toMatch(
+      /^Press and hold the number [a-z]+$/,
+    );
+    expect(dialog).toHaveTextContent("Grown-ups only");
+    expect(dialog).toHaveTextContent(
+      "Spelled-out numbers keep little hands out of settings.",
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+
+    await press(wrongDigit(FIRST));
+    await release(wrongDigit(FIRST));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        `Try again. ${gateHeading(SECOND, "en")}.`,
+      ),
+    );
+
+    await press(SECOND.target);
+    wait(500);
+    expect(screen.getByRole("status")).toHaveTextContent("Holding… keep going");
   });
 
   it("never locks out: after wrong digits the right one still passes", async () => {
