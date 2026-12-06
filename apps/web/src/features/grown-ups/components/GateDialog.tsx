@@ -2,6 +2,7 @@
 
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import { FOCUS_RING, ICON_BUTTON } from "@/components/ui/kid-styles";
@@ -10,13 +11,11 @@ import { fredoka } from "@/lib/fonts";
 import type { Random } from "@/lib/random";
 
 import { useHold } from "../hooks/use-hold";
-import { drawPuzzle, isTarget, numberWord } from "../model/gate";
+import { drawPuzzle, isTarget } from "../model/gate";
 
 // Matches the `wiggle` animation in tailwind.config.ts: a wrong digit shakes
 // the digits this long, then a new puzzle comes.
 const SHAKE_MS = 400;
-
-const HOLDING_TEXT = "Držiš… samo nastavi";
 
 export type GateDialogProps = {
   /** Called once the target was held to the end and the dialog closed. */
@@ -38,6 +37,7 @@ export function GateDialog({
   onCancel,
   random = Math.random,
 }: GateDialogProps) {
+  const t = useTranslations("grownUps.gate");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const hasPassedRef = useRef(false);
   const titleId = useId();
@@ -104,12 +104,12 @@ export function GateDialog({
     }
   }
 
-  const word = numberWord(puzzle.target);
+  const word = t("number", { digit: String(puzzle.target) });
   let status = "";
   if (hold.heldDigit !== null) {
-    status = HOLDING_TEXT;
+    status = t("holding");
   } else if (hasRetried && !isShaking) {
-    status = `Pokušaj ponovo. Pritisni i drži broj ${word}.`;
+    status = t("retry", { word });
   }
 
   return (
@@ -134,11 +134,11 @@ export function GateDialog({
               // Local SVGs need no resizing (see the map's ChromeIcon).
               unoptimized
             />
-            Samo za roditelje
+            {t("badge")}
           </p>
           <button
             type="button"
-            aria-label="Zatvori"
+            aria-label={t("close")}
             onClick={() => dialogRef.current?.close()}
             className={ICON_BUTTON}
           >
@@ -149,14 +149,16 @@ export function GateDialog({
           id={titleId}
           className="text-3xl font-semibold leading-tight text-kid-ink"
         >
-          Pritisni i drži broj{" "}
-          <strong className="font-bold underline decoration-kid-coral decoration-4 underline-offset-4">
-            {word}
-          </strong>
+          {t.rich("title", {
+            word,
+            number: (chunks) => (
+              <strong className="font-bold underline decoration-kid-coral decoration-4 underline-offset-4">
+                {chunks}
+              </strong>
+            ),
+          })}
         </h2>
-        <p className="text-base font-medium text-kid-muted">
-          Brojevi napisani slovima čuvaju podešavanja od malih ruku.
-        </p>
+        <p className="text-base font-medium text-kid-muted">{t("hint")}</p>
         <div
           className={cn(
             "grid w-full grid-cols-4 gap-2 py-2 sm:gap-3",

@@ -12,20 +12,11 @@ export const DIGIT_COUNT = 4;
 /** How long the target must be held, in milliseconds. */
 export const HOLD_MS = 1500;
 
-/** The digits 1 to 9, written out, for the gate's heading. */
-const NUMBER_WORDS = [
-  "jedan",
-  "dva",
-  "tri",
-  "četiri",
-  "pet",
-  "šest",
-  "sedam",
-  "osam",
-  "devet",
-] as const;
-
-const DIGITS = NUMBER_WORDS.map((_, index) => index + 1);
+/**
+ * The digits 1 to 9. The heading writes the target out in the interface
+ * language (`grownUps.gate.number`).
+ */
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 export type GatePuzzle = {
   /** `DIGIT_COUNT` different digits from 1 to 9, in random order. */
@@ -44,15 +35,6 @@ export function drawPuzzle(random: Random): GatePuzzle {
 /** Whether `digit` is the one the puzzle asks for. */
 export function isTarget(puzzle: GatePuzzle, digit: number): boolean {
   return digit === puzzle.target;
-}
-
-/** A digit from 1 to 9 written out ("devet"). */
-export function numberWord(digit: number): string {
-  const word = NUMBER_WORDS[digit - 1];
-  if (word === undefined) {
-    throw new RangeError(`No number word for ${digit}`);
-  }
-  return word;
 }
 
 /** How far a hold of `elapsedMs` has filled the ring, from 0 to 1. */

@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
+
+import { renderWithIntl as render } from "@/i18n/testing";
 
 import { DownloadAccountData } from "./DownloadAccountData";
 
@@ -27,5 +29,17 @@ describe("DownloadAccountData", () => {
     const { container } = render(<DownloadAccountData />);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("DownloadAccountData, in English (ADR 0011)", () => {
+  it("names the link and the file in English", () => {
+    render(<DownloadAccountData />, { locale: "en" });
+
+    expect(
+      screen.getByRole("link", { name: "Download data" }),
+    ).toHaveAccessibleDescription(
+      "A file with the account and every player’s progress (JSON).",
+    );
   });
 });

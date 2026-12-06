@@ -1,4 +1,5 @@
 import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
@@ -10,6 +11,7 @@ import { ACCOUNT_EXPORT_PATH } from "../model/routes";
 // and the browser saves the file under the API's name (ADR 0008). No fetch:
 // a plain <a>, not next/link, which would try to route to it.
 export function DownloadAccountData() {
+  const t = useTranslations("auth.downloadData");
   const descriptionId = useId();
   return (
     <div className="flex flex-col gap-0.5">
@@ -22,10 +24,10 @@ export function DownloadAccountData() {
           aria-hidden="true"
           className="size-[22px] shrink-0"
         />
-        Preuzmi podatke
+        {t("label")}
       </a>
       <p id={descriptionId} className="text-base font-medium text-kid-muted">
-        Fajl sa nalogom i napretkom svih igrača (JSON).
+        {t("hint")}
       </p>
     </div>
   );

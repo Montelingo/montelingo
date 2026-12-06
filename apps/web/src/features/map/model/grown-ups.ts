@@ -83,34 +83,3 @@ export function toGrownUpsData(
     players,
   };
 }
-
-/** "8 naučenih riječi · 2 naljepnice", with the Montenegrin plurals. */
-export function countsText({
-  wordsLearned,
-  stickers,
-}: Pick<ProgressCounts, "wordsLearned" | "stickers">): string {
-  const words = pluralOf(wordsLearned, [
-    "naučena riječ",
-    "naučene riječi",
-    "naučenih riječi",
-  ]);
-  const prizes = pluralOf(stickers, ["naljepnica", "naljepnice", "naljepnica"]);
-  return `${wordsLearned} ${words} · ${stickers} ${prizes}`;
-}
-
-// Montenegrin counts three ways: 1, 21, 31… take the first form, 2–4, 22–24…
-// the second, and the rest (0, 5–20, 25…) the third.
-function pluralOf(
-  count: number,
-  [one, few, many]: readonly [string, string, string],
-): string {
-  const last = count % 10;
-  const lastTwo = count % 100;
-  if (lastTwo >= 11 && lastTwo <= 14) {
-    return many;
-  }
-  if (last === 1) {
-    return one;
-  }
-  return last >= 2 && last <= 4 ? few : many;
-}

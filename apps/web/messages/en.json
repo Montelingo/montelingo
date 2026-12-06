@@ -125,6 +125,10 @@
       "label": "Account",
       "signIn": "Sign in",
       "signUp": "Sign up"
+    },
+    "downloadData": {
+      "label": "Download data",
+      "hint": "A file with the account and every player’s progress (JSON)."
     }
   },
   "pageError": {
@@ -395,5 +399,23 @@
     "pause": "Pause",
     "resume": "Continue",
     "position": "<word>{text}</word>, {index} of {count}"
+  },
+  "grownUps": {
+    "gate": {
+      "badge": "Grown-ups only",
+      "close": "Close",
+      "title": "Press and hold the number <number>{word}</number>",
+      "hint": "Spelled-out numbers keep little hands out of settings.",
+      "holding": "Holding… keep going",
+      "retry": "Try again. Press and hold the number {word}.",
+      "number": "{digit, select, 1 {one} 2 {two} 3 {three} 4 {four} 5 {five} 6 {six} 7 {seven} 8 {eight} 9 {nine} other {{digit}}}"
+    },
+    "area": {
+      "title": "Grown-ups area",
+      "progress": "{name}’s progress",
+      "progressError": "Your child’s progress didn’t load fully. Something went wrong on our side. Let’s try again.",
+      "counts": "{words, plural, one {# word learned} other {# words learned}} · {stickers, plural, one {# sticker} other {# stickers}}",
+      "account": "Account"
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { gateT } from "../test-gate";
 import { seededRandom } from "../test-random";
 import {
   DIGIT_COUNT,
@@ -8,7 +9,6 @@ import {
   holdProgress,
   isHoldComplete,
   isTarget,
-  numberWord,
 } from "./gate";
 
 describe("drawPuzzle", () => {
@@ -64,23 +64,29 @@ describe("isTarget", () => {
   });
 });
 
-describe("numberWord", () => {
+describe("the gate's number words, in the catalogs", () => {
   it.each([
-    [1, "jedan"],
-    [2, "dva"],
-    [3, "tri"],
-    [4, "četiri"],
-    [5, "pet"],
-    [6, "šest"],
-    [7, "sedam"],
-    [8, "osam"],
-    [9, "devet"],
-  ])("writes %i out as %s", (digit, word) => {
-    expect(numberWord(digit)).toBe(word);
+    [1, "jedan", "one"],
+    [2, "dva", "two"],
+    [3, "tri", "three"],
+    [4, "četiri", "four"],
+    [5, "pet", "five"],
+    [6, "šest", "six"],
+    [7, "sedam", "seven"],
+    [8, "osam", "eight"],
+    [9, "devet", "nine"],
+  ])("writes %i out as %s, and in English as %s", (digit, me, en) => {
+    expect(gateT("me")("number", { digit: String(digit) })).toBe(me);
+    expect(gateT("en")("number", { digit: String(digit) })).toBe(en);
   });
 
-  it.each([0, 10])("has no word for %i", (digit) => {
-    expect(() => numberWord(digit)).toThrow(RangeError);
+  it("offers only digits it can write out", () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      for (const digit of drawPuzzle(seededRandom(seed)).digits) {
+        expect(digit).toBeGreaterThanOrEqual(1);
+        expect(digit).toBeLessThanOrEqual(9);
+      }
+    }
   });
 });
 
