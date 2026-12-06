@@ -12,6 +12,7 @@ import {
 } from "vitest";
 import { axe } from "vitest-axe";
 
+import { getRequestLocale } from "@/i18n/server";
 import { renderWithIntl as render } from "@/i18n/testing";
 import { stubAudio } from "@/lib/test-audio";
 
@@ -199,13 +200,19 @@ describe("MemoryPage", () => {
     );
   });
 
-  it("marks the chapter's title as Montenegrin", async () => {
-    await renderPage("podgorica-vegetables");
+  it("titles the chapter in the interface language, unmarked (#324)", async () => {
+    vi.mocked(getRequestLocale).mockResolvedValue("en");
+    try {
+      await renderPage("podgorica-vegetables");
+    } finally {
+      vi.mocked(getRequestLocale).mockResolvedValue("me");
+    }
 
-    expect(screen.getByText("Povrće i ručak")).toHaveAttribute(
-      "lang",
-      "sr-Latn-ME",
-    );
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: /Vegetables and lunch$/,
+    });
+    expect(heading.querySelector("[lang]")).toBeNull();
   });
 
   it("shows the lock message, not the game, for a locked game opened by URL", async () => {

@@ -8,7 +8,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 
 import { FOCUS_RING } from "@/components/ui/kid-styles";
-import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
@@ -92,10 +91,9 @@ export function LevelCard({ regions, places }: LevelCardProps) {
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium uppercase text-kid-muted">
-              {t.rich("placeOf", {
+              {t("placeOf", {
                 region: region?.name ?? "",
                 order: place.order,
-                word: (name) => <Word>{name}</Word>,
               })}
             </span>
             <h2

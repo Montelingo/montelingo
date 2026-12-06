@@ -3,6 +3,7 @@ import "server-only";
 import { unwrap } from "@app/api-client";
 import { cache } from "react";
 
+import { getRequestLocale } from "@/i18n/server";
 import { getApiClient } from "@/lib/api";
 
 import { notFoundOnMissingContent } from "../errors";
@@ -25,7 +26,8 @@ import {
 // wrapped in React `cache()`, so the layouts and pages of one server render
 // share a call. Never call them inside a cached scope (`unstable_cache`,
 // `"use cache"`). A failure is thrown to the route's error boundary, except an
-// unknown id, which calls `notFound()`.
+// unknown id, which calls `notFound()`. Region names and chapter titles come
+// out in the request's interface language (`contentName()`).
 
 /** Every region, in content order. */
 export const listRegions = cache(fetchRegions);
@@ -47,7 +49,8 @@ export async function fetchRegions(): Promise<Region[]> {
   if (page.has_more) {
     throw new Error("The region list has more than one page.");
   }
-  return items.map(toRegion);
+  const locale = await getRequestLocale();
+  return items.map((item) => toRegion(item, locale));
 }
 
 export async function fetchRegion(regionId: string): Promise<RegionDetail> {
@@ -59,7 +62,10 @@ export async function fetchRegion(regionId: string): Promise<RegionDetail> {
       ),
     ),
   );
-  return toRegionDetail(regionDetailSchema.parse(body));
+  return toRegionDetail(
+    regionDetailSchema.parse(body),
+    await getRequestLocale(),
+  );
 }
 
 export async function fetchLocation(
@@ -73,7 +79,10 @@ export async function fetchLocation(
       ),
     ),
   );
-  return toLocationDetail(locationDetailSchema.parse(body));
+  return toLocationDetail(
+    locationDetailSchema.parse(body),
+    await getRequestLocale(),
+  );
 }
 
 // An unknown id becomes `notFound()`; every other failure is rethrown.

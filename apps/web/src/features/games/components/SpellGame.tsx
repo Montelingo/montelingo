@@ -14,7 +14,7 @@ import {
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { Word } from "@/components/ui/Word";
 import { WordImage, wordImageSrcSet } from "@/components/ui/WordImage";
-import { CONTENT_LANG } from "@/features/map/edge";
+import { CONTENT_LANG, wordNumeral } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import type { Random } from "@/lib/random";
@@ -180,8 +180,9 @@ function Rounds({
   useFocusOnNewButtons(tilesRef, state.current, shouldFocusFirstOnMount);
 
   // Fetch the next picture while this one is on screen: the file it will use.
+  // A counting word shows its numeral (#374), so it has none to fetch.
   const upcoming = state.rounds[state.current + 1];
-  if (upcoming !== undefined) {
+  if (upcoming !== undefined && wordNumeral(upcoming.number) === null) {
     preload(upcoming.imageUrl, {
       as: "image",
       imageSrcSet: wordImageSrcSet({
@@ -222,6 +223,7 @@ function Rounds({
             src512={round.imageUrl512}
             sizes={PICTURE_SIZES}
             placeholderId={round.wordId}
+            numeral={wordNumeral(round.number)}
             withInitial={false}
             className="size-full object-contain"
             placeholderClassName="rounded-kid"

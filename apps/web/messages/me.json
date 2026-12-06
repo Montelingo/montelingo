@@ -129,12 +129,31 @@
     "downloadData": {
       "label": "Preuzmi podatke",
       "hint": "Fajl sa nalogom i napretkom svih igrača (JSON)."
+    },
+    "account": {
+      "title": "Nalog",
+      "lead": "Podaci tvog Montelingo naloga."
+    },
+    "deleteAccount": {
+      "label": "Obriši nalog",
+      "confirmTitle": "Obrisati nalog?",
+      "confirmBody": "Ovo trajno briše nalog i napredak svih igrača. Ne može se poništiti.",
+      "password": "Upiši lozinku da potvrdiš",
+      "confirm": "Obriši zauvijek",
+      "pending": "Brišem…",
+      "cancel": "Otkaži"
+    },
+    "language": {
+      "label": "Jezik",
+      "failed": "Jezik nije sačuvan. Pokušaj ponovo."
     }
   },
   "pageError": {
     "title": "Stranica se nije otvorila.",
     "description": "Provjeri internet vezu i pokušaj ponovo.",
-    "retry": "Pokušaj ponovo"
+    "retry": "Pokušaj ponovo",
+    "ourSide": "Nešto nije u redu kod nas. Pokušajmo ponovo.",
+    "account": "Nalog se nije učitao."
   },
   "profile": {
     "setup": {
@@ -177,7 +196,7 @@
     },
     "ready": {
       "title": "Spremni za istraživanje!",
-      "firstStop": "Prva stanica: <word>{place}</word>, <word>{region}</word>.",
+      "firstStop": "Prva stanica: <word>{place}</word>, {region}.",
       "start": "Krenimo!"
     },
     "explorer": {
@@ -274,7 +293,7 @@
       "unknown": "Pogledaj"
     },
     "levelCard": {
-      "placeOf": "<word>{region}</word> · mjesto {order}",
+      "placeOf": "{region} · mjesto {order}",
       "close": "Zatvori",
       "go": "Kreni!",
       "stars": "Zvjezdice: {stars} od {total}",
@@ -360,7 +379,6 @@
     "stars": "{count, plural, one {+# zvjezdica} few {+# zvjezdice} other {+# zvjezdica}}",
     "wordsLearned": "Sad znaš još {count, plural, one {# novu riječ} few {# nove riječi} other {# novih riječi}}.",
     "practiceTitle": "Vježbaj: {game}",
-    "gameTitle": "{game}: <word>{chapter}</word>",
     "unavailable": {
       "locked": "Prvo pogledaj lekciju. Onda možeš igrati.",
       "watchLesson": "Pogledaj lekciju",
@@ -424,5 +442,13 @@
       "intro": "Ova mjesta su sačuvana na ovom uređaju. Ostala mjesta trebaju internet.",
       "places": "Mjesta na ovom uređaju"
     }
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "body": "Stranica koju tražiš ne postoji ili je premještena.",
+    "home": "Idi na početnu stranicu",
+    "learnerTitle": "Nismo našli tu stranicu.",
+    "learnerBody": "Vratimo se na tvoju mapu.",
+    "learnerAction": "Idi na mapu"
   }
 }

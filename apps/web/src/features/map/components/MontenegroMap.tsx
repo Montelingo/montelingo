@@ -44,7 +44,6 @@ import { useHideMessage } from "./use-hide-message";
 // The designers' palette for the map.
 const INK = "#2B2D42";
 const YELLOW = "#FFC93C";
-const GREEN = "#2FA35A";
 const CORAL = "#FF8A7A";
 // The neighbours' names, on the muted land around Montenegro.
 const NEIGHBOUR = "#F3F6FB";
@@ -113,13 +112,17 @@ export function MontenegroMap({
     regions.filter(({ state }) => !isFogged(state)).map(({ id }) => id),
   );
   // Why a locked place or region does not open (#373). Montenegrin puts the
-  // name in the accusative, an ICU select on the content id in me.json; the
-  // name is content (<Word>).
-  function lockedMessage(locked: { id: string; name: string }): ReactNode {
+  // name in the accusative, an ICU select on the content id in me.json. A
+  // place's name is Montenegrin content (<Word>); a region's is in the
+  // interface language (ADR 0011).
+  function lockedMessage(
+    locked: { id: string; name: string },
+    isPlace: boolean,
+  ): ReactNode {
     return t.rich("lockedRoad", {
       id: locked.id,
       name: locked.name,
-      word: (text) => <Word>{text}</Word>,
+      word: (text) => (isPlace ? <Word>{text}</Word> : text),
     });
   }
   function say(text: ReactNode) {
@@ -225,7 +228,7 @@ export function MontenegroMap({
                 activate(
                   () => navigate.push(region.href),
                   isOpenState(region.state),
-                  lockedMessage(region),
+                  lockedMessage(region, false),
                 )
               }
             />
@@ -247,7 +250,7 @@ export function MontenegroMap({
                       activate(
                         () => openLevelCard(levelCardHref(place), navigate),
                         isOpenState(place.state),
-                        lockedMessage(place),
+                        lockedMessage(place, true),
                       )
                     }
                   />
@@ -343,7 +346,6 @@ function RegionArea({ region, geometry, scale, onActivate }: RegionAreaProps) {
           </g>
         ) : null}
         <text
-          lang={CONTENT_LANG}
           textAnchor="middle"
           fontSize={fontSize}
           fill={INK}
@@ -405,25 +407,36 @@ function PlaceDot({ place }: { place: MapPlace }) {
 // build script makes both smaller in the map's units.
 const BASE_LABEL_HEIGHT = 28.5;
 
+// The states a place shows no marker in: open and finished (#409). Their
+// accessible names still tell them apart.
+const UNMARKED_STATES: ReadonlySet<MapElementState> = new Set([
+  "available",
+  "completed",
+]);
+
 type PlaceProps = {
   place: MapPlace;
   geometry: LocationGeometry;
   onActivate: () => void;
 };
 
-// A town in a zoomed-in region: its marker on the town's very spot, its name
-// just above (over the marker's top), and its building (in the art) behind
-// the name.
+// A town in a zoomed-in region, laid out like every other (#409): its
+// name pill on the town's real spot, its building (in the art) standing on
+// the name, and its marker as a badge on the pill's right end. An open or
+// finished place has no marker, only its building and name: the region's map
+// is crowded. A closed place's lock is its badge.
 function Place({ place, geometry, onActivate }: PlaceProps) {
   const t = useTranslations("map");
   const { marker, label, card } = geometry;
   const scale = label.height / BASE_LABEL_HEIGHT;
   const isOpen = isOpenState(place.state);
+  const hasMarker = !UNMARKED_STATES.has(place.state);
   const name = place.name.toLocaleUpperCase(CONTENT_LANG);
   // A tap hits what is drawn for the place: its building and name (which
   // can sit to one side, clear of a neighbour), and its marker below them.
-  // Two boxes, not one around both, so neighbours never share a spot.
-  const hitBoxes = [card, markerBox(marker)];
+  // Two boxes, not one around both, so neighbours never share a spot. With
+  // no marker, the name and building are all there is to tap.
+  const hitBoxes = hasMarker ? [card, markerBox(marker)] : [card];
   const accessibleName = [
     place.name,
     t(`states.${place.state}`),
@@ -450,15 +463,17 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
       ))}
     >
       <g aria-hidden="true">
-        <g
-          transform={`translate(${marker.cx} ${marker.cy}) scale(${marker.r / BASE_MARKER_RADIUS})`}
-        >
-          <Marker
-            state={place.state}
-            order={place.order}
-            isNext={place.isNext}
-          />
-        </g>
+        {hasMarker ? (
+          <g
+            transform={`translate(${marker.cx} ${marker.cy}) scale(${marker.r / BASE_MARKER_RADIUS})`}
+          >
+            <Marker
+              state={place.state}
+              order={place.order}
+              isNext={place.isNext}
+            />
+          </g>
+        ) : null}
         <rect
           x={label.cx - label.width / 2}
           y={label.cy - label.height / 2}
@@ -502,13 +517,13 @@ type MarkerProps = {
 };
 
 // One place's badge, per the handoff's location states, drawn around the
-// origin at the export's size. Every state has its own shape or symbol,
-// never colour alone.
+// origin at the export's size, for the states that have one: open and
+// finished places have none (UNMARKED_STATES, #409). Every state has its own
+// shape or symbol, never colour alone.
 function Marker({ state, order, isNext }: MarkerProps) {
   const r = BASE_MARKER_RADIUS;
   const arc = r + MARKER_ARC.gap;
   const disc = {
-    completed: GREEN,
     error: CORAL,
     active: YELLOW,
   }[state as string];
@@ -568,17 +583,6 @@ function MarkerSymbol({
   switch (state) {
     case "locked":
       return <LockGlyph />;
-    case "completed":
-      return (
-        <path
-          d="M -9 0 l 6 6 l 12 -12"
-          fill="none"
-          stroke="white"
-          strokeWidth={4.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      );
     case "loading":
       return (
         <g fill={INK}>

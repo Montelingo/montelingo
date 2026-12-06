@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ErrorFallback } from "@/components/ui/ErrorFallback";
 
 type AccountErrorProps = {
@@ -8,5 +10,6 @@ type AccountErrorProps = {
 };
 
 export default function AccountError({ reset }: AccountErrorProps) {
-  return <ErrorFallback title="We couldn’t load your account." reset={reset} />;
+  const t = useTranslations("pageError");
+  return <ErrorFallback title={t("account")} reset={reset} />;
 }

@@ -58,6 +58,16 @@ function solve(state: MatchState): MatchState {
 }
 
 describe("createMatchGame", () => {
+  it("gives each round its word's recording number (#374)", () => {
+    const numbered = SIX_WORDS.map((w, i) => ({ ...w, number: 281 + i }));
+    const game = newGame(numbered);
+
+    for (const round of game.rounds) {
+      expect(round.number).toBe(281 + Number(round.wordId.slice(5)) - 1);
+    }
+    expect(newGame().rounds.every((round) => round.number === null)).toBe(true);
+  });
+
   it("deals a round for every word with a picture, each once", () => {
     const game = newGame();
 

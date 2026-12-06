@@ -14,7 +14,7 @@ import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { useWordPicturesReady } from "@/components/ui/use-word-pictures-ready";
 import { Word } from "@/components/ui/Word";
 import { WordImage } from "@/components/ui/WordImage";
-import { CONTENT_LANG } from "@/features/map/edge";
+import { CONTENT_LANG, wordNumeral } from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import type { Random } from "@/lib/random";
@@ -255,11 +255,14 @@ function Board({
   const complete = isComplete(state);
   const pairs = state.cards.length / 2;
 
+  // A counting word shows its numeral (#374): no picture to wait for.
   const isReady = useWordPicturesReady(
-    state.cards.map((card) => ({
-      src: card.imageUrl,
-      src512: card.imageUrl512,
-    })),
+    state.cards
+      .filter((card) => wordNumeral(card.number) === null)
+      .map((card) => ({
+        src: card.imageUrl,
+        src512: card.imageUrl512,
+      })),
     CARD_SIZES,
   );
 
@@ -444,6 +447,7 @@ function Card({ card, position, face, locked, onFlip }: CardProps) {
             src512={card.imageUrl512}
             sizes={CARD_SIZES}
             placeholderId={card.wordId}
+            numeral={wordNumeral(card.number)}
             withInitial={false}
             className="min-h-0 w-full flex-1 object-contain"
             placeholderClassName="rounded-kid"

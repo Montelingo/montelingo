@@ -129,12 +129,31 @@
     "downloadData": {
       "label": "Download data",
       "hint": "A file with the account and every player’s progress (JSON)."
+    },
+    "account": {
+      "title": "Account",
+      "lead": "The details of your Montelingo account."
+    },
+    "deleteAccount": {
+      "label": "Delete account",
+      "confirmTitle": "Delete the account?",
+      "confirmBody": "This deletes the account and every player’s progress for good. It can’t be undone.",
+      "password": "Type your password to confirm",
+      "confirm": "Delete for good",
+      "pending": "Deleting…",
+      "cancel": "Cancel"
+    },
+    "language": {
+      "label": "Language",
+      "failed": "The language wasn’t saved. Try again."
     }
   },
   "pageError": {
     "title": "This page didn’t open.",
     "description": "Check your internet connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "ourSide": "Something went wrong on our side. Let’s try again.",
+    "account": "We couldn’t load your account."
   },
   "profile": {
     "setup": {
@@ -177,7 +196,7 @@
     },
     "ready": {
       "title": "Ready to explore!",
-      "firstStop": "First stop: <word>{place}</word>, <word>{region}</word>.",
+      "firstStop": "First stop: <word>{place}</word>, {region}.",
       "start": "Let’s go!"
     },
     "explorer": {
@@ -274,7 +293,7 @@
       "unknown": "Watch"
     },
     "levelCard": {
-      "placeOf": "<word>{region}</word> · place {order}",
+      "placeOf": "{region} · place {order}",
       "close": "Close",
       "go": "Let’s go!",
       "stars": "Stars: {stars} of {total}",
@@ -360,7 +379,6 @@
     "stars": "{count, plural, one {+# star} other {+# stars}}",
     "wordsLearned": "You learned {count, plural, one {# new word} other {# new words}}.",
     "practiceTitle": "Practise: {game}",
-    "gameTitle": "{game}: <word>{chapter}</word>",
     "unavailable": {
       "locked": "First watch the lesson. Then you can play.",
       "watchLesson": "Watch the lesson",
@@ -424,5 +442,13 @@
       "intro": "These places are kept on this device. Other places need the internet.",
       "places": "Places on this device"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you’re looking for doesn’t exist or has moved.",
+    "home": "Go to the home page",
+    "learnerTitle": "We couldn’t find that page.",
+    "learnerBody": "Let’s go back to your map.",
+    "learnerAction": "Go to your map"
   }
 }

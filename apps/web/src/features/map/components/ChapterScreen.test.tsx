@@ -96,12 +96,12 @@ function caption(figure: HTMLElement): HTMLElement {
 }
 
 describe("ChapterScreen", () => {
-  it("is headed with the chapter's title, marked as Montenegrin", () => {
+  it("is headed with the chapter's title, in the interface language (ADR 0011)", () => {
     renderScreen(tivat);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Putujemo" }),
-    ).toHaveAttribute("lang", "sr-Latn-ME");
+    ).not.toHaveAttribute("lang");
     expect(
       screen.getByRole("region", { name: "Putujemo" }),
     ).toBeInTheDocument();

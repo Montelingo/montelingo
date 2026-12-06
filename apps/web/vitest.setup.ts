@@ -5,6 +5,8 @@ import { afterEach, expect, vi } from "vitest";
 import type { AxeMatchers } from "vitest-axe/matchers";
 import * as axeMatchers from "vitest-axe/matchers";
 
+import type * as I18nServer from "@/i18n/server";
+
 expect.extend(axeMatchers);
 
 // vitest-axe only augments the legacy `Vi` namespace, so register its matcher types for Vitest 2.
@@ -27,6 +29,15 @@ afterEach(() => {
 // loader returns the class name a component would put on its element.
 vi.mock("next/font/local", () => ({
   default: () => ({ className: "font-fredoka", style: {} }),
+}));
+
+// Server code reads the request's interface language from its cookie, which
+// only a real request has. Tests get Montenegrin, unless one sets
+// `vi.mocked(getRequestLocale).mockResolvedValue("en")`. The rest of the
+// module is real: getRequestIntl() reads its own getRequestLocale().
+vi.mock("@/i18n/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof I18nServer>()),
+  getRequestLocale: vi.fn(() => Promise.resolve("me")),
 }));
 
 // jsdom has no canvas: getContext() logs "not implemented" and returns nothing.

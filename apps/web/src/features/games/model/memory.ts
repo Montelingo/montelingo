@@ -20,6 +20,11 @@ export type MemoryWord = {
   imageUrl512: string | null;
   /** The word's recording (#397), said when it is found (#407). */
   audioUrl?: string | null;
+  /**
+   * The recording number: the counting words show their numeral instead of
+   * their picture (#374). Left out, the word shows its picture.
+   */
+  number?: number;
 };
 
 export type MemoryCard = {
@@ -31,6 +36,8 @@ export type MemoryCard = {
   imageUrl512: string | null;
   /** The word's recording, said when its pair is found. */
   audioUrl: string | null;
+  /** The recording number, `null` when the word came without one. */
+  number: number | null;
 };
 
 export type MemoryState = {
@@ -83,6 +90,7 @@ export function createMemoryGame(
       imageUrl: word.imageUrl,
       imageUrl512: word.imageUrl512,
       audioUrl: word.audioUrl ?? null,
+      number: word.number ?? null,
     })),
   );
 

@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -153,5 +153,74 @@ describe("MontenegroMap's buildings", () => {
     );
 
     expect(regionsWithArt(container)).toEqual(["coast"]);
+  });
+});
+
+// An open or finished place shows only its building and name, no marker
+// (#409): no number, no check, no disc. A closed place keeps its lock. Only
+// the accessible name tells open and finished apart.
+describe("MontenegroMap's open and finished places", () => {
+  function coastWithBudva(state: "completed" | "available") {
+    const { regions, places } = newAccountMap();
+    return {
+      regions,
+      places: places.map((place) =>
+        place.id === "budva"
+          ? { ...place, state, isNext: state === "available" }
+          : place,
+      ),
+    };
+  }
+
+  function placeLink(name: string) {
+    return within(screen.getByRole("group", { name: "Mjesta" })).getByRole(
+      "link",
+      { name: new RegExp(`^${name},`) },
+    );
+  }
+
+  it.each([
+    ["completed", "Budva, završeno"],
+    ["available", "Budva, otvoreno, sljedeće mjesto"],
+  ] as const)(
+    "draws a %s place with its name only, no marker",
+    (state, accessibleName) => {
+      render(
+        <MontenegroMap {...coastWithBudva(state)} focusRegionId="coast" />,
+      );
+
+      const link = placeLink("Budva");
+      expect(link).toHaveAccessibleName(accessibleName);
+      // The name pill's text is the only text, and nothing is round.
+      expect(
+        Array.from(link.querySelectorAll("text")).map((t) => t.textContent),
+      ).toEqual(["BUDVA"]);
+      expect(link.querySelector("circle")).not.toBeInTheDocument();
+      expect(link.querySelector("path")).not.toBeInTheDocument();
+    },
+  );
+
+  it("keeps the lock on a closed place", () => {
+    render(
+      <MontenegroMap {...coastWithBudva("available")} focusRegionId="coast" />,
+    );
+
+    const kotor = placeLink("Kotor");
+    expect(kotor).toHaveAccessibleName("Kotor, zaključano");
+    expect(kotor.querySelector("circle")).toBeInTheDocument();
+    expect(kotor.querySelector("path")).toBeInTheDocument();
+  });
+
+  it("draws a finished place exactly like an open one", () => {
+    const { rerender } = render(
+      <MontenegroMap {...coastWithBudva("completed")} focusRegionId="coast" />,
+    );
+    const finished = placeLink("Budva").innerHTML;
+
+    rerender(
+      <MontenegroMap {...coastWithBudva("available")} focusRegionId="coast" />,
+    );
+
+    expect(placeLink("Budva").innerHTML).toBe(finished);
   });
 });

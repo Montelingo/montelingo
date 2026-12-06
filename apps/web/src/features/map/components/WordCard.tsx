@@ -4,7 +4,7 @@ import { WordImage } from "@/components/ui/WordImage";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import { CONTENT_LANG, type Word } from "../model/content";
+import { CONTENT_LANG, type Word, wordNumeral } from "../model/content";
 
 /**
  * How wide a card's picture shows: a grid column of at least 10rem (a phone's
@@ -61,6 +61,7 @@ export function WordCard({ word, size = "regular" }: WordCardProps) {
           sizes={PICTURE_SIZES}
           loading="lazy"
           placeholderId={`word-${word.number}`}
+          numeral={wordNumeral(word.number)}
           placeholderLabel={word.text}
           className="block size-full object-contain"
         />

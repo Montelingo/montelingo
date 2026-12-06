@@ -19,7 +19,6 @@ import {
   type GameState,
   LocationScreen,
 } from "@/features/map";
-import { CONTENT_LANG } from "@/features/map/edge";
 
 import {
   type OfflinePlay as DeviceOfflinePlay,
@@ -193,13 +192,12 @@ type ActivityTitleProps = {
   screen: Pick<ChapterScreenData, "chapter">;
 };
 
-/** "Memorija: Na plaži", the chapter's title in the content's language. */
+/** "Memorija: Na plaži", as the activity's online page titles it. */
 function ActivityTitle({ activity, screen }: ActivityTitleProps) {
   const t = useTranslations();
-  return t.rich("games.gameTitle", {
+  return t("games.pageTitle", {
     game: t(`activities.${activity}`),
     chapter: screen.chapter.title,
-    word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
   });
 }
 

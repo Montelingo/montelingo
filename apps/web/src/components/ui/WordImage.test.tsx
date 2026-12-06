@@ -113,3 +113,40 @@ describe("WordImage", () => {
     expect(await axe(placeholder)).toHaveNoViolations();
   });
 });
+
+describe("WordImage with a numeral (#374)", () => {
+  it("writes the numeral in place of the picture, and loads no picture", () => {
+    const { container } = renderImage({ numeral: "3" });
+
+    expect(container).toHaveTextContent("3");
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("svg")).toBeNull();
+  });
+
+  it("is decorative, as the picture is: the wrapper names the word", () => {
+    const { container } = renderImage({ numeral: "10" });
+
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("keeps the layout it is given, so the numeral fills the picture's box", () => {
+    const { container } = renderImage({
+      numeral: "7",
+      className: "size-full object-contain",
+    });
+
+    expect(container.firstElementChild).toHaveClass("size-full");
+  });
+
+  it("shows the picture when the numeral is null", () => {
+    const { container } = renderImage({ numeral: null });
+
+    expect(container.querySelector("img")).not.toBeNull();
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = renderImage({ numeral: "5" });
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

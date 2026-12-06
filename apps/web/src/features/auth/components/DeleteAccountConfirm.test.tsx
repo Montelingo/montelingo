@@ -288,3 +288,29 @@ describe("DeleteAccountConfirm", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("DeleteAccountConfirm, in English (ADR 0011)", () => {
+  it("asks for the password in English", async () => {
+    const user = userEvent.setup();
+    render(<DeleteAccountConfirm />, { locale: "en" });
+
+    await user.click(screen.getByRole("button", { name: "Delete account" }));
+
+    const asked = screen.getByRole("dialog", { name: "Delete the account?" });
+    expect(asked).toHaveAccessibleDescription(
+      "This deletes the account and every player’s progress for good. It can’t be undone.",
+    );
+    expect(
+      within(asked).getByLabelText("Type your password to confirm"),
+    ).toHaveFocus();
+    expect(
+      within(asked).getByRole("button", { name: "Show password" }),
+    ).toBeInTheDocument();
+    expect(
+      within(asked).getByRole("button", { name: "Delete for good" }),
+    ).toBeDisabled();
+    expect(
+      within(asked).getByRole("button", { name: "Cancel" }),
+    ).toBeInTheDocument();
+  });
+});

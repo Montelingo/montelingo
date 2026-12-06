@@ -6,7 +6,6 @@ import { Word } from "@/components/ui/Word";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
-import { CONTENT_LANG } from "../model/content";
 import {
   type PrizeRegion,
   type PrizesData,
@@ -82,7 +81,6 @@ function OpenRegion({
       <div className="flex items-center justify-between gap-3">
         <h2
           id={titleId}
-          lang={CONTENT_LANG}
           className="text-2xl font-semibold leading-tight text-kid-ink"
         >
           {region.name}

@@ -96,6 +96,18 @@ describe("spellLetters", () => {
 });
 
 describe("createSpellGame", () => {
+  it("gives each round its word's recording number (#374)", () => {
+    const game = newGame([
+      { ...word("tri"), number: 283 },
+      { ...word("pet"), number: 285 },
+    ]);
+
+    expect(
+      Object.fromEntries(game.rounds.map((r) => [r.wordId, r.number])),
+    ).toEqual({ "id-tri": 283, "id-pet": 285 });
+    expect(newGame().rounds.every((round) => round.number === null)).toBe(true);
+  });
+
   it(`deals ${SPELL_ROUNDS} words, shortest first`, () => {
     const game = newGame();
 

@@ -6,7 +6,6 @@ import { avatarSrc, type Explorer } from "@/features/profile/edge";
 import { FOCUS_RING } from "@/components/ui/kid-styles";
 import { cn } from "@/lib/cn";
 
-import { CONTENT_LANG } from "../model/content";
 import { isOpenState } from "../model/map-state";
 import type { MapPlace, MapRegion } from "../model/map-view";
 import { ChromeIcon } from "./ChromeIcon";
@@ -120,10 +119,7 @@ function RegionCard({ region, isCurrent }: RegionCardProps) {
         <ChromeIcon name={isOpen ? "region-map" : "lock"} size={22} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span
-          lang={CONTENT_LANG}
-          className="truncate text-2xl font-semibold leading-tight"
-        >
+        <span className="truncate text-2xl font-semibold leading-tight">
           {region.name}
         </span>
         <span className="text-sm font-medium">{detail}</span>

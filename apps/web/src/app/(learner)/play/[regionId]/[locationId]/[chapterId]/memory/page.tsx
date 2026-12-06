@@ -9,7 +9,6 @@ import {
   gameUnavailableReason,
 } from "@/features/games";
 import { gamePath, gameStateOf } from "@/features/map";
-import { CONTENT_LANG } from "@/features/map/edge";
 import { loadGameScreen } from "@/features/map/server";
 
 type MemoryPageProps = {
@@ -60,10 +59,9 @@ export default async function MemoryPage(props: MemoryPageProps) {
   } = await loadMemory(props);
   const heading = (
     <>
-      {t.rich("games.gameTitle", {
+      {t("games.pageTitle", {
         game: t("activities.memory"),
         chapter: chapter.title,
-        word: (title) => <span lang={CONTENT_LANG}>{title}</span>,
       })}
     </>
   );

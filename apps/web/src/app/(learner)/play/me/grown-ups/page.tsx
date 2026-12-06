@@ -7,6 +7,7 @@ import { SMALL_LINK } from "@/components/ui/kid-styles";
 import {
   DeleteAccountConfirm,
   DownloadAccountData,
+  LanguageSwitch,
   signInHref,
   SignOutConfirm,
 } from "@/features/auth";
@@ -16,7 +17,6 @@ import { GROWN_UPS_PATH, GrownUpsArea, MapArt, ME_PATH } from "@/features/map";
 import { loadGrownUps } from "@/features/map/server";
 import { PRIVACY_PATH } from "@/features/privacy/edge";
 import { PlayersCard } from "@/features/profile";
-import { MontenegrinOnly } from "@/i18n/MontenegrinOnly";
 import { cn } from "@/lib/cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,15 +49,10 @@ export default async function GrownUpsPage() {
             <PlayersCard players={players} art={<MapArt />} />
           )
         }
+        languageSwitch={<LanguageSwitch saveToAccount />}
         downloadData={<DownloadAccountData />}
         signOut={<SignOutConfirm email={user.email} />}
-        // Montenegrin until #322's part 2 translates it; its errors are
-        // shared auth ones.
-        deleteAccount={
-          <MontenegrinOnly>
-            <DeleteAccountConfirm />
-          </MontenegrinOnly>
-        }
+        deleteAccount={<DeleteAccountConfirm />}
       >
         <Link href={PRIVACY_PATH} className={cn(SMALL_LINK, "self-start")}>
           {t("privacyPolicy")}

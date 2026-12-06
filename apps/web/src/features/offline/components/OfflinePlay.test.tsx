@@ -193,9 +193,12 @@ describe("OfflinePlay", () => {
         },
       ]);
     });
-    expect((await readPack("kotor"))?.states[MIA]).toEqual([
-      { ...NEW, lesson: "done" },
-    ]);
+    // The pack is marked after the result is queued.
+    await waitFor(async () => {
+      expect((await readPack("kotor"))?.states[MIA]).toEqual([
+        { ...NEW, lesson: "done" },
+      ]);
+    });
   });
 
   it("says why a game the server has not opened is shut", async () => {

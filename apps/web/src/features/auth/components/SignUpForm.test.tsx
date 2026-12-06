@@ -25,6 +25,7 @@ const user: CurrentUser = {
   id: "8f14e45f-ceea-4e7a-9b1c-3c5d2a6f0b11",
   email: "ana@example.com",
   createdAt: "2026-09-01T10:00:00Z",
+  locale: "me",
 };
 
 function makeApiError(
@@ -402,6 +403,31 @@ describe("SignUpForm", () => {
   });
 
   describe("on success", () => {
+    it("signs up in the interface language, which the account keeps (ADR 0011)", async () => {
+      signUpAndSignIn.mockResolvedValue(user);
+      const actor = userEvent.setup();
+      render(
+        <SignUpForm redirectTo="/play" privacyPolicyVersion={POLICY_VERSION} />,
+        { locale: "en" },
+      );
+
+      await actor.type(
+        screen.getByLabelText("Grown-up’s email"),
+        "ana@example.com",
+      );
+      await actor.type(screen.getByLabelText("Password"), "correct horse");
+      await actor.type(
+        screen.getByLabelText("Confirm password"),
+        "correct horse",
+      );
+      await actor.click(screen.getByRole("checkbox"));
+      await actor.click(screen.getByRole("button", { name: "Create account" }));
+
+      expect(signUpAndSignIn).toHaveBeenCalledWith(
+        expect.objectContaining({ locale: "en" }),
+      );
+    });
+
     it("signs up and in with the trimmed email and the policy version, then goes to the destination and refreshes", async () => {
       signUpAndSignIn.mockResolvedValue(user);
       const { user: actor } = renderForm("/lessons/42");
@@ -413,6 +439,7 @@ describe("SignUpForm", () => {
         email: "ana@example.com",
         password: "correct horse",
         privacyPolicyVersion: POLICY_VERSION,
+        locale: "me",
       });
       await waitFor(() => {
         expect(router.replace).toHaveBeenCalledWith("/lessons/42");

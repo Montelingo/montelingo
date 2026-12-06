@@ -21,16 +21,17 @@ export function errorResponse(status: number, code: string): Response {
   });
 }
 
-// A region and its places, each place an [id, name] pair.
+// A region and its places, each place an [id, name] pair. The English name
+// is shown on English screens (#324).
 function apiRegion(
   id: string,
-  name: string,
+  [name, nameEn]: readonly [name: string, nameEn: string],
   locations: readonly (readonly [id: string, name: string])[],
 ): Schemas["RegionDetail"] {
   return {
     id,
     name,
-    name_en: name,
+    name_en: nameEn,
     locations: locations.map(([locationId, locationName]) => ({
       id: locationId,
       name: locationName,
@@ -43,35 +44,57 @@ function apiRegion(
 
 // The three regions, from the content seed.
 const REGIONS: Record<string, Schemas["RegionDetail"]> = {
-  coast: apiRegion("coast", "Obala", [
-    ["budva", "Budva"],
-    ["kotor", "Kotor"],
-    ["ulcinj", "Ulcinj"],
-    ["herceg-novi", "Herceg Novi"],
-    ["tivat", "Tivat"],
-    ["bar", "Bar"],
-  ]),
-  central: apiRegion("central", "Centralna Crna Gora", [
-    ["podgorica", "Podgorica"],
-    ["cetinje", "Cetinje"],
-    ["niksic", "Nikšić"],
-    ["danilovgrad", "Danilovgrad"],
-    ["skadar-lake", "Skadarsko jezero"],
-  ]),
-  north: apiRegion("north", "Sjever i planine", [
-    ["durmitor", "Durmitor / Žabljak"],
-    ["kolasin", "Kolašin"],
-    ["berane", "Berane"],
-    ["bijelo-polje", "Bijelo Polje"],
-    ["pljevlja", "Pljevlja"],
-    ["rozaje", "Rožaje"],
-  ]),
+  coast: apiRegion(
+    "coast",
+    ["Obala", "The Coast"],
+    [
+      ["budva", "Budva"],
+      ["kotor", "Kotor"],
+      ["ulcinj", "Ulcinj"],
+      ["herceg-novi", "Herceg Novi"],
+      ["tivat", "Tivat"],
+      ["bar", "Bar"],
+    ],
+  ),
+  central: apiRegion(
+    "central",
+    ["Centralna Crna Gora", "The Heartland"],
+    [
+      ["podgorica", "Podgorica"],
+      ["cetinje", "Cetinje"],
+      ["niksic", "Nikšić"],
+      ["danilovgrad", "Danilovgrad"],
+      ["skadar-lake", "Skadarsko jezero"],
+    ],
+  ),
+  north: apiRegion(
+    "north",
+    ["Sjever i planine", "The Wild North"],
+    [
+      ["durmitor", "Durmitor / Žabljak"],
+      ["kolasin", "Kolašin"],
+      ["berane", "Berane"],
+      ["bijelo-polje", "Bijelo Polje"],
+      ["pljevlja", "Pljevlja"],
+      ["rozaje", "Rožaje"],
+    ],
+  ),
 };
 
 // A word's UUID, made from its recording number.
 function wordUuid(number: number): string {
   return `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
 }
+
+// The chapters' English titles, for English screens (#324).
+const CHAPTER_TITLES_EN: Record<string, string> = {
+  "Kod kuće": "At home",
+  "Povrće i ručak": "Vegetables and lunch",
+  "U kuhinji": "In the kitchen",
+  "U vrtiću": "At kindergarten",
+  "Na plaži": "At the beach",
+  "Ljetna odjeća": "Summer clothes",
+};
 
 // A chapter of 10 words, numbered on from `first`, each with its picture or
 // none. The words themselves do not matter here: LocationScreen's tests check
@@ -86,7 +109,7 @@ function apiChapter(
   return {
     id,
     title,
-    title_en: title,
+    title_en: CHAPTER_TITLES_EN[title] ?? title,
     position,
     words: Array.from({ length: 10 }, (_, index) => ({
       id: wordUuid(first + index),
@@ -410,12 +433,14 @@ export function serveApi(
     if (pathname === "/api/v1/regions") {
       return Promise.resolve(
         jsonResponse(200, {
-          items: Object.values(REGIONS).map(({ id, name, locations }) => ({
-            id,
-            name,
-            name_en: name,
-            location_count: locations.length,
-          })),
+          items: Object.values(REGIONS).map(
+            ({ id, name, name_en, locations }) => ({
+              id,
+              name,
+              name_en,
+              location_count: locations.length,
+            }),
+          ),
           page: { has_more: false, next_cursor: null },
         }),
       );
