@@ -45,7 +45,7 @@ jobs:
 
       - name: Raise the sign-up limit for the tests
         # The API allows 10 sign-ups an hour per IP (production keeps that);
-        # the tests sign up 12 accounts, so CI allows 20, which leaves room for
+        # the tests sign up 13 accounts, so CI allows 20, which leaves room for
         # retries. The API reads .env (compose.yaml's env_file).
         run: printf '\nMONTELINGO_SIGN_UP_IP_LIMIT=20\n' >> .env
 

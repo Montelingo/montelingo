@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { OfflineScreen } from "./OfflineScreen";
@@ -11,6 +11,10 @@ vi.mock("@/lib/navigation", () => ({ reloadDocument }));
 
 beforeEach(() => {
   reloadDocument.mockClear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("OfflineScreen", () => {
@@ -53,6 +57,17 @@ describe("OfflineScreen", () => {
     window.dispatchEvent(new Event("online"));
 
     expect(reloadDocument).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays while the browser still says it is offline", () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    render(<OfflineScreen />);
+
+    // Chromium can fire it as a navigation leaves the page (#219): a reload
+    // then would cancel that navigation.
+    window.dispatchEvent(new Event("online"));
+
+    expect(reloadDocument).not.toHaveBeenCalled();
   });
 
   it("stops listening once it is gone", () => {
