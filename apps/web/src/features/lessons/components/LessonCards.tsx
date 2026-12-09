@@ -408,12 +408,13 @@ function PictureCard({ word, isFirst }: PictureCardProps) {
 
 // The word alone, in large lowercase letters, centred on the card. The
 // longest words (11 letters, "narandžasta") fit on one line on the iPad mini
-// in portrait; two-word ones wrap.
+// in portrait; two-word ones wrap. On a phone the size follows the screen's
+// width, so they fit there too.
 function WordText({ word }: CardProps) {
   return (
     <p
       lang={CONTENT_LANG}
-      className="m-auto text-balance break-words px-8 text-center text-7xl font-semibold leading-tight md:text-8xl lg:text-9xl"
+      className="m-auto text-balance break-words px-8 text-center text-[clamp(2rem,10vw,4.5rem)] font-semibold leading-tight md:text-8xl lg:text-9xl"
     >
       {word.text.toLocaleLowerCase(CONTENT_LANG)}
     </p>
