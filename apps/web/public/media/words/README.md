@@ -54,13 +54,13 @@ One recording per word, `NNNN.mp3`, the same number as its image: word 27 is `00
 | 171–180 | U vrtiću (Podgorica)                   | #193     |
 | 181–190 | Muzika i slavlje (Cetinje)             | #194     |
 | 191–200 | Pored jezera (Skadarsko jezero)        | #197     |
-| 201–210 | Na planini (Durmitor / Žabljak)        | #198     |
+| 201–210 | Na planini (Žabljak)        | #198     |
 | 211–220 | U šumi (Kolašin)                       | #199     |
 | 221–230 | Šumske životinje (Berane)              | #200     |
 | 231–240 | Na selu (Bijelo Polje)                 | #201     |
 | 241–250 | Seosko dvorište (Pljevlja)             | #202     |
 | 251–260 | Livada i mali stanovnici (Kolašin)     | #199     |
-| 261–270 | Vrijeme i priroda (Durmitor / Žabljak) | #198     |
+| 261–270 | Vrijeme i priroda (Žabljak) | #198     |
 | 271–280 | Zima i topla odjeća (Rožaje)           | #203     |
 | 281–290 | Brojimo (Berane)                       | #200     |
 | 291–300 | Svakodnevne radnje (Bijelo Polje)      | #201     |

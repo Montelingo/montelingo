@@ -261,8 +261,18 @@ describe("MAP_GEOMETRY", () => {
 
   it("centres each place's name on its town's very spot", () => {
     for (const [id, { dot, label }] of places) {
+      if (id === "tivat") {
+        continue;
+      }
       expect([label.cx, label.cy], id).toEqual([dot.cx, dot.cy]);
     }
+  });
+
+  it("puts Tivat's dot on its shore, its yacht and name out in its bay", () => {
+    const { dot, label } = MAP_GEOMETRY.locations.tivat;
+    // build_map.py's ON_THE_WATER: west of the town and further down the bay.
+    expect(label.cx).toBeLessThan(dot.cx);
+    expect(label.cy).toBeGreaterThan(dot.cy);
   });
 
   it("stands each building on its own name, its foot a little way behind it", () => {

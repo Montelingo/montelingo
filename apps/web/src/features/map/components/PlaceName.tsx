@@ -1,19 +1,26 @@
 import { CONTENT_LANG } from "../model/content";
-import type { MAP_GEOMETRY } from "../model/map-geometry";
 
-type Label =
-  (typeof MAP_GEOMETRY.locations)[keyof typeof MAP_GEOMETRY.locations]["label"];
+/** A name pill's centre and size, and its name's font size, in map units. */
+export type PlaceLabel = {
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  fontSize: number;
+};
 
 // The map's ink, for the pill's border and its name.
 const INK = "#2B2D42";
 
-// The size the export draws a name pill at; zoomed in, the build script
-// makes it smaller in the map's units.
+// The size the export draws a name pill at (LABEL_HEIGHT in build_map.py);
+// zoomed in, the build script makes it smaller in the map's units.
 export const BASE_LABEL_HEIGHT = 28.5;
+// Its name's font size at that size (LABEL_FONT_SIZE in build_map.py).
+export const BASE_LABEL_FONT_SIZE = 15;
 
 type PlaceNameProps = {
   /** The pill's centre, size and font size, from the map's geometry. */
-  label: Label;
+  label: PlaceLabel;
   /** The place's name in Montenegrin, as the content writes it. */
   name: string;
 };

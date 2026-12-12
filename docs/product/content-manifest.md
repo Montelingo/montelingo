@@ -28,7 +28,7 @@ IDs use English kebab-case, as the [SVG map contract](map-contract.md) requires.
 | ------------------- | -------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------- |
 | Obala               | The Coast      | `coast`   | Budva (`budva`), Kotor (`kotor`), Ulcinj (`ulcinj`), Herceg Novi (`herceg-novi`), Tivat (`tivat`), Bar (`bar`)                                   | 10       | 1–100   |
 | Centralna Crna Gora | The Heartland  | `central` | Podgorica (`podgorica`), Cetinje (`cetinje`), Nikšić (`niksic`), Danilovgrad (`danilovgrad`), Skadarsko jezero (`skadar-lake`)                   | 10       | 101–200 |
-| Sjever i planine    | The Wild North | `north`   | Durmitor / Žabljak (`durmitor`), Kolašin (`kolasin`), Berane (`berane`), Bijelo Polje (`bijelo-polje`), Pljevlja (`pljevlja`), Rožaje (`rozaje`) | 10       | 201–300 |
+| Sjever i planine    | The Wild North | `north`   | Žabljak (`durmitor`), Kolašin (`kolasin`), Berane (`berane`), Bijelo Polje (`bijelo-polje`), Pljevlja (`pljevlja`), Rožaje (`rozaje`) | 10       | 201–300 |
 
 ## Chapters
 

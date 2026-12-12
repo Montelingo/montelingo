@@ -130,7 +130,7 @@ export const MAP_GEOMETRY = {
     },
     durmitor: {
       regionId: "north",
-      name: "Durmitor / Žabljak",
+      name: "Žabljak",
       dot: {
         cx: 773.05,
         cy: 245.16,
@@ -142,21 +142,21 @@ export const MAP_GEOMETRY = {
         height: 37.35,
       },
       marker: {
-        cx: 864.79,
+        cx: 818.42,
         cy: 245.16,
         r: 14.61,
       },
       label: {
         cx: 773.05,
         cy: 245.16,
-        width: 173.27,
+        width: 80.52,
         height: 23.56,
         fontSize: 12.4,
       },
       card: {
-        x: 686.41,
+        x: 732.79,
         y: 205.45,
-        width: 192.99,
+        width: 100.24,
         height: 54.32,
       },
       spot: {
@@ -550,8 +550,8 @@ export const MAP_GEOMETRY = {
       regionId: "coast",
       name: "Tivat",
       dot: {
-        cx: 586.94,
-        cy: 678.9,
+        cx: 605.49,
+        cy: 655.73,
       },
       art: {
         x: 571.35,

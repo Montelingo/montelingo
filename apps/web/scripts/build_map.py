@@ -160,18 +160,17 @@ SHORE_REGIONS = {"coast"}
 # The Bay of Kotor is traced from a real map and drawn taller than life
 # (BAY_TRACE), so its towns stand where they are on that trace, in its
 # pixels, not through GEO_FIT: Herceg Novi on the north shore of the mouth,
-# Tivat in Tivat's bay by its east shore, Kotor at the far end of its arm.
-# Each is a point in the water just off its shore, which the shore takes,
-# but for ON_THE_WATER's.
+# Tivat halfway down the east shore of Tivat's bay, Kotor at the far end of
+# its arm. Each is a point just off its shore, which the shore takes.
 BAY_TOWNS = {
     "herceg-novi": (30, 396),
-    "tivat": (277, 498),
+    "tivat": (355, 422),
     "kotor": (488, 437),
 }
-# Places whose building stands on the water, so their spot is not moved to
-# the shore: Tivat's is its marina's yacht, in Tivat's bay, its name just
-# under it, by the bay's east shore where the town is.
-ON_THE_WATER = {"tivat"}
+# Places whose building and name stand on the water, away from the town's
+# dot, in BAY_TRACE's pixels: Tivat's is its marina's yacht, out in Tivat's
+# bay, its name just under it.
+ON_THE_WATER = {"tivat": (277, 498)}
 
 # The regions' fill and their white border, redrawn from each region's merged
 # outline: the export draws a region in pieces, each with its own border, so
@@ -255,7 +254,7 @@ def main(export_path: Path) -> None:
     region_names = place_names("regions")
     # Each region's places are laid out once every region's dots are known:
     # zoomed in, the other regions' towns still show as dots.
-    prepared: dict[str, tuple[ET.Element, dict, dict, RegionRoom]] = {}
+    prepared: dict[str, tuple[ET.Element, dict, dict, dict, RegionRoom]] = {}
     for region in regions:
         group = by_id[f"region-{region}"]
         shape = shapes[region]
@@ -281,6 +280,7 @@ def main(export_path: Path) -> None:
         places = new_svg()
         arts: dict[str, dict[str, float]] = {}
         dots: dict[str, tuple[float, float]] = {}
+        spots: dict[str, tuple[float, float]] = {}
         shifts: dict[str, tuple[float, float]] = {}
         for location_group in [el for el in group if (el.get("id") or "").startswith("location-")]:
             location = location_group.get("id").removeprefix("location-")
@@ -301,20 +301,19 @@ def main(export_path: Path) -> None:
                 if location in BAY_TOWNS
                 else geo_point(*PLACE_COORDINATES[location])
             )
-            if (
-                region in SHORE_REGIONS
-                and location not in ON_THE_WATER
-                and not coastline.is_empty
-            ):
+            if region in SHORE_REGIONS and not coastline.is_empty:
                 shore = nearest_points(coastline, Point(dot))[0]
                 dot = (shore.x, shore.y)
-            # Each place takes its building with it to where it really is.
-            shifts[location] = (dot[0] - centre[0], dot[1] - centre[1])
-            art = moved(art, shifts[location])
             dots[location] = dot
+            # The building and name stand on the town's dot, or on the water.
+            spot = bay_point(ON_THE_WATER[location]) if location in ON_THE_WATER else dot
+            spots[location] = spot
+            # Each place takes its building with it to where it stands.
+            shifts[location] = (spot[0] - centre[0], spot[1] - centre[1])
+            art = moved(art, shifts[location])
             if location in HIDDEN_ART:
                 # Nothing is drawn: only the place's marker and name.
-                art = {"x": dot[0], "y": dot[1], "width": 0, "height": 0}
+                art = {"x": spot[0], "y": spot[1], "width": 0, "height": 0}
             arts[location] = art
         region_box = union([bounds_box(shape), *arts.values()])
         view = zoom_view(region_box)
@@ -345,6 +344,7 @@ def main(export_path: Path) -> None:
             places,
             arts,
             dots,
+            spots,
             RegionRoom(scale=scale),
         )
 
@@ -354,8 +354,8 @@ def main(export_path: Path) -> None:
             if child_id.startswith(("location-", "overlay-fog-", "status-region-", "decorations-")):
                 group.remove(child)
 
-    for region, (places, arts, dots, room) in prepared.items():
-        laid_out = layout_places(arts, dots, names, room)
+    for region, (places, arts, dots, spots, room) in prepared.items():
+        laid_out = layout_places(arts, spots, names, room)
         for location, placed in laid_out.items():
             if location not in HIDDEN_ART:
                 illustration = find(places, f"illustration-{location}")

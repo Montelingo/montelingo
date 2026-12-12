@@ -17,6 +17,17 @@ describe("MapArt", () => {
     expect(names).toContainEqual(["NIKŠIĆ", "sr-Latn-ME"]);
   });
 
+  it("draws every name the same size, whatever its region", () => {
+    const { container } = render(<MapArt />);
+
+    const sizes = new Set(
+      [...container.querySelectorAll("text")].map((text) =>
+        text.getAttribute("font-size"),
+      ),
+    );
+    expect(sizes.size).toBe(1);
+  });
+
   it("is a picture only, hidden from screen readers", () => {
     const { container } = render(<MapArt />);
 
