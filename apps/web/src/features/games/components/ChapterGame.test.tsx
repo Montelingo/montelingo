@@ -26,6 +26,7 @@ const router = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const PLACE_HREF = "/play/coast/budva";
+const BUDVA = { id: "budva", name: "Budva" };
 const TEXTS = ["more", "plaža", "pijesak", "sunce"];
 const WORDS: MatchWord[] = TEXTS.map((text, index) => ({
   id: `word-${index + 1}`,
@@ -104,6 +105,7 @@ async function playMatchToBravo({ finishesPlace = false } = {}) {
     <ChapterGame
       gameId="match"
       chapterId="na-plazi"
+      place={BUDVA}
       words={WORDS}
       placeHref={PLACE_HREF}
       finishesPlace={finishesPlace}
@@ -259,11 +261,43 @@ describe("ChapterGame", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("gives the place's sticker and its stars once the game that finishes it is saved", async () => {
+    const { container } = await playMatchToBravo({ finishesPlace: true });
+
+    expect(screen.getByText("Nova naljepnica")).toBeVisible();
+    expect(screen.getByText("Budva")).toBeVisible();
+    expect(screen.getByText("+3 zvjezdice")).toBeVisible();
+    expect(
+      container.querySelector('image[href^="/maps/places/budva.svg"]'),
+    ).not.toBeNull();
+  });
+
+  it("gives no sticker until the save is in, then after the retry saves", async () => {
+    fetchMock.mockImplementationOnce(() =>
+      Promise.resolve(errorResponse(503, "service_unavailable")),
+    );
+    await playMatchToBravo({ finishesPlace: true });
+
+    expect(screen.queryByText("Nova naljepnica")).not.toBeInTheDocument();
+
+    fireEvent.click(getRetryButton());
+    await wait(0);
+
+    expect(screen.getByText("Nova naljepnica")).toBeVisible();
+  });
+
+  it("gives no sticker for a game that does not finish the place", async () => {
+    await playMatchToBravo();
+
+    expect(screen.queryByText("Nova naljepnica")).not.toBeInTheDocument();
+  });
+
   it("records the memory game under its own id", async () => {
     render(
       <ChapterGame
         gameId="memory"
         chapterId="na-plazi"
+        place={BUDVA}
         words={WORDS}
         placeHref={PLACE_HREF}
         random={NO_SHUFFLE}

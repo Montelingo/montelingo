@@ -4,16 +4,20 @@ import { PLAY_PATH } from "@/features/auth/edge";
 import {
   type GameId,
   hasResultNotice,
+  type Location,
   ResultNotice,
+  STARS_PER_PLACE,
   useSaveResult,
 } from "@/features/map";
+
+import type { GameReward } from "./BravoScreen";
 
 import { MatchGame, type MatchGameProps } from "./MatchGame";
 import { MemoryGame, type MemoryGameProps } from "./MemoryGame";
 
 type SharedProps = Omit<
   MemoryGameProps & MatchGameProps,
-  "onCompleted" | "saveNotice" | "roadOpenHref"
+  "onCompleted" | "saveNotice" | "roadOpenHref" | "reward"
 >;
 
 // A Record, so a new game id fails to compile until it has its component.
@@ -27,10 +31,13 @@ export type ChapterGameProps = SharedProps & {
   gameId: GameId;
   /** The chapter whose game this is: what completing it records. */
   chapterId: string;
+  /** The place the chapter is in: the sticker finishing it gives. */
+  place: Pick<Location, "id" | "name">;
   /**
    * Whether completing this game finishes its place (#371), as the loader
    * read it from the server's state. Once the result is saved, the "Bravo!"
-   * screen leads to the map with "Otvorio se put!", where Earl flies on.
+   * screen shows the place's sticker and leads to the map with "Otvorio se
+   * put!", where Earl flies on.
    */
   finishesPlace?: boolean;
 };
@@ -38,11 +45,12 @@ export type ChapterGameProps = SharedProps & {
 // A chapter's game that saves itself (#136, ADR 0006): completing it records
 // the game, once a visit, through the map feature, which owns the progress
 // API. The "Bravo!" screen shows a replay's heart (ADR 0009) and a failed
-// save's retry. A game that finishes its place leads on to the map once its
-// result is in: until then, the place is not finished.
+// save's retry. A game that finishes its place gives its sticker and leads on
+// to the map once its result is in: until then, the place is not finished.
 export function ChapterGame({
   gameId,
   chapterId,
+  place,
   finishesPlace = false,
   ...props
 }: ChapterGameProps) {
@@ -54,14 +62,17 @@ export function ChapterGame({
     <ResultNotice {...saved} />
   ) : null;
   const Game = GAMES[gameId];
-  const roadOpenHref =
-    finishesPlace && saved.status === "saved" ? PLAY_PATH : undefined;
+  const isPlaceFinished = finishesPlace && saved.status === "saved";
+  const reward: GameReward | null = isPlaceFinished
+    ? { placeId: place.id, name: place.name, stars: STARS_PER_PLACE }
+    : null;
   return (
     <Game
       {...props}
       onCompleted={saved.save}
       saveNotice={saveNotice}
-      roadOpenHref={roadOpenHref}
+      roadOpenHref={isPlaceFinished ? PLAY_PATH : undefined}
+      reward={reward}
     />
   );
 }

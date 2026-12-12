@@ -12,7 +12,7 @@ import { SETTLE_DELAY_MS, useSettled } from "@/lib/use-settled";
 
 /** The sticker a game gives when it completes its place. */
 export type GameReward = {
-  /** The place's id: the sticker is the map's art around it. */
+  /** The place's id: the sticker is its building (`PlaceStickerArt`). */
   placeId: string;
   /** The place's name, the sticker's name. */
   name: string;

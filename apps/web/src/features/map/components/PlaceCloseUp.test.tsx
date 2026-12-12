@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
-import { PlaceCloseUp, PlaceStickerArt } from "./PlaceCloseUp";
+import { PlaceCloseUp } from "./PlaceCloseUp";
 
 function viewBoxOf(container: HTMLElement) {
   const [x = NaN, y = NaN, width = NaN, height = NaN] = (
@@ -45,15 +45,6 @@ describe("PlaceCloseUp", () => {
         id,
       ).toEqual([mapArtUrl("base.svg"), mapArtUrl(`places/${id}.svg`)]);
     }
-  });
-
-  it("centres a sticker on the place's own building", () => {
-    const { spot } = MAP_GEOMETRY.locations.kotor;
-    const { container } = render(<PlaceStickerArt placeId="kotor" />);
-    const box = viewBoxOf(container);
-
-    expect(box.x + box.width / 2).toBeCloseTo(spot.x + spot.width / 2);
-    expect(box.y + box.height / 2).toBeCloseTo(spot.y + spot.height / 2);
   });
 
   it("draws nothing for a place the map does not know", () => {

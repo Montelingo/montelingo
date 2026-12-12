@@ -14,7 +14,7 @@ import {
 import { ChromeIcon } from "./ChromeIcon";
 import { Counter } from "./Counter";
 import { BottomNavRoom } from "./MapBottomNav";
-import { PlaceStickerArt } from "./PlaceCloseUp";
+import { PlaceStickerArt } from "./PlaceSticker";
 import { ProgressErrorNotice } from "./ProgressErrorNotice";
 
 // The Prizes tab, /play/prizes (Figma "My prizes"): the title and the star
@@ -112,7 +112,7 @@ function OpenRegion({
   );
 }
 
-// A round sticker, the map close up around the place's building, and the
+// A round sticker, the place's building on a golden sunburst, and the
 // place's name. Earned, its art is in colour; not yet, faded, with the lock
 // on it. The state is spoken after the name.
 function StickerItem({ sticker }: { sticker: Sticker }) {
