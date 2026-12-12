@@ -18,7 +18,7 @@ lowercase-hyphen id and no transforms, so every coordinate is absolute in the
   marker's spot zoomed in) and, sized for its region's zoom, its marker, its
   name pill and its card (the building and name together); each region's
   outline, name point and focus (what the screen must show whole); the
-  country's focus; the base art's box; and the sea's and neighbours' names.
+  country's focus; and the base art's box.
 
 Everything the app draws itself is left out of the art: markers, name pills,
 region chips, completed flags, the guide eagle, the rewards and every
@@ -92,16 +92,6 @@ ART_REPLACEMENTS = {
     "ulcinj": "ulcinj-flamingo.svg",
 }
 ART_DIR = WEB_ROOT / "scripts" / "art"
-
-# Where the neighbours' names go, centred, by their towns' latitude and
-# longitude through the same fit as Montenegro's (the export puts them far
-# off): Croatia on Dubrovnik's coast just north-west of Herceg Novi, Bosnia
-# and Herzegovina inland west of Gacko, where its long name clears
-# Montenegro's real border.
-NEIGHBOUR_LABEL_CENTRES = {
-    "croatia": (400, 478),
-    "bosnia-herzegovina": (410, 250),
-}
 
 # Places drawn without their art: only their marker and name, where the place
 # is. Every place has its art now.
@@ -202,18 +192,6 @@ def main(export_path: Path) -> None:
     geometry = {
         "viewBox": list(VIEW_BOX),
         "compassLetter": bbox_of(by_id["compass-text"]),
-        "neighbours": {
-            name: centred(box, NEIGHBOUR_LABEL_CENTRES[name])
-            if name in NEIGHBOUR_LABEL_CENTRES
-            else box
-            for name, box in (
-                (
-                    el.get("id").removeprefix("neighbor-label-").removeprefix("neighbour-label-"),
-                    bbox_of(el),
-                )
-                for el in by_id["neighbour-labels"]
-            )
-        },
         "regions": {},
         "locations": {},
     }
@@ -391,7 +369,7 @@ def main(export_path: Path) -> None:
             }
 
     surroundings = replace_neighbours(
-        by_id, tree_map, country, geometry["neighbours"], bay_water, drawn_country
+        by_id, tree_map, country, bay_water, drawn_country
     )
     scatter_waves(by_id, unary_union([country, surroundings]))
     remove_ids(tree_map, REMOVED_IDS)
@@ -861,7 +839,6 @@ def replace_neighbours(
     by_id: dict,
     tree_map: ET.Element,
     country: BaseGeometry,
-    labels: dict,
     bay_water: BaseGeometry,
     drawn_country: BaseGeometry,
 ) -> BaseGeometry:
@@ -905,10 +882,7 @@ def replace_neighbours(
     templates = [el for scenery in ("scenery-north", "scenery-central") for el in by_id[scenery]]
     trees = [el for el in templates if el.get("id", "").startswith("tree")]
     others = [el for el in templates if not el.get("id", "").startswith("tree")]
-    keep_out = unary_union(
-        [country.buffer(SURROUNDING_CLEARANCE)] + [box_polygon(box, 12) for box in labels.values()]
-    )
-    room = land.buffer(-4).difference(keep_out)
+    room = land.buffer(-4).difference(country.buffer(SURROUNDING_CLEARANCE))
     rng = random.Random(7)
     # Each piece is drawn once, muted, and placed by reference.
     defs = ET.SubElement(group, f"{NS}defs")
@@ -1123,15 +1097,6 @@ def moved_path(d: str, dx: float, dy: float, scale: float) -> str:
                 out.append(f"{r2(numbers[0] * scale + dx)} {r2(numbers[1] * scale + dy)}")
                 numbers = []
     return " ".join(out)
-
-
-def centred(box: dict[str, float], centre: tuple[float, float]) -> dict[str, float]:
-    """`box` moved to be centred on `centre`."""
-    return {
-        **box,
-        "x": r2(centre[0] - box["width"] / 2),
-        "y": r2(centre[1] - box["height"] / 2),
-    }
 
 
 def moved(box: dict[str, float], shift: tuple[float, float]) -> dict[str, float]:

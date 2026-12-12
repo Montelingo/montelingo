@@ -237,13 +237,6 @@
       "error": "not loaded"
     },
     "nextPlace": "next place",
-    "neighbours": {
-      "bosnia-herzegovina": "BOSNIA AND HERZEGOVINA",
-      "serbia": "SERBIA",
-      "kosovo": "KOSOVO",
-      "albania": "ALBANIA",
-      "croatia": "CROATIA"
-    },
     "label": "Map of Montenegro",
     "labelRegion": "Map of Montenegro, {region}",
     "places": "Places",

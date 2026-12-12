@@ -10,38 +10,6 @@ export const MAP_GEOMETRY = {
     width: 11.5,
     height: 13.09,
   },
-  neighbours: {
-    "bosnia-herzegovina": {
-      x: 286.9,
-      y: 241.94,
-      width: 246.2,
-      height: 16.11,
-    },
-    serbia: {
-      x: 1119.72,
-      y: 147.94,
-      width: 93.9,
-      height: 20.85,
-    },
-    kosovo: {
-      x: 1238.42,
-      y: 581.11,
-      width: 93.62,
-      height: 17.72,
-    },
-    albania: {
-      x: 1029.48,
-      y: 912.87,
-      width: 119.57,
-      height: 20.56,
-    },
-    croatia: {
-      x: 351.51,
-      y: 469.18,
-      width: 96.97,
-      height: 17.65,
-    },
-  },
   regions: {
     north: {
       outline:

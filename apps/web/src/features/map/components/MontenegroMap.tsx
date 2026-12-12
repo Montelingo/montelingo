@@ -45,8 +45,6 @@ import { useHideMessage } from "./use-hide-message";
 const INK = "#2B2D42";
 const YELLOW = "#FFC93C";
 const CORAL = "#FF8A7A";
-// The neighbours' names, on the muted land around Montenegro.
-const NEIGHBOUR = "#F3F6FB";
 const FOCUS = "#4F46E5";
 
 type Geometry = typeof MAP_GEOMETRY;
@@ -281,23 +279,11 @@ export function MontenegroMap({
 }
 
 // The map's own words, which the export had in English: decoration only.
+// Only the compass's letter: the neighbouring countries go unnamed.
 function MapWords() {
-  const t = useTranslations("map.neighbours");
-  const { neighbours, compassLetter } = MAP_GEOMETRY;
+  const { compassLetter } = MAP_GEOMETRY;
   return (
     <g aria-hidden="true">
-      {Object.entries(neighbours).map(([id, box]) => (
-        <text
-          key={id}
-          x={box.x + box.width / 2}
-          y={box.y + box.height}
-          textAnchor="middle"
-          fontSize={box.height + 4}
-          fill={NEIGHBOUR}
-        >
-          {t(id as keyof typeof neighbours)}
-        </text>
-      ))}
       <text
         x={compassLetter.x + compassLetter.width / 2}
         y={compassLetter.y + compassLetter.height}
