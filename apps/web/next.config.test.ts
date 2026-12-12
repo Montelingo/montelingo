@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import nextConfig from "./next.config";
 
+/** The headers of the rule for `source` that has no condition. */
 async function headersFor(source: string) {
   const rules = (await nextConfig.headers?.()) ?? [];
-  return rules.find((rule) => rule.source === source)?.headers ?? [];
+  return (
+    rules.find((rule) => rule.source === source && rule.has === undefined)
+      ?.headers ?? []
+  );
 }
 
 // Mirrors `next dev`'s check (next/dist/server/dev/log-requests.js), which
@@ -72,6 +76,25 @@ describe("next.config", () => {
         ]);
       },
     );
+  });
+
+  describe("versioned map art headers", () => {
+    it("caches a map file for a year when its URL carries the file's hash", async () => {
+      const rules = (await nextConfig.headers?.()) ?? [];
+      const versioned = rules.findIndex(
+        (rule) =>
+          rule.source === "/maps/:path*" &&
+          rule.has?.some(({ type, key }) => type === "query" && key === "v"),
+      );
+      expect(rules[versioned]?.headers).toEqual([
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ]);
+      // After the hour's rule, so its Cache-Control wins for a versioned URL.
+      const hourly = rules.findIndex(
+        (rule) => rule.source === "/maps/:path*" && rule.has === undefined,
+      );
+      expect(versioned).toBeGreaterThan(hourly);
+    });
   });
 
   describe("dev request logging", () => {

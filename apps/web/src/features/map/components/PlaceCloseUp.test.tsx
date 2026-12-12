@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import { PlaceCloseUp, PlaceStickerArt } from "./PlaceCloseUp";
 
@@ -42,7 +43,7 @@ describe("PlaceCloseUp", () => {
           image.getAttribute("href"),
         ),
         id,
-      ).toEqual(["/maps/base.svg", `/maps/places/${id}.svg`]);
+      ).toEqual([mapArtUrl("base.svg"), mapArtUrl(`places/${id}.svg`)]);
     }
   });
 

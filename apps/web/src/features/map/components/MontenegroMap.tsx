@@ -16,6 +16,7 @@ import { fredoka } from "@/lib/fonts";
 import { useNavigate } from "@/lib/use-navigate";
 
 import { useEarlFlight } from "../hooks/use-earl-flight";
+import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import {
   BASE_MARKER_RADIUS,
@@ -186,7 +187,7 @@ export function MontenegroMap({
           .map(({ id }) => (
             <image
               key={id}
-              href={`/maps/fog-${id}.svg`}
+              href={mapArtUrl(`fog-${id}.svg`)}
               width={fullWidth}
               height={fullHeight}
             />
@@ -194,12 +195,12 @@ export function MontenegroMap({
         {artRegion !== null ? (
           <>
             <image
-              href={`/maps/decorations-${artRegion.id}.svg`}
+              href={mapArtUrl(`decorations-${artRegion.id}.svg`)}
               width={fullWidth}
               height={fullHeight}
             />
             <image
-              href={`/maps/places-${artRegion.id}.svg`}
+              href={mapArtUrl(`places-${artRegion.id}.svg`)}
               width={fullWidth}
               height={fullHeight}
             />

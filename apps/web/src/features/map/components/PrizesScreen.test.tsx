@@ -4,6 +4,7 @@ import { axe } from "vitest-axe";
 
 import { renderWithIntl as render } from "@/i18n/testing";
 
+import { mapArtUrl } from "../model/map-art";
 import type { ProgressResult } from "../model/progress";
 import { toPrizesData } from "../model/prizes";
 import { NO_COUNTS, seedRegionDetails, seedRegions } from "../test-fixtures";
@@ -118,7 +119,7 @@ describe("PrizesScreen", () => {
     const art = kotor?.querySelector("svg[viewBox]");
     expect(art).not.toBeNull();
     expect(
-      art?.querySelector('image[href="/maps/places/kotor.svg"]'),
+      art?.querySelector(`image[href="${mapArtUrl("places/kotor.svg")}"]`),
     ).not.toBeNull();
   });
 
