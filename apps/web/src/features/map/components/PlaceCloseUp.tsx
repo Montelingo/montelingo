@@ -14,7 +14,7 @@ type PlaceCloseUpProps = {
 // town's very spot, and on it the place's own building alone, standing
 // where the town really is (build_map.py's place-<id>.svg). No other place's
 // building, nor anything else that is not the place's. LevelCard's picture
-// and a place's sticker are both this. Nothing for a place the map does not
+// is this. Nothing for a place the map does not
 // know.
 export function PlaceCloseUp({
   placeId,
@@ -44,31 +44,5 @@ export function PlaceCloseUp({
         height={mapHeight}
       />
     </svg>
-  );
-}
-
-/**
- * How much of the map a sticker shows, in the map's units: the place's
- * building and a little around it. Measured from Figma's "Sticker · Kotor",
- * which crops the map to 67.2 units square around Kotor's art.
- */
-const STICKER_SIDE = 67.2;
-
-// A place's sticker art (Figma "Sticker · <place>"): not a drawing of its own
-// but the map close up and square. Fills its box; the caller makes it round.
-export function PlaceStickerArt({
-  placeId,
-  className,
-}: {
-  placeId: string;
-  className?: string;
-}) {
-  return (
-    <PlaceCloseUp
-      placeId={placeId}
-      width={STICKER_SIDE}
-      height={STICKER_SIDE}
-      className={className}
-    />
   );
 }
