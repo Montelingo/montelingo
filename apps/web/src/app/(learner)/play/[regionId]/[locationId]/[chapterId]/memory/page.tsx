@@ -44,8 +44,9 @@ export async function generateMetadata(
 // are coming, rather than show an empty board. The h1 is for screen readers
 // only while the game is on screen, so the board keeps the whole screen.
 // Completing the game records it (#136). Its "Bravo!" shows the place's
-// sticker and leads on to the map when the game finished the place (#371), or else to the chapter's Match
-// when Match's own page would show the game (#372).
+// sticker and leads on to the map when the game finished the place (#371),
+// or else to the chapter's Match when Match's own page would show the game
+// (#372).
 export default async function MemoryPage(props: MemoryPageProps) {
   const t = await getTranslations();
   const {

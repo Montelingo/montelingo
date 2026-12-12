@@ -14,8 +14,7 @@ type PlaceCloseUpProps = {
 // town's very spot, and on it the place's own building alone, standing
 // where the town really is (build_map.py's place-<id>.svg). No other place's
 // building, nor anything else that is not the place's. LevelCard's picture
-// is this. Nothing for a place the map does not
-// know.
+// is this. Nothing for a place the map does not know.
 export function PlaceCloseUp({
   placeId,
   width,
