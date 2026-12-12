@@ -146,15 +146,15 @@ describe("useEarlFlight", () => {
   });
 
   it("follows the latest map while he stands, with the same next place", () => {
-    // Kolasin's dot is beside the north's name, which keeps Earl from his
+    // Durmitor's dot is beside the north's name, which keeps Earl from his
     // nearest spot; a shorter name frees it.
-    const kolasin = places([], "kolasin");
+    const durmitor = places([], "durmitor");
     const named = REGIONS.map((region) => ({
       ...region,
       name: region.id === "north" ? "Sjever i planine" : region.name,
     }));
     const { result, rerender } = renderHook(
-      ({ regions }) => useEarlFlight(regions, kolasin, null),
+      ({ regions }) => useEarlFlight(regions, durmitor, null),
       { initialProps: { regions: named } },
     );
     act(() => {
@@ -165,7 +165,7 @@ describe("useEarlFlight", () => {
     rerender({ regions: renamed });
     expect(result.current?.frame).not.toEqual(before);
     expect(result.current?.frame).toEqual(
-      restingFrame(defined(earlSpot(renamed, kolasin, null))),
+      restingFrame(defined(earlSpot(renamed, durmitor, null))),
     );
   });
 

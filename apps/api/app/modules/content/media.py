@@ -45,13 +45,13 @@ WORD_IMAGES: frozenset[int] = frozenset(
         *range(171, 181),  # U vrtiću (Podgorica), #193
         *range(181, 191),  # Muzika i slavlje (Cetinje), #194
         *range(191, 201),  # Pored jezera (Skadarsko jezero), #197
-        *range(201, 211),  # Na planini (Durmitor / Žabljak), #198
+        *range(201, 211),  # Na planini (Žabljak), #198
         *range(211, 221),  # U šumi (Kolašin), #199
         *range(221, 231),  # Šumske životinje (Berane), #200
         *range(231, 241),  # Na selu (Bijelo Polje), #201
         *range(241, 251),  # Seosko dvorište (Pljevlja), #202
         *range(251, 261),  # Livada i mali stanovnici (Kolašin), #199
-        *range(261, 271),  # Vrijeme i priroda (Durmitor / Žabljak), #198
+        *range(261, 271),  # Vrijeme i priroda (Žabljak), #198
         *range(271, 281),  # Zima i topla odjeća (Rožaje), #203
         *range(281, 291),  # Brojimo (Berane), #200
         *range(291, 301),  # Svakodnevne radnje (Bijelo Polje), #201

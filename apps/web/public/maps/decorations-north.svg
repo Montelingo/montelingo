@@ -37,7 +37,7 @@
 <path id="decoration-north-prokletije-shape-10" d="M1062.91 575.616L1105.61 510.456L1125.84 537.384L1139.3 523.92L1170.77 575.616H1062.91Z" stroke-width="2.808" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="decoration-north-prokletije-shape-11" d="M1094.16 586.56C1111.66 586.56 1125.84 583.336 1125.84 579.36C1125.84 575.383 1111.66 572.16 1094.16 572.16C1076.66 572.16 1062.48 575.383 1062.48 579.36C1062.48 583.336 1076.66 586.56 1094.16 586.56Z" fill="#5CC8E8" stroke-width="1.872" stroke="#2B2D42" />
 </g>
-<g id="decoration-north-tara-bridge" transform="translate(855.84 252.7) scale(0.78) translate(-855.84 -252.7)">
+<g id="decoration-north-tara-bridge" transform="translate(855.84 252.7) scale(0.83) translate(-855.84 -252.7)">
 <path id="decoration-north-tara-bridge-shape" d="M810.912 279.84V225.552L822.144 229.296L827.76 279.84H810.912Z" fill="#E0B886" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="decoration-north-tara-bridge-shape-2" d="M900.768 279.84V225.552L889.536 229.296L883.92 279.84H900.768Z" fill="#E0B886" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
 <path id="decoration-north-tara-bridge-shape-3" d="M827.76 279.84C846.48 274.872 865.2 274.872 883.92 279.84" stroke-width="4.68" stroke-miterlimit="5.2" stroke="#5CC8E8" />

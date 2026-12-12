@@ -9,7 +9,7 @@ import {
 } from "./map-view";
 
 // Earl, the guide eagle, stands beside the next place to go (#359): by its
-// dot on the whole map, by its marker in its zoomed region. He never covers a
+// dot on the whole map, by its building, name and badge in its zoomed region. He never covers a
 // town's dot, marker, ring, name or building, nor a region's name, so he
 // tries spots around the place, nearest first, and takes the first that is
 // clear.
@@ -27,10 +27,12 @@ const MARKER_HEIGHTS = 2.6;
 // The gap between Earl and what he stands beside, as a share of his height.
 const GAP = 0.08;
 // The directions he tries, nearest the place first: beside it, then
-// diagonally above and below it, then straight above and below.
-const DIRECTIONS = [0, 180, -35, -145, 35, 145, -90, 90].map(
-  (degrees) => (degrees * Math.PI) / 180,
-);
+// diagonally above and below it, then straight above and below, then just
+// off beside it, for a crowded town whose neighbours' cards leave only a
+// narrow gap at its side.
+const DIRECTIONS = [
+  0, 180, -35, -145, 35, 145, -90, 90, 15, 165, -15, -165,
+].map((degrees) => (degrees * Math.PI) / 180);
 // How far out he tries, as shares of the nearest distance that clears the place.
 const REACHES = [1, 1.3, 1.6, 2];
 
@@ -69,7 +71,7 @@ export function earlSpot(
       const half =
         Math.abs(Math.cos(angle)) * (width / 2) +
         Math.abs(Math.sin(angle)) * (height / 2);
-      const distance = (anchor.r + GAP * height + half) * reach;
+      const distance = (reachOf(anchor, angle) + GAP * height + half) * reach;
       return {
         cx: anchor.cx + Math.cos(angle) * distance,
         cy: anchor.cy + Math.sin(angle) * distance,
@@ -105,13 +107,31 @@ export function earlToward(
 }
 
 /**
- * What Earl stands beside, and how tall he is there: the next place's marker
- * in its zoomed region, its dot elsewhere, with the room each takes up.
+ * What Earl stands beside: a place's dot, as a circle, or in its zoomed region
+ * its building, name and badge together, as a box (half its width and height
+ * out from its centre).
+ */
+type Anchor =
+  | { cx: number; cy: number; r: number }
+  | { cx: number; cy: number; halfWidth: number; halfHeight: number };
+
+/** How far the anchor reaches from its centre along this direction. */
+function reachOf(anchor: Anchor, angle: number): number {
+  return "r" in anchor
+    ? anchor.r
+    : Math.abs(Math.cos(angle)) * anchor.halfWidth +
+        Math.abs(Math.sin(angle)) * anchor.halfHeight;
+}
+
+/**
+ * What Earl stands beside, and how tall he is there: the next place's
+ * building, name and badge in its zoomed region, its dot elsewhere, with the
+ * room each takes up.
  */
 function nextAnchor(
   places: readonly Pick<MapPlace, "id" | "regionId" | "isNext">[],
   focusRegionId: string | null,
-): { anchor: { cx: number; cy: number; r: number }; height: number } | null {
+): { anchor: Anchor; height: number } | null {
   const next = places.find(({ isNext }) => isNext);
   const geometry =
     next === undefined
@@ -121,15 +141,28 @@ function nextAnchor(
     return null;
   }
   const isZoomed = next.regionId === focusRegionId;
-  return isZoomed
-    ? {
-        anchor: { ...geometry.marker, r: markerReach(geometry.marker.r, true) },
-        height: geometry.marker.r * MARKER_HEIGHTS,
-      }
-    : {
-        anchor: { ...geometry.dot, r: dotReach(true) },
-        height: WHOLE_MAP_HEIGHT,
-      };
+  if (isZoomed) {
+    const box = union([
+      geometry.card,
+      markerBox({
+        ...geometry.marker,
+        r: markerReach(geometry.marker.r, true),
+      }),
+    ]);
+    return {
+      anchor: {
+        cx: box.x + box.width / 2,
+        cy: box.y + box.height / 2,
+        halfWidth: box.width / 2,
+        halfHeight: box.height / 2,
+      },
+      height: geometry.marker.r * MARKER_HEIGHTS,
+    };
+  }
+  return {
+    anchor: { ...geometry.dot, r: dotReach(true) },
+    height: WHOLE_MAP_HEIGHT,
+  };
 }
 
 /**
@@ -173,6 +206,14 @@ function takenBoxes(
       : [regionLabel(region, geometry.name, focus?.scale ?? 1).box];
   });
   return [...towns, ...names];
+}
+
+function union(boxes: Box[]): Box {
+  const left = Math.min(...boxes.map(({ x }) => x));
+  const top = Math.min(...boxes.map(({ y }) => y));
+  const right = Math.max(...boxes.map(({ x, width }) => x + width));
+  const bottom = Math.max(...boxes.map(({ y, height }) => y + height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
 function overlaps(a: Box, b: Box): boolean {

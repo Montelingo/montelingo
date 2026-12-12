@@ -50,7 +50,7 @@ const SEED_REGIONS = [
     id: "north",
     name: "Sjever i planine",
     locations: [
-      ["durmitor", "Durmitor / Žabljak"],
+      ["durmitor", "Žabljak"],
       ["kolasin", "Kolašin"],
       ["berane", "Berane"],
       ["bijelo-polje", "Bijelo Polje"],

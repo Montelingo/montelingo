@@ -237,13 +237,6 @@
       "error": "nije učitano"
     },
     "nextPlace": "sljedeće mjesto",
-    "neighbours": {
-      "bosnia-herzegovina": "BOSNA I HERCEGOVINA",
-      "serbia": "SRBIJA",
-      "kosovo": "KOSOVO",
-      "albania": "ALBANIJA",
-      "croatia": "HRVATSKA"
-    },
     "label": "Mapa Crne Gore",
     "labelRegion": "Mapa Crne Gore, regija {region}",
     "places": "Mjesta",

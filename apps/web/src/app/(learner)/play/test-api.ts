@@ -71,7 +71,7 @@ const REGIONS: Record<string, Schemas["RegionDetail"]> = {
     "north",
     ["Sjever i planine", "The Wild North"],
     [
-      ["durmitor", "Durmitor / Žabljak"],
+      ["durmitor", "Žabljak"],
       ["kolasin", "Kolašin"],
       ["berane", "Berane"],
       ["bijelo-polje", "Bijelo Polje"],
