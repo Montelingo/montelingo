@@ -55,6 +55,21 @@ function spotFor(
   return spot;
 }
 
+// A zoomed place's building, name and badge (its next-place ring included),
+// what Earl stands beside.
+function placeBox(id: LocationId): Box {
+  const { card, marker } = MAP_GEOMETRY.locations[id];
+  const ring = markerBox({ ...marker, r: markerReach(marker.r, true) });
+  const left = Math.min(card.x, ring.x);
+  const top = Math.min(card.y, ring.y);
+  return {
+    x: left,
+    y: top,
+    width: Math.max(card.x + card.width, ring.x + ring.width) - left,
+    height: Math.max(card.y + card.height, ring.y + ring.height) - top,
+  };
+}
+
 function overlaps(a: Box, b: Box): boolean {
   return (
     a.x < b.x + b.width &&
@@ -108,7 +123,7 @@ describe("earlSpot", () => {
   });
 
   describe.each(LOCATION_IDS)("with %s next", (nextId) => {
-    const { regionId, dot, marker } = MAP_GEOMETRY.locations[nextId];
+    const { regionId, dot } = MAP_GEOMETRY.locations[nextId];
 
     describe.each([
       ["every region in progress", ALL_IN_PROGRESS],
@@ -126,27 +141,43 @@ describe("earlSpot", () => {
       );
     });
 
-    it("stands Earl beside its dot, or zoomed in its marker", () => {
-      const regions = ALL_IN_PROGRESS();
-      for (const [focus, point] of [
-        [null, dot],
-        [regionId, marker],
-      ] as const) {
-        const spot = spotFor(regions, nextId, focus);
-        expect(Math.hypot(spot.cx - point.cx, spot.cy - point.cy)).toBeLessThan(
-          spot.height * 2,
-        );
-      }
+    it("stands Earl beside its dot", () => {
+      const spot = spotFor(ALL_IN_PROGRESS(), nextId, null);
+      expect(Math.hypot(spot.cx - dot.cx, spot.cy - dot.cy)).toBeLessThan(
+        spot.height * 2,
+      );
+    });
+
+    it("zoomed in, stands Earl beside its building, name and badge", () => {
+      const spot = spotFor(ALL_IN_PROGRESS(), nextId, regionId);
+      const place = placeBox(nextId);
+      const earl = earlBox(spot);
+      // The gap between his box and the place's, across and down.
+      const gapX = Math.max(
+        place.x - (earl.x + earl.width),
+        earl.x - (place.x + place.width),
+        0,
+      );
+      const gapY = Math.max(
+        place.y - (earl.y + earl.height),
+        earl.y - (place.y + place.height),
+        0,
+      );
+      expect(Math.hypot(gapX, gapY)).toBeLessThan(spot.height);
     });
   });
 });
 
 describe("earlToward", () => {
-  it("points from Earl to the next place's marker in its region, on either side", () => {
+  it("points from Earl to the next place in its region, on either side", () => {
     const places = placesWithNext("kotor");
-    const { marker } = MAP_GEOMETRY.locations.kotor;
-    const left = { cx: marker.cx - 30, cy: marker.cy, height: 40 };
-    const right = { cx: marker.cx + 30, cy: marker.cy, height: 40 };
+    const place = placeBox("kotor");
+    const centre = {
+      cx: place.x + place.width / 2,
+      cy: place.y + place.height / 2,
+    };
+    const left = { cx: centre.cx - 30, cy: centre.cy, height: 40 };
+    const right = { cx: centre.cx + 30, cy: centre.cy, height: 40 };
     expect(earlToward(left, places, "coast")).toEqual({ x: 1, y: 0 });
     expect(earlToward(right, places, "coast")).toEqual({ x: -1, y: 0 });
   });

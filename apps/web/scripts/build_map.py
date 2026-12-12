@@ -1204,13 +1204,12 @@ def label_width(name: str, scale: float) -> float:
 # would otherwise blend into the land and leave the building floating over
 # its name, and not much more of the building.
 NAME_OVER_BUILDING = 0.4
-# A closed place's lock (or another state's badge) sits on its name pill's
-# right end: its radius as a share of the pill's height, and how far it sits
-# out past the pill's end, as a share of that radius. The right, as the Bay
-# of Kotor's towns crowd to the west of Kotor, and Kotor's dot to the west of
-# Cetinje.
+# A closed place's lock (or another state's badge) sits centred under its
+# name, on the pill's lower edge: its radius as a share of the pill's height,
+# and how far its centre sits below that edge, as a share of its radius, so
+# it covers the pill's lower rim but not the name's letters.
 BADGE_SIZE = 0.62
-BADGE_OUT = 0.35
+BADGE_DOWN = 0.55
 
 
 @dataclass(frozen=True)
@@ -1229,8 +1228,9 @@ def layout_places(
 ) -> dict[str, dict]:
     """One region's places, zoomed in, every one laid out alike (#409): its
     name pill centred on the town's very spot, its building standing on the
-    name, its foot a little way behind it (NAME_OVER_BUILDING), and its badge (a closed place's lock) on the pill's right
-    end. Nothing moves to make room: each place is where the town is."""
+    name, its foot a little way behind it (NAME_OVER_BUILDING), and its badge
+    (a closed place's lock) centred under the name, on the pill's lower edge.
+    Nothing moves to make room: each place is where the town is."""
     placed: dict[str, dict] = {}
     for location, (x, y) in dots.items():
         art = arts[location]
@@ -1254,8 +1254,8 @@ def layout_places(
         }
         badge_r = label_height * BADGE_SIZE
         marker = {
-            "cx": r2(x + pill_width / 2 + badge_r * BADGE_OUT),
-            "cy": label["cy"],
+            "cx": label["cx"],
+            "cy": r2(y + label_height / 2 + badge_r * BADGE_DOWN),
             "r": r2(badge_r),
         }
         boxes = [label_box_of(label), circle_box(marker)]

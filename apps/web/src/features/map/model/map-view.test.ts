@@ -288,11 +288,16 @@ describe("MAP_GEOMETRY", () => {
     }
   });
 
-  it("puts each place's badge on its name's right end", () => {
+  it("centres each place's badge under its name, on the pill's lower edge", () => {
     for (const [id, { marker, label }] of places) {
-      expect(marker.cy, id).toBe(label.cy);
-      expect(marker.cx, id).toBeGreaterThan(label.cx + label.width / 2);
-      expect(marker.cx - marker.r, id).toBeLessThan(label.cx + label.width / 2);
+      const bottom = label.cy + label.height / 2;
+      expect(marker.cx, id).toBe(label.cx);
+      expect(marker.cy, id).toBeGreaterThan(bottom);
+      // Over the pill's lower rim, clear of the name's letters (its baseline).
+      expect(marker.cy - marker.r, id).toBeLessThan(bottom);
+      expect(marker.cy - marker.r, id).toBeGreaterThan(
+        label.cy + label.fontSize * 0.36,
+      );
     }
   });
 

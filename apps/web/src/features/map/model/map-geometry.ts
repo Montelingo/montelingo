@@ -104,8 +104,8 @@ export const MAP_GEOMETRY = {
         height: 39.38,
       },
       marker: {
-        cx: 975.51,
-        cy: 431.55,
+        cx: 930.14,
+        cy: 451.36,
         r: 14.61,
       },
       label: {
@@ -118,8 +118,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 889.88,
         y: 389.81,
-        width: 100.24,
-        height: 56.35,
+        width: 80.52,
+        height: 76.16,
       },
       spot: {
         x: 906.68,
@@ -142,8 +142,8 @@ export const MAP_GEOMETRY = {
         height: 37.35,
       },
       marker: {
-        cx: 818.42,
-        cy: 245.16,
+        cx: 773.05,
+        cy: 264.97,
         r: 14.61,
       },
       label: {
@@ -156,8 +156,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 732.79,
         y: 205.45,
-        width: 100.24,
-        height: 54.32,
+        width: 80.52,
+        height: 74.13,
       },
       spot: {
         x: 748.31,
@@ -180,8 +180,8 @@ export const MAP_GEOMETRY = {
         height: 54.18,
       },
       marker: {
-        cx: 917.92,
-        cy: 132.16,
+        cx: 868.33,
+        cy: 151.97,
         r: 14.61,
       },
       label: {
@@ -194,8 +194,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 823.86,
         y: 75.62,
-        width: 108.67,
-        height: 71.15,
+        width: 88.95,
+        height: 90.96,
       },
       spot: {
         x: 851.28,
@@ -218,8 +218,8 @@ export const MAP_GEOMETRY = {
         height: 48.45,
       },
       marker: {
-        cx: 1090.43,
-        cy: 310.98,
+        cx: 1023.98,
+        cy: 330.8,
         r: 14.61,
       },
       label: {
@@ -232,8 +232,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 962.64,
         y: 260.18,
-        width: 142.4,
-        height: 65.41,
+        width: 122.68,
+        height: 85.23,
       },
       spot: {
         x: 1004.91,
@@ -256,8 +256,8 @@ export const MAP_GEOMETRY = {
         height: 35.41,
       },
       marker: {
-        cx: 1115.08,
-        cy: 420.78,
+        cx: 1073.93,
+        cy: 440.59,
         r: 14.61,
       },
       label: {
@@ -270,8 +270,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 1037.88,
         y: 383.01,
-        width: 91.81,
-        height: 52.38,
+        width: 72.09,
+        height: 72.19,
       },
       spot: {
         x: 1047.84,
@@ -294,8 +294,8 @@ export const MAP_GEOMETRY = {
         height: 36.81,
       },
       marker: {
-        cx: 1233.15,
-        cy: 420.27,
+        cx: 1191.99,
+        cy: 440.08,
         r: 14.61,
       },
       label: {
@@ -308,8 +308,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 1155.94,
         y: 381.1,
-        width: 91.82,
-        height: 53.78,
+        width: 72.09,
+        height: 73.59,
       },
       spot: {
         x: 1166.89,
@@ -332,8 +332,8 @@ export const MAP_GEOMETRY = {
         height: 43.45,
       },
       marker: {
-        cx: 733.07,
-        cy: 672.29,
+        cx: 686.03,
+        cy: 692.84,
         r: 15.15,
       },
       label: {
@@ -346,8 +346,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 644.28,
         y: 626.4,
-        width: 103.94,
-        height: 61.04,
+        width: 83.49,
+        height: 81.59,
       },
       spot: {
         x: 663.16,
@@ -370,8 +370,8 @@ export const MAP_GEOMETRY = {
         height: 41.42,
       },
       marker: {
-        cx: 882.73,
-        cy: 644.55,
+        cx: 826.94,
+        cy: 665.1,
         r: 15.15,
       },
       label: {
@@ -384,8 +384,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 776.45,
         y: 600.69,
-        width: 121.43,
-        height: 59.01,
+        width: 100.98,
+        height: 79.56,
       },
       spot: {
         x: 802.96,
@@ -408,8 +408,8 @@ export const MAP_GEOMETRY = {
         height: 37.85,
       },
       marker: {
-        cx: 829.07,
-        cy: 581.23,
+        cx: 764.54,
+        cy: 601.77,
         r: 15.15,
       },
       label: {
@@ -422,8 +422,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 705.31,
         y: 540.94,
-        width: 138.91,
-        height: 55.44,
+        width: 118.46,
+        height: 75.98,
       },
       spot: {
         x: 738.29,
@@ -446,8 +446,8 @@ export const MAP_GEOMETRY = {
         height: 39.75,
       },
       marker: {
-        cx: 742.25,
-        cy: 458.22,
+        cx: 699.57,
+        cy: 478.77,
         r: 15.15,
       },
       label: {
@@ -460,8 +460,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 662.2,
         y: 416.03,
-        width: 95.2,
-        height: 57.34,
+        width: 74.75,
+        height: 77.89,
       },
       spot: {
         x: 674.58,
@@ -484,8 +484,8 @@ export const MAP_GEOMETRY = {
         height: 41.94,
       },
       marker: {
-        cx: 887.05,
-        cy: 751.43,
+        cx: 800.66,
+        cy: 771.98,
         r: 15.15,
       },
       label: {
@@ -498,8 +498,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 719.57,
         y: 707.05,
-        width: 182.63,
-        height: 59.53,
+        width: 162.18,
+        height: 80.08,
       },
       spot: {
         x: 776.97,
@@ -522,8 +522,8 @@ export const MAP_GEOMETRY = {
         height: 41.35,
       },
       marker: {
-        cx: 682.86,
-        cy: 737.04,
+        cx: 657.19,
+        cy: 750.8,
         r: 10.15,
       },
       label: {
@@ -536,8 +536,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 635.08,
         y: 694.05,
-        width: 57.93,
-        height: 53.14,
+        width: 44.22,
+        height: 66.9,
       },
       spot: {
         x: 648.44,
@@ -560,8 +560,8 @@ export const MAP_GEOMETRY = {
         height: 28.59,
       },
       marker: {
-        cx: 612.6,
-        cy: 678.9,
+        cx: 586.94,
+        cy: 692.67,
         r: 10.15,
       },
       label: {
@@ -574,8 +574,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 564.83,
         y: 648.67,
-        width: 57.92,
-        height: 40.38,
+        width: 44.22,
+        height: 54.15,
       },
       spot: {
         x: 571.35,
@@ -598,8 +598,8 @@ export const MAP_GEOMETRY = {
         height: 31.09,
       },
       marker: {
-        cx: 659.02,
-        cy: 664.1,
+        cx: 633.36,
+        cy: 677.87,
         r: 10.15,
       },
       label: {
@@ -612,8 +612,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 611.25,
         y: 631.37,
-        width: 57.92,
-        height: 42.88,
+        width: 44.22,
+        height: 56.65,
       },
       spot: {
         x: 619.01,
@@ -636,8 +636,8 @@ export const MAP_GEOMETRY = {
         height: 29.15,
       },
       marker: {
-        cx: 575.84,
-        cy: 645.1,
+        cx: 532.6,
+        cy: 658.87,
         r: 10.15,
       },
       label: {
@@ -650,8 +650,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 492.92,
         y: 614.31,
-        width: 93.07,
-        height: 40.94,
+        width: 79.37,
+        height: 54.71,
       },
       spot: {
         x: 517.3,
@@ -674,8 +674,8 @@ export const MAP_GEOMETRY = {
         height: 28.44,
       },
       marker: {
-        cx: 778.75,
-        cy: 838.58,
+        cx: 758.95,
+        cy: 852.35,
         r: 10.15,
       },
       label: {
@@ -688,8 +688,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 742.7,
         y: 808.51,
-        width: 46.2,
-        height: 40.22,
+        width: 32.51,
+        height: 53.99,
       },
       spot: {
         x: 743.27,
@@ -712,8 +712,8 @@ export const MAP_GEOMETRY = {
         height: 41.35,
       },
       marker: {
-        cx: 837.98,
-        cy: 930.9,
+        cx: 809.38,
+        cy: 944.66,
         r: 10.15,
       },
       label: {
@@ -726,8 +726,8 @@ export const MAP_GEOMETRY = {
       card: {
         x: 784.34,
         y: 887.91,
-        width: 63.79,
-        height: 53.14,
+        width: 50.08,
+        height: 66.9,
       },
       spot: {
         x: 798.82,

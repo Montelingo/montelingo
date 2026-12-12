@@ -418,7 +418,8 @@ type PlaceProps = {
 
 // A town in a zoomed-in region, laid out like every other (#409): its
 // name pill on the town's real spot, its building (in the art) standing on
-// the name, and its marker as a badge on the pill's right end. An open or
+// the name, and its marker as a badge centred under the name, on the pill's
+// lower edge, drawn over it. An open or
 // finished place has no marker, only its building and name: the region's map
 // is crowded. A closed place's lock is its badge.
 function Place({ place, geometry, onActivate }: PlaceProps) {
@@ -458,6 +459,7 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
       ))}
     >
       <g aria-hidden="true">
+        <PlaceName label={label} name={place.name} />
         {hasMarker ? (
           <g
             transform={`translate(${marker.cx} ${marker.cy}) scale(${marker.r / BASE_MARKER_RADIUS})`}
@@ -469,7 +471,6 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
             />
           </g>
         ) : null}
-        <PlaceName label={label} name={place.name} />
       </g>
       {hitBoxes.map((box, index) => (
         <rect
