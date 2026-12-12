@@ -178,9 +178,11 @@ const config: Config = {
         // fit below that: a region's stickers on the Prizes tab (6rem,
         // gap-x-2). The max() makes a column at least a tenth of the row less
         // its 9 gaps, so an 11th never fits; on a narrower row the minimum
-        // wins and fewer fit. The row sets `--row-min` and `--row-gap`.
+        // wins and fewer fit. auto-fit drops the empty columns, so a line of
+        // fewer than 10 spreads across the whole row. The row sets
+        // `--row-min` and `--row-gap`.
         "row-of-10":
-          "repeat(auto-fill, minmax(max(var(--row-min), (100% - 9 * var(--row-gap)) / 10), 1fr))",
+          "repeat(auto-fit, minmax(max(var(--row-min), (100% - 9 * var(--row-gap)) / 10), 1fr))",
         // The map screen (MapScreen): the map's frame, and the side panel from
         // 1024px wide.
         "map-screen": "minmax(0, 1fr) auto",
