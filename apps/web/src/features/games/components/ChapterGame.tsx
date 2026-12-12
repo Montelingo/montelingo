@@ -63,6 +63,10 @@ export function ChapterGame({
   ) : null;
   const Game = GAMES[gameId];
   const isPlaceFinished = finishesPlace && saved.status === "saved";
+  // The save answers with the chapter, not the place's stars, and needs not:
+  // the server gives a completed place every star, always STARS_PER_PLACE
+  // (calculate_location_stars, ADR 0009), and the reward shows only once
+  // this game's result has completed the place.
   const reward: GameReward | null = isPlaceFinished
     ? { placeId: place.id, name: place.name, stars: STARS_PER_PLACE }
     : null;
