@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
-import { PlaceStickerArt } from "./PlaceSticker";
+import { hasPlaceSticker, PlaceStickerArt } from "./PlaceSticker";
 
 describe("PlaceStickerArt", () => {
   it("shows each place's own building alone, no map around it", () => {
@@ -56,6 +56,15 @@ describe("PlaceStickerArt", () => {
   it("draws nothing for a place the map does not know", () => {
     const { container } = render(<PlaceStickerArt placeId="nowhere" />);
 
+    expect(container.querySelector("svg")).toBeNull();
+  });
+
+  it("does not take an object's inherited keys for places", () => {
+    expect(hasPlaceSticker("kotor")).toBe(true);
+    expect(hasPlaceSticker("nowhere")).toBe(false);
+    expect(hasPlaceSticker("constructor")).toBe(false);
+
+    const { container } = render(<PlaceStickerArt placeId="constructor" />);
     expect(container.querySelector("svg")).toBeNull();
   });
 });

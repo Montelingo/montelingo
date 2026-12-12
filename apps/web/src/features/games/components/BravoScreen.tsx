@@ -5,7 +5,12 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 
 import { BIG_BUTTON } from "@/components/ui/kid-styles";
-import { CONTENT_LANG, PlaceStickerArt } from "@/features/map/edge";
+import { PlaceholderArt } from "@/components/ui/PlaceholderArt";
+import {
+  CONTENT_LANG,
+  hasPlaceSticker,
+  PlaceStickerArt,
+} from "@/features/map/edge";
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 import { SETTLE_DELAY_MS, useSettled } from "@/lib/use-settled";
@@ -162,7 +167,12 @@ function RewardCard({ reward }: { reward: GameReward }) {
   return (
     <div className="mt-2 flex items-center gap-3.5 rounded-kid-xl border-3 border-kid-ink bg-white py-4 pl-5 pr-6 text-left shadow-raised-6">
       <div className="size-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-kid-sea shadow-md">
-        <PlaceStickerArt placeId={reward.placeId} className="size-full" />
+        {hasPlaceSticker(reward.placeId) ? (
+          <PlaceStickerArt placeId={reward.placeId} className="size-full" />
+        ) : (
+          // A place the map has not drawn yet, as on the Prizes screen.
+          <PlaceholderArt id={reward.placeId} withInitial={false} />
+        )}
       </div>
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium uppercase tracking-wide text-kid-muted">

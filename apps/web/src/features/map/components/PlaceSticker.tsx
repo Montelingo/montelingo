@@ -61,6 +61,16 @@ const SPARKLES = (
  * yellows. Flat, like the map. Fills its box; the caller makes it round.
  * Nothing for a place the map does not know.
  */
+/**
+ * Whether the map has a building for the place, so `PlaceStickerArt` can draw
+ * its sticker. A place added to the content before build_map.py has drawn it
+ * has none: show `PlaceholderArt` instead.
+ */
+export function hasPlaceSticker(placeId: string): boolean {
+  // Own keys only, so `constructor` and the like are not places.
+  return Object.hasOwn(MAP_GEOMETRY.locations, placeId);
+}
+
 export function PlaceStickerArt({
   placeId,
   className,
@@ -68,11 +78,11 @@ export function PlaceStickerArt({
   placeId: string;
   className?: string;
 }) {
-  const geometry =
-    MAP_GEOMETRY.locations[placeId as keyof typeof MAP_GEOMETRY.locations];
-  if (geometry === undefined) {
+  if (!hasPlaceSticker(placeId)) {
     return null;
   }
+  const geometry =
+    MAP_GEOMETRY.locations[placeId as keyof typeof MAP_GEOMETRY.locations];
   const [, , mapWidth, mapHeight] = MAP_GEOMETRY.viewBox;
   const { spot } = geometry;
   // The building's own box, made square around its centre, so a tall
