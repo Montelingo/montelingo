@@ -120,6 +120,15 @@ describe("BravoScreen", () => {
     expect(screen.queryByText("Nova naljepnica")).not.toBeInTheDocument();
   });
 
+  it("shows the placeholder art as the sticker of a place the map has not drawn", () => {
+    const { container } = renderBravo({
+      reward: { placeId: "nowhere", name: "Nigdje", stars: 3 },
+    });
+    expect(screen.getByText("Nova naljepnica")).toBeVisible();
+    // PlaceholderArt's background, in one of the art-1 … art-8 palettes.
+    expect(container.querySelector('rect[class*="fill-art-"]')).not.toBeNull();
+  });
+
   describe("with a fake clock", () => {
     beforeEach(() => {
       vi.useFakeTimers();
