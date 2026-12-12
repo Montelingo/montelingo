@@ -18,8 +18,8 @@ export type Sticker = {
   /** The place is completed. */
   isEarned: boolean;
   /**
-   * The map has the place, so its sticker is the map close up around its
-   * building (PlaceStickerArt). A place the map lacks gets a placeholder.
+   * The map has the place, so its sticker is its building alone on a golden
+   * sunburst (PlaceStickerArt). A place the map lacks gets a placeholder.
    */
   hasArt: boolean;
 };

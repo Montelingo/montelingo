@@ -1246,9 +1246,10 @@ def write_close_up(
     foot: tuple[float, float],
     room: RegionRoom,
 ) -> dict[str, float]:
-    """Writes the place's close-up art (place-<id>.svg), what its level card
-    and its sticker show over the map: its building alone, at its zoomed-in
-    size, its foot on `foot`. Returns where it stands."""
+    """Writes the place's close-up art (place-<id>.svg): its building alone,
+    at its zoomed-in size, its foot on `foot`. Its level card shows it over
+    the map; its sticker frames it alone on a sunburst (PlaceStickerArt).
+    Returns where it stands."""
     alone = copy.deepcopy(illustration)
     drawn = bbox_of(alone)
     scale = building_scale(alone, room.scale)

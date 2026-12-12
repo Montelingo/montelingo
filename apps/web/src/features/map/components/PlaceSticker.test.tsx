@@ -35,6 +35,15 @@ describe("PlaceStickerArt", () => {
     expect(y + side).toBeCloseTo(spot.y + spot.height);
   });
 
+  it("lets the building's outline and shadow reach past the frame", () => {
+    const { container } = render(<PlaceStickerArt placeId="kotor" />);
+
+    expect(container.querySelector("svg svg")).toHaveAttribute(
+      "overflow",
+      "visible",
+    );
+  });
+
   it("is a picture only, hidden from screen readers", () => {
     const { container } = render(<PlaceStickerArt placeId="kotor" />);
 

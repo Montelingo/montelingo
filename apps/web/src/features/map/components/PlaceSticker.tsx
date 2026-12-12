@@ -102,11 +102,16 @@ export function PlaceStickerArt({
         fill={KID_COLORS.ink}
         opacity={0.14}
       />
+      {/* `spot` is measured from the building's path points, so its outline
+          strokes and shadow can reach past it. The frame does not clip them:
+          only the sticker's round edge does. The file holds this building
+          alone, so nothing else shows outside the frame. */}
       <svg
         x={roomX}
         y={roomY}
         width={room}
         height={room}
+        overflow="visible"
         viewBox={`${spot.x + spot.width / 2 - side / 2} ${spot.y + spot.height - side} ${side} ${side}`}
       >
         <image
