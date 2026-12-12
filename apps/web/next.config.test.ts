@@ -25,6 +25,30 @@ function isLogged(url: string): boolean {
 }
 
 describe("next.config", () => {
+  describe("security headers", () => {
+    it("sends them on every path, so nothing can frame the app", async () => {
+      expect(await headersFor("/:path*")).toEqual([
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        {
+          key: "Permissions-Policy",
+          value: "camera=(), microphone=(), geolocation=()",
+        },
+      ]);
+    });
+
+    it("sets no Referrer-Policy, so /reset-password's no-referrer is the only one", async () => {
+      const rules = (await nextConfig.headers?.()) ?? [];
+      const policies = rules.flatMap((rule) =>
+        rule.headers.filter(({ key }) => key === "Referrer-Policy"),
+      );
+      expect(policies).toEqual([
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ]);
+    });
+  });
+
   describe("/reset-password headers", () => {
     it("keeps the token out of Referer headers and search indexes", async () => {
       expect(await headersFor("/reset-password")).toEqual([
@@ -56,7 +80,8 @@ describe("next.config", () => {
 
     it("leaves the pages alone, which must not be cached", async () => {
       expect(await headersFor("/")).toEqual([]);
-      expect(await headersFor("/:path*")).toEqual([]);
+      const pageHeaders = await headersFor("/:path*");
+      expect(pageHeaders.map(({ key }) => key)).not.toContain("Cache-Control");
     });
   });
 
