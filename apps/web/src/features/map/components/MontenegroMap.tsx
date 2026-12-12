@@ -16,7 +16,6 @@ import { fredoka } from "@/lib/fonts";
 import { useNavigate } from "@/lib/use-navigate";
 
 import { useEarlFlight } from "../hooks/use-earl-flight";
-import { CONTENT_LANG } from "../model/content";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import {
   BASE_MARKER_RADIUS,
@@ -39,6 +38,7 @@ import {
 import { EarlOnMap } from "./Earl";
 import { openLevelCard } from "./level-card-navigation";
 import { MapBaseImage } from "./MapBaseImage";
+import { BASE_LABEL_HEIGHT, PlaceName } from "./PlaceName";
 import { useHideMessage } from "./use-hide-message";
 
 // The designers' palette for the map.
@@ -403,10 +403,6 @@ function PlaceDot({ place }: { place: MapPlace }) {
   );
 }
 
-// The size the export draws a name pill and a marker at; zoomed in, the
-// build script makes both smaller in the map's units.
-const BASE_LABEL_HEIGHT = 28.5;
-
 // The states a place shows no marker in: open and finished (#409). Their
 // accessible names still tell them apart.
 const UNMARKED_STATES: ReadonlySet<MapElementState> = new Set([
@@ -431,7 +427,6 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
   const scale = label.height / BASE_LABEL_HEIGHT;
   const isOpen = isOpenState(place.state);
   const hasMarker = !UNMARKED_STATES.has(place.state);
-  const name = place.name.toLocaleUpperCase(CONTENT_LANG);
   // A tap hits what is drawn for the place: its building and name (which
   // can sit to one side, clear of a neighbour), and its marker below them.
   // Two boxes, not one around both, so neighbours never share a spot. With
@@ -474,26 +469,7 @@ function Place({ place, geometry, onActivate }: PlaceProps) {
             />
           </g>
         ) : null}
-        <rect
-          x={label.cx - label.width / 2}
-          y={label.cy - label.height / 2}
-          width={label.width}
-          height={label.height}
-          rx={label.height / 2}
-          fill="white"
-          stroke={INK}
-          strokeWidth={2.5 * scale}
-        />
-        <text
-          lang={CONTENT_LANG}
-          x={label.cx}
-          y={label.cy + label.fontSize * 0.36}
-          textAnchor="middle"
-          fontSize={label.fontSize}
-          fill={INK}
-        >
-          {name}
-        </text>
+        <PlaceName label={label} name={place.name} />
       </g>
       {hitBoxes.map((box, index) => (
         <rect

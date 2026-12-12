@@ -1,5 +1,9 @@
+import { cn } from "@/lib/cn";
+import { fredoka } from "@/lib/fonts";
+
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import { MapBaseImage } from "./MapBaseImage";
+import { PlaceName } from "./PlaceName";
 
 // The whole country with a little margin, so all three regions show whole,
 // and more below it, so the south coast stays clear of the Montelingo badge
@@ -17,8 +21,8 @@ const VIEW = {
 const REGIONS = Object.keys(MAP_GEOMETRY.regions);
 
 // The map's art as a picture, for the welcome and setup screens (Figma "1 ·
-// Welcome & Auth"): every region's scenery and buildings, with no state,
-// names or controls. The country fits its box whole, and the art around it
+// Welcome & Auth"): every region's scenery and buildings, each town's name
+// under its building as on a region's map, with no state or controls. The country fits its box whole, and the art around it
 // (the sea and the neighbours, which go on past the export's edges) fills the
 // rest. Decorative: hidden from screen readers.
 export function MapArt() {
@@ -28,7 +32,10 @@ export function MapArt() {
       aria-hidden="true"
       viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
       preserveAspectRatio="xMidYMid meet"
-      className="absolute inset-0 size-full overflow-hidden"
+      className={cn(
+        fredoka.className,
+        "absolute inset-0 size-full overflow-hidden",
+      )}
     >
       <MapBaseImage />
       {REGIONS.map((region) => (
@@ -46,6 +53,9 @@ export function MapArt() {
           width={width}
           height={height}
         />
+      ))}
+      {Object.entries(MAP_GEOMETRY.locations).map(([id, { label, name }]) => (
+        <PlaceName key={id} label={label} name={name} />
       ))}
     </svg>
   );

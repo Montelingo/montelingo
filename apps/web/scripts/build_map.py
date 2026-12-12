@@ -96,10 +96,11 @@ ART_DIR = WEB_ROOT / "scripts" / "art"
 # Where the neighbours' names go, centred, by their towns' latitude and
 # longitude through the same fit as Montenegro's (the export puts them far
 # off): Croatia on Dubrovnik's coast just north-west of Herceg Novi, Bosnia
-# and Herzegovina inland by Trebinje and Gacko, west of Nikšić.
+# and Herzegovina inland west of Gacko, where its long name clears
+# Montenegro's real border.
 NEIGHBOUR_LABEL_CENTRES = {
     "croatia": (400, 478),
-    "bosnia-herzegovina": (445, 330),
+    "bosnia-herzegovina": (410, 250),
 }
 
 # Places drawn without their art: only their marker and name, where the place
@@ -137,6 +138,18 @@ def geo_point(latitude: float, longitude: float) -> tuple[float, float]:
     """Where a latitude and longitude are on the map, through GEO_FIT."""
     (a, b, c), (d, e, f) = GEO_FIT
     return (a * longitude + b * latitude + c, d * longitude + e * latitude + f)
+
+
+# Montenegro's real border and the border between its northern and central
+# municipalities (Sjever and Centralna Crna Gora), in latitude and longitude
+# (scripts/geo/montenegro.json, from Natural Earth). The export draws the
+# coast true to the map but the north and the inland border freely, so the
+# northern towns stood near the edge of the land or past it.
+REAL_BORDERS = json.loads((WEB_ROOT / "scripts" / "geo" / "montenegro.json").read_text())
+# South of this line (its y in the map) the export's own border is kept: the
+# coast, the Bay of Kotor and Skadar Lake, which it draws true already. North
+# of it the border is the real one, through GEO_FIT.
+DRAWN_BORDER_FROM_Y = 560
 
 
 # The coast's towns stand on the drawn shore, at the point of it nearest to
@@ -206,6 +219,7 @@ def main(export_path: Path) -> None:
         "locations": {},
     }
 
+    drawn_country = realign_country(by_id)
     bay_land, bay_water = reshape_bay(by_id)
     # Only Montenegro's part of the lake: the export draws all of it, half in
     # Albania, outside the region's fog.
@@ -218,8 +232,9 @@ def main(export_path: Path) -> None:
         # The lake is the central region's: no other region reaches under it.
         if by_id[f"region-{region}"].find(".//*[@id='skadar-lake-water']") is None:
             shapes[region] = shape.difference(lake)
-    move_strips(shapes)
     country = polygon_of(by_id["country-outline"])
+    fit_regions_to_country(shapes, country, lake)
+    move_strips(shapes)
     geometry["focus"] = focus_box(bounds_box(country))
     shapes = naturalise(shapes, keep=[country.exterior, lake.boundary])
     for region, shape in shapes.items():
@@ -358,6 +373,9 @@ def main(export_path: Path) -> None:
         for location, placed in laid_out.items():
             geometry["locations"][location] = {
                 "regionId": region,
+                # The content's name, which the pill is sized for: the welcome
+                # screens' map (MapArt) shows it without the content.
+                "name": names[location],
                 "dot": {"cx": r2(dots[location][0]), "cy": r2(dots[location][1])},
                 **placed,
                 # The close-up stands where the building does, over its name.
@@ -372,7 +390,9 @@ def main(export_path: Path) -> None:
                 ),
             }
 
-    surroundings = replace_neighbours(by_id, tree_map, country, geometry["neighbours"], bay_water)
+    surroundings = replace_neighbours(
+        by_id, tree_map, country, geometry["neighbours"], bay_water, drawn_country
+    )
     scatter_waves(by_id, unary_union([country, surroundings]))
     remove_ids(tree_map, REMOVED_IDS)
     base = new_svg(BASE_BOX)
@@ -534,7 +554,29 @@ COAST_BORDER = [
     (883, 931),
     (900, 1000),
 ]
+
+# Sjever and Centralna Crna Gora meet where their municipalities really do
+# (REAL_BORDERS), from the Albanian border by Plav west of Kolašin, between
+# Nikšić and Šavnik, to the Bosnian border by Plužine: everything north of
+# it, and east of where it meets Albania, is Sjever's.
+NORTH_BORDER = [geo_point(*point) for point in REAL_BORDERS["northCentralBorder"]]
+
+
+def north_area() -> list[tuple[float, float]]:
+    """Sjever's side of NORTH_BORDER, carried on past the country's edges."""
+    east, west = NORTH_BORDER[0], NORTH_BORDER[-1]
+    return [
+        (west[0] - 300, west[1]),
+        *reversed(NORTH_BORDER),
+        (east[0], 1300),
+        (1900, 1300),
+        (1900, -300),
+        (west[0] - 300, -300),
+    ]
+
+
 REGION_STRIPS = [
+    ("central", "north", north_area()),
     ("coast", "central", [(480, 0), *COAST_BORDER, (1600, 1000), (1600, 0)]),
 ]
 
@@ -576,6 +618,56 @@ def bay_point(point: tuple[float, float]) -> tuple[float, float]:
     """A point of BAY_TRACE's real map, in the map's viewBox."""
     (ox, oy), (sx, sy) = BAY_ORIGIN, BAY_SCALE
     return (ox + point[0] * sx, oy + (point[1] - BAY_MOUTH_Y) * sy)
+
+
+def realign_country(by_id: dict) -> BaseGeometry:
+    """Redraws the country's outline and its shadow along its real border
+    north of DRAWN_BORDER_FROM_Y, keeping the export's south of it, and
+    returns the export's own outline."""
+    outline = by_id["country-outline"]
+    drawn = polygon_of(outline)
+    shadow_element = by_id["country-shadow"]
+    shadow = polygon_of(shadow_element)
+    dx = shadow.bounds[0] - drawn.bounds[0]
+    dy = shadow.bounds[1] - drawn.bounds[1]
+    real = Polygon([geo_point(*point) for point in REAL_BORDERS["country"]]).buffer(0)
+    left, _, right, bottom = unary_union([drawn, real]).bounds
+    south = box_polygon(
+        {
+            "x": left - 10,
+            "y": DRAWN_BORDER_FROM_Y,
+            "width": right - left + 20,
+            "height": bottom - DRAWN_BORDER_FROM_Y + 10,
+        }
+    )
+    country = largest(tidy(unary_union([drawn.intersection(south), real.difference(south)])))
+    outline.set("d", path_data(country))
+    shadow_element.set("d", path_data(translate(country, dx, dy)))
+    return drawn
+
+
+def fit_regions_to_country(shapes: dict, country: BaseGeometry, lake: BaseGeometry) -> None:
+    """The regions as the export cuts them, fitted to the realigned country:
+    north of DRAWN_BORDER_FROM_Y, land past the real border is no one's, and
+    land the export left out is Sjever's, until REGION_STRIPS gives each
+    region its own side."""
+    realigned = box_polygon(
+        {
+            "x": -BASE_MARGIN,
+            "y": -BASE_MARGIN,
+            "width": BASE_BOX[2],
+            "height": BASE_MARGIN + DRAWN_BORDER_FROM_Y,
+        }
+    )
+    outside = realigned.difference(country)
+    for region, shape in shapes.items():
+        shapes[region] = tidy(shape.difference(outside))
+    missing = (
+        country.intersection(realigned)
+        .difference(unary_union(list(shapes.values())))
+        .difference(lake)
+    )
+    shapes["north"] = tidy(unary_union([shapes["north"], missing]))
 
 
 def reshape_bay(by_id: dict) -> tuple[BaseGeometry, BaseGeometry]:
@@ -771,9 +863,12 @@ def replace_neighbours(
     country: BaseGeometry,
     labels: dict,
     bay_water: BaseGeometry,
+    drawn_country: BaseGeometry,
 ) -> BaseGeometry:
     """Redraws the neighbouring countries as one muted land with scenery
-    strewn over it; returns that land."""
+    strewn over it; returns that land. Where the export drew Montenegro but
+    its real border does not reach (`drawn_country`), the neighbours' land
+    goes on."""
     parts = [by_id[part] for part in NEIGHBOUR_PARTS if part in by_id]
     background = parent_of(tree_map, parts[0])
     index = list(background).index(parts[0])
@@ -784,6 +879,7 @@ def replace_neighbours(
         elif part.get("fill") not in (None, "none") or part.tag == f"{NS}g":
             shapes += [shape for shape in polygons_of(part) if shape.area > 1]
         parent_of(tree_map, part).remove(part)
+    shapes.append(drawn_country)
     view = box_polygon({"x": 0, "y": 0, "width": VIEW_BOX[2], "height": VIEW_BOX[3]})
     land = (
         extruded(tidy(unary_union(shapes)).intersection(view))

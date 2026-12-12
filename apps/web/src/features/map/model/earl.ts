@@ -27,10 +27,12 @@ const MARKER_HEIGHTS = 2.6;
 // The gap between Earl and what he stands beside, as a share of his height.
 const GAP = 0.08;
 // The directions he tries, nearest the place first: beside it, then
-// diagonally above and below it, then straight above and below.
-const DIRECTIONS = [0, 180, -35, -145, 35, 145, -90, 90].map(
-  (degrees) => (degrees * Math.PI) / 180,
-);
+// diagonally above and below it, then straight above and below, then just
+// off beside it, for a crowded town whose neighbours' cards leave only a
+// narrow gap at its side.
+const DIRECTIONS = [
+  0, 180, -35, -145, 35, 145, -90, 90, 15, 165, -15, -165,
+].map((degrees) => (degrees * Math.PI) / 180);
 // How far out he tries, as shares of the nearest distance that clears the place.
 const REACHES = [1, 1.3, 1.6, 2];
 
