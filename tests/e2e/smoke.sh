@@ -104,6 +104,25 @@ check_reset_password_page() {
   echo "[e2e] Reset-password page: OK (Referrer-Policy header and meta tag)"
 }
 
+# Every web response carries the security headers (next.config.ts): no site
+# may frame the app, and responses are read only as their declared type.
+check_security_headers() {
+  local description="$1"
+  local url="$2"
+  local headers expected
+  headers=$(curl --silent --dump-header - --output /dev/null "$url" | tr -d '\r')
+  for expected in \
+    "content-security-policy: frame-ancestors 'none'" \
+    "x-frame-options: DENY" \
+    "x-content-type-options: nosniff"; do
+    if ! grep --quiet --ignore-case --line-regexp --fixed-strings "$expected" <<<"$headers"; then
+      echo "[e2e] $description: no '$expected' header from $url" >&2
+      exit 1
+    fi
+  done
+  echo "[e2e] $description: OK (security headers)"
+}
+
 wait_for "API" "$API_URL/api/v1/health/live"
 wait_for "Web" "$WEB_URL"
 
@@ -113,6 +132,8 @@ check_status "Web homepage" "$WEB_URL" 200
 check_status "API via the web proxy" "$WEB_URL/api/v1/health/live" 200
 check_status "Unknown API route via the web proxy" "$WEB_URL/api/v1/does-not-exist" 404
 check_status "Web sign-in page" "$WEB_URL/sign-in" 200
+check_security_headers "Web homepage" "$WEB_URL"
+check_security_headers "API via the web proxy" "$WEB_URL/api/v1/health/live"
 check_redirect "Protected page without a session" "$WEB_URL/account?tab=email" 307 \
   "$WEB_URL/sign-in?next=%2Faccount%3Ftab%3Demail"
 check_redirect "Learner area without a session" "$WEB_URL/play?x=1" 307 \

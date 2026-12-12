@@ -30,6 +30,23 @@ const IMMUTABLE = "public, max-age=31536000, immutable";
 // every navigation, so it is never served from the HTTP cache.
 const SERVICE_WORKER_PATH = "/sw.js";
 
+// Security headers for every response, pages and the /api/* proxy alike.
+// Nothing may frame the app, so no other site can lay it under a click trap
+// (frame-ancestors for current browsers, X-Frame-Options for old ones).
+// Responses are read only as the type they declare. The app uses no camera,
+// microphone or location, so no page, or anything it loads, can ask for them.
+// No site-wide Referrer-Policy: the browsers' default is already
+// strict-origin-when-cross-origin, and /reset-password sets its own.
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
+
 // Different on every build, so every deploy registers a new service worker
 // (/sw.js?v=<version>) with its own shell cache (ADR 0010, #215).
 const DEPLOY_VERSION =
@@ -54,6 +71,7 @@ const nextConfig: NextConfig = {
   // which the browser may already be requesting with the full URL as Referer.
   headers() {
     return Promise.resolve([
+      { source: "/:path*", headers: SECURITY_HEADERS },
       {
         source: RESET_PASSWORD_PATH,
         headers: [
