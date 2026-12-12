@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
 import { fredoka } from "@/lib/fonts";
 
+import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import { MapBaseImage } from "./MapBaseImage";
 import {
@@ -70,7 +71,7 @@ export function MapArt() {
       {REGIONS.map((region) => (
         <image
           key={`decorations-${region}`}
-          href={`/maps/decorations-${region}.svg`}
+          href={mapArtUrl(`decorations-${region}.svg`)}
           width={width}
           height={height}
         />
@@ -78,7 +79,7 @@ export function MapArt() {
       {REGIONS.map((region) => (
         <image
           key={`places-${region}`}
-          href={`/maps/places-${region}.svg`}
+          href={mapArtUrl(`places-${region}.svg`)}
           width={width}
           height={height}
         />

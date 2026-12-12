@@ -75,10 +75,10 @@ describe("MontenegroMap's buildings", () => {
       (image) => image.getAttribute("href") ?? "",
     );
     const places = files.flatMap(
-      (file) => /^\/maps\/places-(\w+)\.svg$/.exec(file)?.[1] ?? [],
+      (file) => /^\/maps\/places-(\w+)\.svg\?v=\w+$/.exec(file)?.[1] ?? [],
     );
     const decorations = files.flatMap(
-      (file) => /^\/maps\/decorations-(\w+)\.svg$/.exec(file)?.[1] ?? [],
+      (file) => /^\/maps\/decorations-(\w+)\.svg\?v=\w+$/.exec(file)?.[1] ?? [],
     );
     expect(decorations).toEqual(places);
     return places;

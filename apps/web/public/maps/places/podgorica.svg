@@ -1,17 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none"><g id="illustration-podgorica" transform="translate(826.94 621.4) scale(0.58) translate(-818.4 -617.23)">
-<path id="illustration-podgorica-shape" d="M846.48 617.52H790.32V652.8H846.48V617.52Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-podgorica-shape-2" d="M803.424 617.232V607.872C813.432 591.672 823.368 591.672 833.376 607.872V617.232H803.424Z" fill="#F1E7D2" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<g id="illustration-podgorica-shape-3">
-<path d="M818.4 594.768V581.664ZM813.72 586.344H823.08Z" fill="black" />
-<path d="M818.4 594.768V581.664M813.72 586.344H823.08" stroke-width="2.304" stroke="#FFC93C" />
-</g>
-<path id="illustration-podgorica-shape-4" d="M792.48 600.24H777.36V652.8H792.48V600.24Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-podgorica-shape-5" d="M859.44 600.24H844.32V652.8H859.44V600.24Z" fill="#FFD9A0" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-podgorica-shape-6" d="M777.216 600.384C782.184 590.376 787.224 590.376 792.192 600.384H777.216Z" fill="#F1E7D2" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-podgorica-shape-7" d="M844.608 600.384C849.576 590.376 854.616 590.376 859.584 600.384H844.608Z" fill="#F1E7D2" stroke-width="2.808" stroke-linecap="round" stroke-linejoin="round" stroke="#2B2D42" />
-<path id="illustration-podgorica-shape-8" d="M782.4 615.36V610.248C782.4 608.952 783.48 607.944 784.704 607.944C785.928 607.944 787.008 609.024 787.008 610.248V615.36H782.328H782.4Z" fill="#2B2D42" />
-<path id="illustration-podgorica-shape-9" d="M849.792 615.36V610.248C849.792 608.952 850.872 607.944 852.096 607.944C853.32 607.944 854.4 609.024 854.4 610.248V615.36H849.72H849.792Z" fill="#2B2D42" />
-<path id="illustration-podgorica-shape-10" d="M810.912 652.8V637.824C810.912 633.72 814.296 630.336 818.4 630.336C822.504 630.336 825.888 633.72 825.888 637.824V652.8H810.912Z" fill="#2B2D42" />
-<path id="illustration-podgorica-shape-11" d="M818.4 630.48C820.388 630.48 822 628.868 822 626.88C822 624.892 820.388 623.28 818.4 623.28C816.412 623.28 814.8 624.892 814.8 626.88C814.8 628.868 816.412 630.48 818.4 630.48Z" fill="#2B2D42" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none"><g id="illustration-podgorica" transform="translate(826.94 618.95) scale(0.68) translate(-818.41 -617.34)">
+<path d="M 789.95 643.81 C 789.95 639.7 804.18 636.33 818.41 636.33 C 832.63 636.33 846.86 639.7 846.86 643.81 C 846.86 647.93 832.63 651.3 818.41 651.3 C 804.18 651.3 789.95 647.93 789.95 643.81 Z" fill="#5CC8E8" stroke="#2B2D42" stroke-width="1.95" id="illustration-podgorica-art-1" />
+  <path d="M 821.1 586.15 L 789.95 630.33 M 820.13 590.65 L 795.19 630.33 M 819.15 595.14 L 800.43 630.33" stroke="#2B2D42" stroke-width="1.27" stroke-linecap="round" id="illustration-podgorica-art-2" />
+  <path d="M 821.1 586.15 L 845.36 630.33 M 820.13 590.65 L 837.87 630.33 M 819.15 595.14 L 830.39 630.33" stroke="#2B2D42" stroke-width="1.27" stroke-linecap="round" id="illustration-podgorica-art-3" />
+  <path d="M 808.74 630.56 L 819.23 583.38 L 823.57 584.43 L 813.09 631.61 Z" fill="white" stroke="#2B2D42" stroke-width="1.95" stroke-linejoin="round" id="illustration-podgorica-art-4" />
+  <path d="M 786.95 629.59 L 849.86 629.59 L 849.86 635.58 L 786.95 635.58 Z" fill="white" stroke="#2B2D42" stroke-width="2.1" stroke-linejoin="round" id="illustration-podgorica-art-5" />
+  <path d="M 789.2 631.98 L 847.61 631.98" stroke="#8FA3B5" stroke-width="1.2" stroke-linecap="round" id="illustration-podgorica-art-6" />
 </g>
 </svg>

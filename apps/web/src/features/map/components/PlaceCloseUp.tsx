@@ -1,3 +1,4 @@
+import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 import { MapBaseImage } from "./MapBaseImage";
 
@@ -38,7 +39,7 @@ export function PlaceCloseUp({
     >
       <MapBaseImage />
       <image
-        href={`/maps/places/${placeId}.svg`}
+        href={mapArtUrl(`places/${placeId}.svg`)}
         width={mapWidth}
         height={mapHeight}
       />

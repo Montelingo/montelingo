@@ -10,13 +10,21 @@ const RESET_PASSWORD_PATH = "/reset-password";
 // may keep a file for a year without asking again.
 const WORD_IMAGES_PATH = "/media/words/:path*";
 
-// The learner's icons (public/learner) and the map's art (public/maps). Their
-// URLs carry no hash, so they are not cached for long, but long enough that a
-// reload draws them from the cache at once instead of blanking them while the
-// browser asks the server whether each one changed. After an hour, the browser
+// The learner's icons (public/learner) and the map's art (public/maps). An
+// icon's URL carries no hash, so it is not cached for long, but long enough
+// that a reload draws it from the cache at once instead of blanking it while
+// the browser asks the server whether it changed. After an hour, the browser
 // still draws the cached file and checks for a new one behind it.
 const ART_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
 const ART_PATHS = ["/learner/:path*", "/maps/:path*"];
+// The map's art as the app asks for it: its URL carries the file's hash
+// (`?v=<hash>`, mapArtUrl), so a redrawn file gets a new URL and the browser
+// may keep each one for a year, like a word image. This rule comes after
+// ART_PATHS', so its Cache-Control wins for a versioned URL.
+const MAP_ART_PATH = "/maps/:path*";
+const VERSIONED = [{ type: "query" as const, key: "v" }];
+// A file whose URL carries its hash never changes under it.
+const IMMUTABLE = "public, max-age=31536000, immutable";
 
 // The service worker (public/sw.js). The browser checks it for an update on
 // every navigation, so it is never served from the HTTP cache.
@@ -65,13 +73,13 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: ART_CACHE_CONTROL }],
       })),
       {
+        source: MAP_ART_PATH,
+        has: VERSIONED,
+        headers: [{ key: "Cache-Control", value: IMMUTABLE }],
+      },
+      {
         source: WORD_IMAGES_PATH,
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
+        headers: [{ key: "Cache-Control", value: IMMUTABLE }],
       },
     ]);
   },

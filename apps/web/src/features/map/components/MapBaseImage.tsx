@@ -1,7 +1,8 @@
+import { mapArtUrl } from "../model/map-art";
 import { MAP_GEOMETRY } from "../model/map-geometry";
 
 /** The base art's file, which MapScreenSkeleton preloads. */
-export const MAP_BASE_IMAGE_URL = "/maps/base.svg";
+export const MAP_BASE_IMAGE_URL = mapArtUrl("base.svg");
 
 // The map's base art: the sea, the country and its surroundings, which go on
 // past the export's edges so they fill a screen of any shape.
