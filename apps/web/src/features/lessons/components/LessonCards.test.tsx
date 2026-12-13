@@ -12,7 +12,7 @@ import { axe } from "vitest-axe";
 import { renderWithIntl as render } from "@/i18n/testing";
 import { type AudioStub, stubAudio } from "@/lib/test-audio";
 
-import { CARD_MS, type LessonWord } from "../model/lesson";
+import { CARD_MS, type LessonWord, SOUND_START_TICKS } from "../model/lesson";
 import {
   LessonCards,
   type LessonCardsProps,
@@ -622,12 +622,14 @@ describe("LessonCards", () => {
 // The word recordings (#397): see stubAudio.
 describe("LessonCards sound", () => {
   let played: string[];
+  let playCalls: AudioStub["play"];
+  let playedMuted: string[];
   let pause: AudioStub["pause"];
   let ended: () => void;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
-    ({ played, pause, ended } = stubAudio());
+    ({ played, playedMuted, play: playCalls, pause, ended } = stubAudio());
   });
 
   afterEach(() => {
@@ -659,6 +661,18 @@ describe("LessonCards sound", () => {
     play(1);
 
     expectWordAlone("majica");
+    expect(played).toEqual([MAJICA]);
+  });
+
+  // On iOS a loaded recording started muted and then unmuted, or played a
+  // second time, ends at once, unheard.
+  it("starts the first word on Počni with one play(), heard from the start", async () => {
+    const { user } = renderLesson({ words: wordsWithSound() });
+
+    await user.click(playButton("Počni"));
+
+    expect(playCalls).toHaveBeenCalledTimes(1);
+    expect(playedMuted).toEqual([]);
     expect(played).toEqual([MAJICA]);
   });
 
@@ -774,6 +788,71 @@ describe("LessonCards sound", () => {
     const { container } = renderLesson({ words: wordsWithSound() });
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  // On a phone the first word's file loads only on Počni, so it is heard a
+  // while after the picture shows.
+  describe("with a recording that starts late", () => {
+    let started: () => void;
+
+    beforeEach(() => {
+      vi.restoreAllMocks();
+      ({
+        played,
+        play: playCalls,
+        pause,
+        ended,
+        started,
+      } = stubAudio({
+        startsLate: true,
+      }));
+    });
+
+    it("holds the picture until its word is heard, then gives it its whole second", async () => {
+      const { user } = renderLesson({ words: wordsWithSound() });
+      await goToCard(user, 1);
+
+      play(SOUND_START_TICKS);
+      expect(picture("majica")).toBeInTheDocument();
+      started();
+      ended();
+
+      act(() => {
+        vi.advanceTimersByTime(CARD_MS - 1);
+      });
+      expect(picture("majica")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expectWordAlone("majica");
+      expect(played).toEqual([MAJICA]);
+    });
+
+    // A file that cannot load ends unheard: "error" and "ended" are one to
+    // the lesson.
+    it("goes on at once when a recording that held its picture ends unheard", async () => {
+      const { user } = renderLesson({ words: wordsWithSound() });
+      await goToCard(user, 1);
+      play(1);
+      expect(picture("majica")).toBeInTheDocument();
+
+      ended();
+
+      expectWordAlone("majica");
+    });
+
+    it("goes on in silence when the recording is never heard", async () => {
+      const { user } = renderLesson({ words: wordsWithSound() });
+      await goToCard(user, 1);
+      pause.mockClear();
+
+      play(SOUND_START_TICKS);
+      expect(picture("majica")).toBeInTheDocument();
+      play(1);
+
+      expectWordAlone("majica");
+      expect(pause).toHaveBeenCalled();
+    });
   });
 });
 

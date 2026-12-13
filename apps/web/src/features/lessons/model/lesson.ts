@@ -68,6 +68,14 @@ export const CARD_MS = 1000;
 /** The ticks a picture card waits for its recording to end, past its second. */
 export const SOUND_GRACE_TICKS = 1;
 
+/**
+ * The ticks a picture card waits for its recording to start, past its second.
+ * On a phone the first word's file loads only on Počni (iOS loads nothing
+ * before a tap), so it can start late; the card waits for it rather than
+ * going on in silence, but no more than this when the network is gone.
+ */
+export const SOUND_START_TICKS = 4;
+
 /** Each word's cards: its picture, then the word. */
 const CARDS_PER_WORD = 2;
 

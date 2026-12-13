@@ -34,6 +34,7 @@ import {
   type LessonState,
   type LessonWord,
   SOUND_GRACE_TICKS,
+  SOUND_START_TICKS,
 } from "../model/lesson";
 
 export type LessonCardsProps = {
@@ -177,11 +178,14 @@ type LessonScreenProps = {
 };
 
 /**
- * The picture card's recording, as the tick sees it: none playing, playing
- * within the card's second, or holding the card past it until it ends.
+ * The picture card's recording, as the tick sees it: none playing, asked for
+ * but not yet heard (its file still loading), playing within the card's
+ * second, or holding the card past it until it ends. `ticks` counts the ticks
+ * the card has waited past its second.
  */
 type SoundHold =
   | { state: "idle" }
+  | { state: "starting"; ticks: number }
   | { state: "holding"; ticks: number }
   | {
       state: "playing";
@@ -218,21 +222,31 @@ function LessonScreen({
 
   // The picture card's recording, which the tick waits on.
   const hold = useRef<SoundHold>({ state: "idle" });
-  // Bumped when a recording that held its card ends: the interval starts
-  // again, so the next card gets its whole second.
+  // Bumped when a recording that held its card ends, or starts late: the
+  // interval starts again, so the card that follows, or the picture with its
+  // word now heard, gets its whole second.
   const [timerRun, setTimerRun] = useState(0);
 
   // A tick a second while it plays. The interval starts again at every Počni
   // and Nastavi, so each card gets its whole second, and Pauza clears it. A
-  // tick while the picture's recording plays holds the card until it ends, for
-  // at most SOUND_GRACE_TICKS more ticks, then goes on without it.
+  // tick before the picture's recording is heard holds the card until it
+  // starts, for at most SOUND_START_TICKS more ticks; a tick while it plays
+  // holds the card until it ends, for at most SOUND_GRACE_TICKS more ticks.
+  // Past either, the lesson goes on without it.
   useEffect(() => {
     if (phase !== "playing") {
       return;
     }
     const timer = setInterval(() => {
       const current = hold.current;
-      if (current.state === "playing") {
+      if (current.state === "starting") {
+        if (current.ticks < SOUND_START_TICKS) {
+          hold.current = { state: "starting", ticks: current.ticks + 1 };
+          return;
+        }
+        hold.current = { state: "idle" };
+        sound.stop();
+      } else if (current.state === "playing") {
         hold.current = { state: "holding", ticks: 0 };
         return;
       }
@@ -252,8 +266,10 @@ function LessonScreen({
   // The picture card plays its word's recording while the lesson plays, from
   // its start after Nastavi too; before Počni or while paused, it only loads
   // it. The word card loads the next word's, so it is there for the next
-  // picture (Počni's unlock already has the first word's). A recording that
-  // ends after the card's second lets the lesson go on at once.
+  // picture (Počni's unlock already has the first word's). A recording heard
+  // only after the card's second gives the card its whole second from then,
+  // so the child hears the word with its picture; one that ends after the
+  // card's second lets the lesson go on at once.
   const { face, wordIndex } = card;
   useEffect(() => {
     if (face === "word") {
@@ -269,15 +285,31 @@ function LessonScreen({
       sound.prepare(audioUrl);
       return;
     }
-    hold.current = { state: "playing" };
-    sound.play(audioUrl, () => {
-      const held = hold.current.state === "holding";
-      hold.current = { state: "idle" };
-      if (held) {
-        dispatch({ type: "tick" });
-        setTimerRun((run) => run + 1);
-      }
-    });
+    hold.current = { state: "starting", ticks: 0 };
+    sound.play(
+      audioUrl,
+      () => {
+        const current = hold.current;
+        const held =
+          current.state === "holding" ||
+          (current.state === "starting" && current.ticks > 0);
+        hold.current = { state: "idle" };
+        if (held) {
+          dispatch({ type: "tick" });
+          setTimerRun((run) => run + 1);
+        }
+      },
+      () => {
+        const current = hold.current;
+        if (current.state !== "starting") {
+          return;
+        }
+        hold.current = { state: "playing" };
+        if (current.ticks > 0) {
+          setTimerRun((run) => run + 1);
+        }
+      },
+    );
     return () => {
       hold.current = { state: "idle" };
       sound.stop();
@@ -360,7 +392,11 @@ function LessonScreen({
             ref={playButtonRef}
             phase={phase}
             onPress={() => {
-              sound.unlock(audioUrl);
+              // Počni or Nastavi on a picture starts its word, heard: the
+              // card plays it at once, so the tap's play is that one.
+              sound.unlock(audioUrl, {
+                heard: face === "picture" && phase !== "playing",
+              });
               dispatch({ type: phase === "playing" ? "pause" : "play" });
             }}
           />
