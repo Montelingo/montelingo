@@ -49,3 +49,9 @@
 	import common
 	reverse_proxy production-web:3000
 }
+
+# www goes to the bare domain. It needs its own DNS record.
+www.{$PRODUCTION_DOMAIN} {
+	import common
+	redir https://{$PRODUCTION_DOMAIN}{uri} permanent
+}

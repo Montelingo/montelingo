@@ -103,8 +103,8 @@ docker compose -f compose.edge.yaml up -d --force-recreate
 
 ### Adding production
 
-1. **DNS**: point production's domain at the server.
-2. **Folder and settings**: `install -d -o deploy -g deploy /opt/montelingo/production`, then a `.env` from `.env.production.example` with production's values: `APP_ENVIRONMENT=production`, `APP_PROJECT_NAME=montelingo-production`, `APP_SUBNET=172.31.0.0/24`, `APP_DOMAIN=<production domain>`, its own `POSTGRES_PASSWORD` and its own Resend key (`montelingo-production-smtp`).
+1. **DNS**: point production's domain at the server, and `www` too: Caddy redirects it to the bare domain and needs the record for its certificate.
+2. **Folder and settings**: `install -d -o deploy -g deploy /opt/montelingo/production`, then a `.env` from `.env.production.example` with production's values: `APP_ENVIRONMENT=production`, `APP_PROJECT_NAME=montelingo-production`, `APP_SUBNET=172.31.0.0/24`, `APP_DOMAIN=<production domain>`, its own `POSTGRES_PASSWORD` and its own Resend key (`montelingo-production-smtp`). Remove the `*_MEM_LIMIT` lines: only staging is capped.
 3. **Files**: copy `compose.prod.yaml` and `deploy/` from the commit you deploy into the folder (`rsync -a compose.prod.yaml deploy deploy@<server>:/opt/montelingo/production/`).
 4. **Deploy**: `IMAGE_TAG=sha-<commit> /opt/montelingo/production/deploy/deploy.sh`. It creates a new, empty database (`montelingo-production_postgres_data`), migrates it and seeds the content.
 5. **Edge**: set `PRODUCTION_DOMAIN` in `/opt/montelingo/edge/.env` and recreate Caddy as above. Caddy gets the certificate on the first request.
@@ -117,7 +117,7 @@ The Deploy workflow only deploys staging. Until a production deploy job exists, 
 
 Staging used to live directly in `/opt/montelingo`, with Caddy in its own stack. Moving it keeps its database: the project name stays `montelingo`, so the volume `montelingo_postgres_data` is the same one. Caddy moves to the edge stack and gets new certificates (a new volume), and basic auth on staging is on from here.
 
-Merge the change that introduced this layout first. Its deploy copies `compose.prod.yaml` and `deploy/` into `/opt/montelingo/staging` and then fails with `.env is missing`, which is expected: the old staging keeps running untouched, and so does every later deploy until the move is done. Then, on the server, as `deploy` (`sudo -iu deploy`), so the new files belong to the user that cron and the Deploy workflow run as. Staging is down for about a minute, between step 4 and step 5.
+Merge the change that introduced this layout first. Its deploy copies `compose.prod.yaml` and `deploy/` into `/opt/montelingo/staging` and then fails with `.env is missing`, which is expected: the old staging keeps running untouched, and so does every later deploy until the move is done. Before you move anything, comment out the old `backup.sh` and `purge.sh` cron lines (`crontab -e` as `deploy`): once `.env` has moved, the old `backup.sh` can't dump, but it still syncs an empty folder with `--delete` and wipes the Storage Box. Then, on the server, as `deploy` (`sudo -iu deploy`), so the new files belong to the user that cron and the Deploy workflow run as. Staging is down for about a minute, between step 4 and step 5.
 
 ```bash
 # 1. A fresh backup with the old script, just in case
@@ -286,19 +286,20 @@ asyncio.run(create_email_sender(get_settings()).send(EmailMessage(to='you@exampl
 
 ## 5. Backups and restore
 
-`deploy/backup.sh` dumps its environment's database in custom format into that environment's `backups` folder (`/opt/montelingo/<env>/backups`), keeps 7 daily and 3 weekly (Sunday) dumps, and mirrors that folder to the Storage Box with `rsync` over SSH (port 23). With Hetzner server backups (7 days) on top, no dump outlives 28 days, which is what the privacy policy promises (ADR 0008). Pruning runs even if that night's dump fails. The Storage Box copies only expire through the nightly `rsync --delete`, so treat a failure mail from cron as urgent. Keep Storage Box snapshots off, delete any manual Hetzner server snapshot within 7 days, and delete the Storage Box folders when the server is decommissioned. The `deploy` user needs an SSH key that the Storage Box accepts.
+`deploy/backup.sh` dumps its environment's database in custom format into that environment's `backups` folder (`/opt/montelingo/<env>/backups`), keeps 7 daily and 3 weekly (Sunday) dumps, and mirrors that folder to the Storage Box with `rsync` over SSH (port 23). With Hetzner server backups (7 days) on top, no dump outlives 28 days, which is what the privacy policy promises (ADR 0008). Pruning runs even if that night's dump fails. The Storage Box copies only expire through the nightly `rsync --delete`, so treat a failed backup check as urgent. Keep Storage Box snapshots off, delete any manual Hetzner server snapshot within 7 days, and delete the Storage Box folders when the server is decommissioned. The `deploy` user needs an SSH key that the Storage Box accepts.
 
 Each environment has its own Storage Box folder, `montelingo-backups/staging` and `montelingo-backups/production`. `rsync --delete` removes everything in the target that is not in the local folder, so a shared folder, or a sync to the parent `montelingo-backups`, would delete the other environment's dumps. `backup.sh` therefore refuses a `BACKUP_REMOTE` that does not end in `/<APP_ENVIRONMENT>` from that environment's `.env`. Dumps are named `montelingo-<env>-<timestamp>.dump`.
 
-Cron entries for `deploy` (`crontab -e`). Production's lines come with production; the two environments run a quarter of an hour apart:
+Cron entries for `deploy` (`crontab -e`). Production's lines come with production; the two environments run a quarter of an hour apart. Failures reach us through [Healthchecks](https://healthchecks.io), not `MAILTO`: each job pings its own check when it succeeds and the check's `/fail` address when it doesn't, and a job that never runs raises an alert too. There are four checks, one per job and environment; never share one, or staging's success would hide production's failure. The ping addresses stay out of git.
 
 ```cron
-MAILTO=ops@example.com
-15 3 * * * BACKUP_REMOTE=u123456@u123456.your-storagebox.de:montelingo-backups/staging /opt/montelingo/staging/deploy/backup.sh
-45 3 * * * /opt/montelingo/staging/deploy/purge.sh
-30 3 * * * BACKUP_REMOTE=u123456@u123456.your-storagebox.de:montelingo-backups/production /opt/montelingo/production/deploy/backup.sh
-0 4 * * * /opt/montelingo/production/deploy/purge.sh
+15 3 * * * BACKUP_REMOTE=storagebox:montelingo-backups/staging /opt/montelingo/staging/deploy/backup.sh >> /opt/montelingo/staging/backups/backup.log 2>&1 && curl -fsS -m 10 --retry 3 https://hc-ping.com/<staging-backup> > /dev/null || curl -fsS -m 10 --retry 3 https://hc-ping.com/<staging-backup>/fail > /dev/null
+45 3 * * * /opt/montelingo/staging/deploy/purge.sh > /opt/montelingo/staging/backups/purge.last.log 2>&1; s=$?; cat /opt/montelingo/staging/backups/purge.last.log >> /opt/montelingo/staging/backups/purge.log; [ $s -eq 0 ] && curl -fsS -m 10 --retry 3 https://hc-ping.com/<staging-purge> > /dev/null || curl -fsS -m 10 --retry 3 https://hc-ping.com/<staging-purge>/fail > /dev/null
+30 3 * * * BACKUP_REMOTE=storagebox:montelingo-backups/production /opt/montelingo/production/deploy/backup.sh >> /opt/montelingo/production/backups/backup.log 2>&1 && curl -fsS -m 10 --retry 3 https://hc-ping.com/<production-backup> > /dev/null || curl -fsS -m 10 --retry 3 https://hc-ping.com/<production-backup>/fail > /dev/null
+0 4 * * * /opt/montelingo/production/deploy/purge.sh > /opt/montelingo/production/backups/purge.last.log 2>&1; s=$?; cat /opt/montelingo/production/backups/purge.last.log >> /opt/montelingo/production/backups/purge.log; [ $s -eq 0 ] && curl -fsS -m 10 --retry 3 https://hc-ping.com/<production-purge> > /dev/null || curl -fsS -m 10 --retry 3 https://hc-ping.com/<production-purge>/fail > /dev/null
 ```
+
+`storagebox` is the Storage Box's host alias in `deploy`'s `~/.ssh/config`. A new environment needs its folder before the first run (`mkdir -p /opt/montelingo/<env>/backups`): without it the shell can't open the log, and the backup never starts. The logs are in the same `backups` folder.
 
 `deploy/purge.sh` is the nightly retention job (ADR 0008). It runs `apps/api/scripts/purge_expired.py` in a one-off API container, which deletes expired sessions, used or expired password reset tokens, and `account_deletions` rows older than 28 days. It also emails a warning to accounts unused for `MONTELINGO_INACTIVE_WARNING_DAYS` (700), and deletes accounts unused for `MONTELINGO_INACTIVE_DELETE_DAYS` (730) whose warning went out at least the difference (30 days) earlier, the same way as deleting an account by hand: cascade, `account_deletions` and the confirmation email. A warning that could not be sent is not recorded, so it is tried again the next night and the deletion waits. It prints counts only, and running it twice deletes nothing more. It runs after the backup, so the night's dump still holds that day's `account_deletions` for a restore.
 
@@ -345,5 +346,5 @@ Each environment's secrets are its own: rotate them in that environment's folder
 - One API process. The rate limiter is in memory (ADR 0004), so the API must not be scaled out until it moves to shared storage.
 - Deploys restart containers in place, so there are a few seconds of downtime.
 - PostgreSQL runs on the same server. Moving to a managed database means changing `MONTELINGO_DATABASE_URL` and removing the `postgres` service.
-- Staging and production share the server's CPU, memory and disk. A load test or a runaway job on staging slows production down, and a full disk stops both.
+- Staging and production share the server's CPU, memory and disk. Staging's containers have memory limits (`*_MEM_LIMIT` in its `.env`), but a load test or a runaway job on staging still slows production down, and a full disk stops both.
 - One Caddy serves both domains. Changing the edge stack restarts it for both, and if it is down, both are.

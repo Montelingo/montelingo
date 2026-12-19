@@ -30,6 +30,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Memory caps, so staging can't starve production on the same server. Set
+    # in staging's .env only; 0 (the default) means no limit.
+    mem_limit: ${POSTGRES_MEM_LIMIT:-0}
     logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?}
@@ -49,6 +52,7 @@ services:
   migrate:
     image: *api-image
     command: sh -c 'alembic -c apps/api/alembic.ini upgrade head && python apps/api/scripts/seed_content.py'
+    mem_limit: ${API_MEM_LIMIT:-0}
     logging: *logging
     environment: *api-environment
     depends_on:
@@ -60,6 +64,7 @@ services:
   api:
     image: *api-image
     restart: unless-stopped
+    mem_limit: ${API_MEM_LIMIT:-0}
     logging: *logging
     environment:
       <<: *api-environment
@@ -96,6 +101,7 @@ services:
   web:
     image: ${IMAGE_REPOSITORY:-ghcr.io/montelingo/montelingo}-web:${IMAGE_TAG:?}
     restart: unless-stopped
+    mem_limit: ${WEB_MEM_LIMIT:-0}
     logging: *logging
     environment:
       API_INTERNAL_BASE_URL: http://api:8000
